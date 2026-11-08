@@ -1,4 +1,4 @@
-# Sistema de Ventas 2026 Julio - Noviembre 2026
+# Sistema de Ventas Julio - Noviembre 2026
 
 <img width="959" height="539" alt="image" src="https://github.com/user-attachments/assets/d12c10a5-6725-4aef-a5f6-74766725f8b3" />
 
