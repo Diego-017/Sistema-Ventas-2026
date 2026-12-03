@@ -1592,6 +1592,8 @@ body.monochrome-mode .f2-payment-row {
     border: 1px solid #dfe6ef;
     border-radius: 8px;
     overflow: hidden;
+    max-width: 380px;
+    width: 100%;
 }
 .pos-tabs-nav {
     display: flex;
@@ -1628,9 +1630,9 @@ body.monochrome-mode .f2-payment-row {
     margin-bottom: 10px;
 }
 .pos-client-stack {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 @media (max-width: 640px) {
     .pos-client-stack { grid-template-columns: 1fr; }
@@ -1767,15 +1769,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
     @endif
 
 
-    <div class="pos-grid">
-
-        <!-- ====================================================
-             IZQUIERDA
-             ==================================================== -->
-
-        <main class="pos-left">
-
-            <!-- BUSCAR PRODUCTO -->
+    <!-- BUSCAR PRODUCTO -->
             <section class="pos-card pos-search-card">
 
                 <div class="pos-card-body">
@@ -1928,6 +1922,15 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
 
             </section>
 
+
+            
+    <div class="pos-grid">
+
+        <!-- ====================================================
+             IZQUIERDA
+             ==================================================== -->
+
+        <main class="pos-left">
 
             <!-- CLIENTE + NOTAS (ESTRUCTURA GUIADA POR IMAGEN 2) -->
             <section class="pos-client-tabs-card">
