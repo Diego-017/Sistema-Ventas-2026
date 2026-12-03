@@ -1934,6 +1934,12 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
 
             <!-- CLIENTE + NOTAS (ESTRUCTURA GUIADA POR IMAGEN 2) -->
             <section class="pos-client-tabs-card">
+                {{-- 3 Campos Rápidos Arriba de los Iconos: Codigo | Preventa | Cotizacion --}}
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding:10px 10px 8px; border-bottom:1px solid #e2e8f0">
+                    <input type="text" id="quickCodigoInput" class="form-control pos-input" placeholder="Codigo" title="Escribe código o SKU de producto y presiona Enter">
+                    <input type="text" id="quickPreventaInput" class="form-control pos-input" placeholder="Preventa" title="Escribe código de Preventa (PREV-...) y presiona Enter">
+                    <input type="text" id="quickCotizacionInput" class="form-control pos-input" placeholder="Cotizacion" title="Escribe código de Cotización (COT-...) y presiona Enter">
+                </div>
                 <div class="pos-tabs-nav" style="gap:2px; padding:8px 10px 0">
                     <button type="button" class="pos-tab-trigger active" onclick="switchPosClientTab('cliente', this)" title="Datos del Cliente" style="padding:8px 12px">
                         <i class="fa-solid fa-user" style="color:#0d9488; font-size:15px"></i>
@@ -4325,6 +4331,57 @@ async function guardarComoPreventa() {
     }
 }
 
+
+const preventasDataList    = @json($preventas ?? []);
+const cotizacionesDataList = @json($cotizacionesVigentes ?? []);
+
+document.getElementById('quickCodigoInput')?.addEventListener('keydown', async function(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const term = this.value.trim();
+    if (!term) return;
+    try {
+        const res = await fetch(`{{ route('productos.buscar') }}?q=${encodeURIComponent(term)}`);
+        const list = await res.json();
+        if (list && list.length) {
+            const exact = list.find(p => (p.sku || '').toLowerCase() === term.toLowerCase() || (p.codigo_barras || '').toLowerCase() === term.toLowerCase()) || list[0];
+            addToCart(exact);
+            this.value = '';
+        } else {
+            alert('No se encontró ningún producto con el código: ' + term);
+        }
+    } catch (err) {
+        console.error(err);
+    }
+});
+
+document.getElementById('quickPreventaInput')?.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const q = this.value.trim().toLowerCase();
+    if (!q) return;
+    const match = preventasDataList.find(p => (p.codigo || '').toLowerCase() === q || (p.codigo || '').toLowerCase().includes(q));
+    if (match) {
+        cargarPreventa(match);
+        this.value = match.codigo;
+    } else {
+        alert('No se encontró ninguna preventa pendiente con: ' + this.value);
+    }
+});
+
+document.getElementById('quickCotizacionInput')?.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const q = this.value.trim().toLowerCase();
+    if (!q) return;
+    const match = cotizacionesDataList.find(c => (c.codigo || '').toLowerCase() === q || (c.codigo || '').toLowerCase().includes(q));
+    if (match) {
+        cargarCotizacion(match);
+        this.value = match.codigo;
+    } else {
+        alert('No se encontró ninguna cotización vigente con: ' + this.value);
+    }
+});
 </script>
 
 @endpush
