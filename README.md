@@ -1,4 +1,4 @@
-# Sistema de Ventas July - Nov 2026
+# Sistema de Ventas July - Dic 2026
 
 
 ## Instalación (5 pasos)
