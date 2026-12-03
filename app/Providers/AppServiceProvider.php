@@ -16,8 +16,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Paginator::defaultView('vendor.pagination.custom');
-        Paginator::defaultSimpleView('vendor.pagination.simple-custom');
+        Paginator::defaultView('pagination.custom');
+        Paginator::defaultSimpleView('pagination.simple-custom');
 
         // Asegurar que $errors siempre esté disponible en todas las vistas
         View::composer('*', function ($view) {
