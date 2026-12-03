@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Venta, VentaItem, Producto, Cliente, Caja, Credito};
+use App\Models\{Venta, VentaItem, Producto, Cliente, Caja, Credito, Cotizacion};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -28,9 +28,20 @@ class VentaController extends Controller
 
     public function nueva()
     {
-        $clientes    = Cliente::orderBy('nombre')->get();
-        $cajaAbierta = Caja::abierta();
-        return view('ventas.nueva', compact('clientes','cajaAbierta'));
+        $clientes             = Cliente::orderBy('nombre')->get();
+        $cajaAbierta          = Caja::abierta();
+        $cotizacionesVigentes = Cotizacion::with(['cliente', 'items.producto'])
+            ->where('estado', 'vigente')
+            ->latest('created_at')
+            ->limit(50)
+            ->get();
+        $preventas            = Venta::with(['cliente', 'items.producto'])
+            ->where('estado', 'pendiente')
+            ->latest('created_at')
+            ->limit(30)
+            ->get();
+
+        return view('ventas.nueva', compact('clientes', 'cajaAbierta', 'cotizacionesVigentes', 'preventas'));
     }
 
     public function store(Request $request)
@@ -73,12 +84,13 @@ class VentaController extends Controller
             // Total exacto a pagar (precio neto con IVA integrado)
             $total = max(0, $montoConDescuento + $percepcion - $retencion);
             $tipoPago = $request->input('tipo_venta','contado');
+            $esPreventa = $request->input('estado') === 'pendiente';
 
             $venta = Venta::create([
-                'codigo'       => 'VTA-'.strtoupper(uniqid()),
+                'codigo'       => ($esPreventa ? 'PREV-' : 'VTA-').strtoupper(uniqid()),
                 'cliente_id'   => $cliente?->id,
                 'usuario_id'   => $this->userId(),
-                'caja_id'      => Caja::abierta()?->id,
+                'caja_id'      => $esPreventa ? null : Caja::abierta()?->id,
                 'subtotal'     => $subtotal,
                 'descuento'    => $descuento,
                 'impuesto'     => $impuesto,
@@ -88,7 +100,7 @@ class VentaController extends Controller
                 'total'        => $total,
                 'metodo_pago'  => $request->input('metodo_pago','efectivo'),
                 'tipo_venta'   => $tipoPago,
-                'estado'       => 'completada',
+                'estado'       => $esPreventa ? 'pendiente' : 'completada',
                 'notas'        => $request->input('notas'),
             ]);
 
@@ -102,11 +114,13 @@ class VentaController extends Controller
                     'descuento'       => (float)($item['descuento_item'] ?? 0),
                     'subtotal'        => (float)($item['subtotal'] ?? (float)$item['precio'] * (int)$item['cantidad']),
                 ]);
-                Producto::where('id',$item['producto_id'] ?? $item['id'])->decrement('stock',(int)$item['cantidad']);
+                if (!$esPreventa) {
+                    Producto::where('id',$item['producto_id'] ?? $item['id'])->decrement('stock',(int)$item['cantidad']);
+                }
             }
 
             // Si es crédito, crear registro (usa los días de crédito propios del cliente si los tiene)
-            if ($tipoPago === 'credito' && $venta->cliente_id) {
+            if (!$esPreventa && $tipoPago === 'credito' && $venta->cliente_id) {
                 $dias = $cliente?->dias_credito ?: 30;
                 Credito::create([
                     'venta_id'         => $venta->id,
@@ -122,8 +136,12 @@ class VentaController extends Controller
             }
 
             // Actualizar caja
-            if ($caja = Caja::abierta()) {
+            if (!$esPreventa && ($caja = Caja::abierta())) {
                 $caja->increment('total_ventas', $total);
+            }
+
+            if (!$esPreventa && $request->filled('preventa_id')) {
+                Venta::where('id', $request->input('preventa_id'))->where('estado', 'pendiente')->delete();
             }
 
             $ventaId = $venta->id;

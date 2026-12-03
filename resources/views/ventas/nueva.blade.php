@@ -1934,12 +1934,23 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
 
             <!-- CLIENTE + NOTAS (ESTRUCTURA GUIADA POR IMAGEN 2) -->
             <section class="pos-client-tabs-card">
-                <div class="pos-tabs-nav">
-                    <button type="button" class="pos-tab-trigger active" onclick="switchPosClientTab('cliente', this)">
-                        <i class="fa-solid fa-user"></i> Datos del Cliente
+                <div class="pos-tabs-nav" style="gap:2px; padding:8px 10px 0">
+                    <button type="button" class="pos-tab-trigger active" onclick="switchPosClientTab('cliente', this)" title="Datos del Cliente" style="padding:8px 12px">
+                        <i class="fa-solid fa-user" style="color:#0d9488; font-size:15px"></i>
                     </button>
-                    <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('notas', this)">
-                        <i class="fa-solid fa-newspaper"></i> Observaciones / Notas
+                    <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('preventa', this)" title="Preventas" style="padding:8px 12px; position:relative">
+                        <i class="fa-solid fa-newspaper" style="color:#ea580c; font-size:15px"></i>
+                        @if($preventas->count() > 0)
+                            <span style="background:#ea580c; color:#fff; font-size:10px; font-weight:800; padding:1px 5px; border-radius:99px">{{ $preventas->count() }}</span>
+                        @endif
+                    </button>
+                    <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('cotizacion', this)" title="Cotizaciones Vigentes" style="padding:8px 12px; position:relative">
+                        <i class="fa-solid fa-file-pdf" style="color:#dc2626; font-size:15px"></i>
+                        <span style="background:#0ea5b7; color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:99px">{{ $cotizacionesVigentes->count() }}</span>
+                    </button>
+                    <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('notas', this)" title="Observaciones / Notas" style="padding:8px 12px">
+                        <i class="fa-solid fa-pen-to-square" style="color:#64748b; font-size:15px"></i>
+                        <span style="font-size:11px">Notas</span>
                     </button>
                 </div>
 
@@ -1980,7 +1991,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                         <div class="pos-form-group" style="margin-bottom:0">
                             <input type="text" id="municipioCliente" class="form-control pos-input pos-client-readonly" placeholder="Municipio" readonly>
                         </div>
-                        <div class="pos-form-group" style="grid-column:1 / -1; margin-bottom:0">
+                        <div class="pos-form-group" style="margin-bottom:0">
                             <input type="text" id="direccionCliente" class="form-control pos-input pos-client-editable" placeholder="Dirección del cliente">
                         </div>
                         <div class="pos-form-group" style="margin-bottom:0">
@@ -1995,7 +2006,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                         <div class="pos-form-group" style="margin-bottom:0">
                             <input type="text" id="emailCliente" class="form-control pos-input pos-client-readonly" placeholder="Correo electrónico" readonly>
                         </div>
-                        <div class="pos-form-group" style="grid-column:1 / -1; margin-bottom:0">
+                        <div class="pos-form-group" style="margin-bottom:0">
                             <input type="text" id="telefonoCliente" class="form-control pos-input pos-client-editable" placeholder="Teléfono (0000-0000)">
                         </div>
                     </div>
@@ -2010,7 +2021,65 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                     </div>
                 </div>
 
-                {{-- TAB 2: OBSERVACIONES / NOTAS --}}
+                {{-- TAB 2: PREVENTA --}}
+                <div id="tabPosPreventa" class="pos-section-body" style="display:none">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                        <strong style="font-size:12px"><i class="fa-solid fa-newspaper" style="color:#ea580c"></i> Preventas Pendientes</strong>
+                        <button type="button" class="btn btn-sm btn-warning" onclick="guardarComoPreventa()" style="font-size:11px; font-weight:800; padding:4px 10px">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Preventa
+                        </button>
+                    </div>
+                    <input type="search" id="buscarPreventaInput" class="form-control pos-input" style="margin-bottom:8px" placeholder="Filtrar preventa por código o cliente...">
+                    <div id="listaPreventas" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:6px">
+                        @forelse($preventas as $pv)
+                            <div class="prev-item-row" data-search="{{ strtolower($pv->codigo . ' ' . ($pv->cliente->nombre ?? 'clientes varios')) }}"
+                                 style="padding:8px 10px; border:1px solid #e2e8f0; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px">
+                                <div>
+                                    <div style="font-weight:800; color:#ea580c">{{ $pv->codigo }}</div>
+                                    <div style="color:#64748b">{{ $pv->cliente->nombre ?? 'Clientes Varios' }} · ${{ number_format($pv->total, 2) }}</div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-primary" style="font-size:11px; padding:4px 8px; font-weight:700"
+                                        onclick='cargarPreventa(@json($pv))'>
+                                    Cargar
+                                </button>
+                            </div>
+                        @empty
+                            <div style="text-align:center; color:#94a3b8; padding:1.5rem 0; font-size:12px">
+                                No hay preventas pendientes. Agrega productos al carrito y presiona "Guardar Preventa".
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
+                {{-- TAB 3: COTIZACIONES VIGENTES --}}
+                <div id="tabPosCotizacion" class="pos-section-body" style="display:none">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                        <strong style="font-size:12px"><i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> Cotizaciones Vigentes ({{ $cotizacionesVigentes->count() }})</strong>
+                        <a href="{{ route('cotizaciones.nueva') }}" style="font-size:11px; font-weight:700; color:#2563eb; text-decoration:none">+ Nueva</a>
+                    </div>
+                    <input type="search" id="buscarCotizacionInput" class="form-control pos-input" style="margin-bottom:8px" placeholder="Filtrar cotización por código o cliente...">
+                    <div id="listaCotizaciones" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:6px">
+                        @forelse($cotizacionesVigentes as $ct)
+                            <div class="cot-item-row" data-search="{{ strtolower($ct->codigo . ' ' . ($ct->cliente->nombre ?? 'cliente general')) }}"
+                                 style="padding:8px 10px; border:1px solid #e2e8f0; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px">
+                                <div>
+                                    <div style="font-weight:800; color:#2563eb">{{ $ct->codigo }}</div>
+                                    <div style="color:#64748b">{{ $ct->cliente->nombre ?? 'Cliente general' }} · ${{ number_format($ct->total, 2) }}</div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success" style="font-size:11px; padding:4px 8px; font-weight:700"
+                                        onclick='cargarCotizacion(@json($ct))'>
+                                    Cargar
+                                </button>
+                            </div>
+                        @empty
+                            <div style="text-align:center; color:#94a3b8; padding:1.5rem 0; font-size:12px">
+                                No hay cotizaciones vigentes disponibles.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
+                {{-- TAB 4: OBSERVACIONES / NOTAS --}}
                 <div id="tabPosNotas" class="pos-section-body" style="display:none">
                     <label class="pos-form-label" style="margin-bottom:6px">
                         Observaciones / Notas de la Venta (Opcionales)
@@ -2019,6 +2088,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                               placeholder="Agregar notas u observaciones de la venta..."></textarea>
                 </div>
             </section>
+
 
             <!-- FOOTER -->
             <div class="pos-footer">
@@ -2268,6 +2338,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
         type="hidden"
         name="items"
         id="itemsInput">
+    <input type="hidden" name="preventa_id" id="preventaIdHidden" value="">
 
     <input
         type="hidden"
@@ -4097,6 +4168,162 @@ document.addEventListener(
 
     }
 );
+
+
+/* ============================================================
+   TABS CLIENTE / PREVENTA / COTIZACIÓN / NOTAS + LIMPIAR / RESTABLECER
+   ============================================================ */
+function switchPosClientTab(tab, btn) {
+    btn.closest('.pos-tabs-nav').querySelectorAll('.pos-tab-trigger').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const panes = {
+        cliente:    document.getElementById('tabPosCliente'),
+        preventa:   document.getElementById('tabPosPreventa'),
+        cotizacion: document.getElementById('tabPosCotizacion'),
+        notas:      document.getElementById('tabPosNotas'),
+    };
+    Object.keys(panes).forEach(k => {
+        if (panes[k]) panes[k].style.display = (k === tab) ? 'block' : 'none';
+    });
+}
+
+function restablecerClienteVarios() {
+    const sel = document.getElementById('clienteSelect');
+    if (sel) {
+        sel.value = '';
+        Array.from(sel.options).forEach(opt => opt.style.display = '');
+        sel.dispatchEvent(new Event('change'));
+    }
+    const busq = document.getElementById('buscarClienteInput');
+    if (busq) busq.value = '';
+}
+
+function limpiarCamposCliente() {
+    ['documentoCliente','nrcCliente','direccionCliente','telefonoCliente','deptoCliente','municipioCliente','giroCliente','emailCliente'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    const docEl = document.getElementById('documentoCliente');
+    if (docEl) docEl.focus();
+}
+
+document.getElementById('buscarClienteInput')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    const sel = document.getElementById('clienteSelect');
+    if (!sel) return;
+    let firstMatch = null;
+    Array.from(sel.options).forEach(opt => {
+        if (!opt.value) { opt.style.display = ''; return; }
+        const text = (opt.textContent + ' ' + (opt.dataset.documento || '')).toLowerCase();
+        const match = !q || text.includes(q);
+        opt.style.display = match ? '' : 'none';
+        if (match && firstMatch === null) firstMatch = opt.value;
+    });
+    if (q && firstMatch !== null) {
+        sel.value = firstMatch;
+        sel.dispatchEvent(new Event('change'));
+    }
+});
+
+document.getElementById('buscarPreventaInput')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('#listaPreventas .prev-item-row').forEach(row => {
+        row.style.display = (!q || row.dataset.search.includes(q)) ? 'flex' : 'none';
+    });
+});
+
+document.getElementById('buscarCotizacionInput')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('#listaCotizaciones .cot-item-row').forEach(row => {
+        row.style.display = (!q || row.dataset.search.includes(q)) ? 'flex' : 'none';
+    });
+});
+
+function cargarItemsEnCarrito(items, clienteId, descuento, notas, preventaId) {
+    Object.keys(cart).forEach(k => delete cart[k]);
+    (items || []).forEach(it => {
+        const prod = it.producto || {};
+        const pid  = it.producto_id || prod.id;
+        if (!pid) return;
+        cart[pid] = {
+            id: pid,
+            nombre: it.nombre_producto || prod.nombre || 'Producto',
+            sku: prod.sku || 'N/A',
+            stock: prod.stock !== undefined ? prod.stock : 999,
+            precio_venta: parseFloat(it.precio_unitario || prod.precio_venta || 0),
+            cantidad: parseInt(it.cantidad || 1),
+            categoria: (prod.categoria && prod.categoria.nombre) ? prod.categoria.nombre : 'General'
+        };
+    });
+
+    const sel = document.getElementById('clienteSelect');
+    if (sel) {
+        sel.value = clienteId ? String(clienteId) : '';
+        sel.dispatchEvent(new Event('change'));
+    }
+    if (descuento !== undefined && document.getElementById('descuentoGlobal')) {
+        document.getElementById('descuentoGlobal').value = parseFloat(descuento || 0).toFixed(2);
+    }
+    if (notas && document.getElementById('notasInput')) {
+        document.getElementById('notasInput').value = notas;
+    }
+    if (document.getElementById('preventaIdHidden')) {
+        document.getElementById('preventaIdHidden').value = preventaId || '';
+    }
+    renderCart();
+}
+
+function cargarPreventa(prev) {
+    cargarItemsEnCarrito(prev.items, prev.cliente_id, prev.descuento, prev.notas, prev.id);
+    const firstTab = document.querySelector('.pos-tabs-nav .pos-tab-trigger');
+    if (firstTab) switchPosClientTab('cliente', firstTab);
+}
+
+function cargarCotizacion(cot) {
+    cargarItemsEnCarrito(cot.items, cot.cliente_id, cot.descuento, cot.notas, '');
+    const firstTab = document.querySelector('.pos-tabs-nav .pos-tab-trigger');
+    if (firstTab) switchPosClientTab('cliente', firstTab);
+}
+
+async function guardarComoPreventa() {
+    const ids = Object.keys(cart);
+    if (!ids.length) {
+        alert('Agrega al menos un producto al carrito para guardar la preventa.');
+        return;
+    }
+    const items = ids.map(id => ({
+        producto_id: cart[id].id,
+        nombre: cart[id].nombre,
+        cantidad: cart[id].cantidad,
+        precio: cart[id].precio_venta,
+        subtotal: cart[id].precio_venta * cart[id].cantidad
+    }));
+
+    const fd = new FormData();
+    fd.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+    fd.append('items', JSON.stringify(items));
+    fd.append('cliente_id', document.getElementById('clienteSelect')?.value || '');
+    fd.append('descuento', document.getElementById('descuentoGlobal')?.value || '0');
+    fd.append('notas', document.getElementById('notasInput')?.value || '');
+    fd.append('estado', 'pendiente');
+
+    try {
+        const res = await fetch('{{ route("ventas.guardar") }}', {
+            method: 'POST',
+            body: fd,
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await res.json();
+        if (data.ok) {
+            alert('Preventa guardada correctamente.');
+            window.location.reload();
+        } else {
+            alert(data.error || 'No se pudo guardar la preventa.');
+        }
+    } catch (e) {
+        alert('Error de conexión al guardar la preventa.');
+    }
+}
 
 </script>
 
