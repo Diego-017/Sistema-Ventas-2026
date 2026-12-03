@@ -99,14 +99,9 @@
       </table>
     </div>
 
-    {{-- Resumen de Paginación Exacto a la Imagen 3 --}}
-    <div class="table-footer" style="padding:14px 18px; border-top:1px solid #282d3c; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
-      <div style="font-size:0.85rem; color:#94a3b8">
-        Mostrando registros del <strong>{{ $ventas->firstItem() ?? 0 }}</strong> al <strong>{{ $ventas->lastItem() ?? 0 }}</strong> de un total de <strong>{{ number_format($ventas->total()) }}</strong> registros
-      </div>
-      <div>
-        {{ $ventas->links() }}
-      </div>
+    {{-- Paginación Global --}}
+    <div class="table-footer">
+      {{ $ventas->links() }}
     </div>
   </div>
 </div>

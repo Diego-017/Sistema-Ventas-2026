@@ -2716,3 +2716,128 @@ html.dark-mode .form-control:focus, body.dark-mode .form-control:focus, .dark-mo
   border-color: #38bdf8 !important;
   color: #ffffff !important;
 }
+
+/* ============================================================
+   PAGINACIÓN GLOBAL ESTILO DATATABLES (ANTERIOR / 1 2 3 / SIGUIENTE)
+   ============================================================ */
+.dt-pagination-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.dt-pagination-info {
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.dt-pagination {
+  display: inline-flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.dt-page-item {
+  display: flex;
+}
+
+.dt-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  background: #ffffff;
+  color: #2563eb;
+  border: 1px solid #cbd5e1;
+  margin-left: -1px;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dt-page-item:first-child .dt-page-link {
+  margin-left: 0;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.dt-page-item:last-child .dt-page-link {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.dt-page-item:not(.disabled):not(.active) .dt-page-link:hover {
+  background: #f1f5f9;
+  color: #1d4ed8;
+  z-index: 1;
+}
+
+.dt-page-item.active .dt-page-link {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff !important;
+  z-index: 2;
+  cursor: default;
+}
+
+.dt-page-item.disabled .dt-page-link {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Modo Oscuro */
+html.dark-mode .dt-pagination-info,
+body.dark-mode .dt-pagination-info,
+body.monochrome-mode .dt-pagination-info {
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .dt-pagination-info strong,
+body.dark-mode .dt-pagination-info strong,
+body.monochrome-mode .dt-pagination-info strong {
+  color: #ffffff !important;
+}
+
+html.dark-mode .dt-page-link,
+body.dark-mode .dt-page-link,
+body.monochrome-mode .dt-page-link {
+  background: #2b303b !important;
+  color: #3b82f6 !important;
+  border-color: #454d5e !important;
+}
+
+html.dark-mode .dt-page-item:not(.disabled):not(.active) .dt-page-link:hover,
+body.dark-mode .dt-page-item:not(.disabled):not(.active) .dt-page-link:hover,
+body.monochrome-mode .dt-page-item:not(.disabled):not(.active) .dt-page-link:hover {
+  background: #363c4a !important;
+  color: #60a5fa !important;
+}
+
+html.dark-mode .dt-page-item.active .dt-page-link,
+body.dark-mode .dt-page-item.active .dt-page-link,
+body.monochrome-mode .dt-page-item.active .dt-page-link {
+  background: #337ab7 !important;
+  border-color: #337ab7 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .dt-page-item.disabled .dt-page-link,
+body.dark-mode .dt-page-item.disabled .dt-page-link,
+body.monochrome-mode .dt-page-item.disabled .dt-page-link {
+  background: #2b303b !important;
+  color: #6c757d !important;
+  border-color: #454d5e !important;
+}
