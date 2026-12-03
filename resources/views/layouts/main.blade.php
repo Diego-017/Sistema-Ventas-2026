@@ -263,6 +263,9 @@
           <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
         <div class="nav-group-wrap"><div class="nav-group-body">
+          <a href="{{ route('dashboard.contenido') }}" class="nav-subitem {{ request()->routeIs('dashboard.contenido') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Contenido del Sistema</span>
+          </a>
           <a href="{{ route('usuarios.index') }}" class="nav-subitem {{ request()->routeIs('usuarios.*') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Usuarios</span>
           </a>

@@ -21,6 +21,7 @@ Route::middleware('auth.session')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/contenido-sistema', [DashboardController::class, 'contenidoSistema'])->name('dashboard.contenido');
 
     // Perfil
     Route::get('/perfil',  [AuthController::class, 'perfil'])->name('perfil');

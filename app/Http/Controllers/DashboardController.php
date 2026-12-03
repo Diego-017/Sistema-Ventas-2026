@@ -2,105 +2,286 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Venta, Producto, Caja, Compra, Credito, Cotizacion, AuditoriaActividad};
+use App\Models\{Venta, Producto, Caja, Compra, Credito, Cotizacion, CorteCaja, Gasto, Usuario, Categoria, Proveedor};
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // KPIs del día
-        $totalHoy   = Venta::where('estado', 'completada')->whereDate('created_at', today())->sum('total');
-        $ventasHoy  = Venta::where('estado', 'completada')->whereDate('created_at', today())->count();
-        $gastoHoy   = Compra::where('estado', 'completada')->whereDate('created_at', today())->sum('total');
+        $periodo = $request->get('periodo', 'hoy');
+        if (!in_array($periodo, ['hoy', '7d', 'mes'])) {
+            $periodo = 'hoy';
+        }
 
-        // Comparativa mes
-        $ventasMes    = Venta::where('estado', 'completada')
-            ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('total');
-        $ventasMesAnt = Venta::where('estado', 'completada')
-            ->whereMonth('created_at', now()->subMonth()->month)
-            ->whereYear('created_at', now()->subMonth()->year)->sum('total');
-        $variacion = $ventasMesAnt > 0
-            ? round((($ventasMes - $ventasMesAnt) / $ventasMesAnt) * 100, 1) : 0;
+        // Rango de fechas actual y anterior para comparativa real
+        if ($periodo === 'hoy') {
+            $start = today()->startOfDay();
+            $end   = now();
+            $prevStart = today()->subDay()->startOfDay();
+            $prevEnd   = today()->subDay()->endOfDay();
+            $periodoLabel = 'Hoy';
+        } elseif ($periodo === '7d') {
+            $start = now()->subDays(6)->startOfDay();
+            $end   = now();
+            $prevStart = now()->subDays(13)->startOfDay();
+            $prevEnd   = now()->subDays(7)->endOfDay();
+            $periodoLabel = 'Últimos 7 días';
+        } else {
+            $start = now()->startOfMonth();
+            $end   = now();
+            $prevStart = now()->subMonth()->startOfMonth();
+            $prevEnd   = now()->subMonth()->endOfMonth();
+            $periodoLabel = 'Este mes';
+        }
 
-        // Margen estimado hoy
-        $margenHoy = DB::table('venta_items as vi')
+        // 1. KPI Ventas del período
+        $ventasPeriodo = (float) Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('total');
+        $cantVentasPeriodo = Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->count();
+        $ticketPromedio = $cantVentasPeriodo > 0 ? ($ventasPeriodo / $cantVentasPeriodo) : 0;
+
+        $ventasPrev = (float) Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$prevStart, $prevEnd])
+            ->sum('total');
+        $variacionVentas = $ventasPrev > 0
+            ? round((($ventasPeriodo - $ventasPrev) / $ventasPrev) * 100, 1)
+            : ($ventasPeriodo > 0 ? 100.0 : 0.0);
+
+        // 2. KPI Margen Estimado del período (IVA 13% incluido en precio_unitario)
+        $margenPeriodo = (float) (DB::table('venta_items as vi')
             ->join('ventas as v', 'vi.venta_id', '=', 'v.id')
-            ->join('productos as p', 'vi.producto_id', '=', 'p.id')
-            ->where('v.estado', 'completada')->whereDate('v.created_at', today())
-            ->selectRaw('SUM((vi.precio_unitario - p.precio_compra) * vi.cantidad) as margen')
-            ->value('margen') ?? 0;
+            ->leftJoin('productos as p', 'vi.producto_id', '=', 'p.id')
+            ->where('v.estado', 'completada')
+            ->whereBetween('v.created_at', [$start, $end])
+            ->selectRaw('SUM(((vi.precio_unitario / 1.13) - COALESCE(p.precio_compra, 0)) * vi.cantidad) as margen')
+            ->value('margen') ?? 0);
 
-        // Stock bajo
+        $baseNetaPeriodo = $ventasPeriodo > 0 ? ($ventasPeriodo / 1.13) : 0;
+        $rentabilidadPct = $baseNetaPeriodo > 0 ? round(($margenPeriodo / $baseNetaPeriodo) * 100, 1) : 0;
+
+        // 3. KPI Compras del período y Créditos por cobrar
+        $comprasPeriodo = (float) Compra::where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('total');
+        $cantComprasPeriodo = Compra::where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->count();
+
+        $saldoPorCobrar = (float) Credito::whereIn('estado', ['pendiente', 'vencido'])->sum('saldo');
+        $creditosActivos = Credito::whereIn('estado', ['pendiente', 'vencido'])->count();
+
+        // 4. KPI Atención Requerida (Stock bajo, Descuadres recientes, Cotizaciones)
         $stockBajo = Producto::activo()->lowStock()->with('categoria')->get();
-
-        // Créditos vencidos/pendientes
-        $creditosPendientes = Credito::where('estado', 'pendiente')->count();
-        $creditosVencidos   = Credito::where('estado', 'vencido')->count();
-
-        // Cotizaciones vigentes
+        $descuadresRecientes = CorteCaja::where('diferencia', '<', -0.01)
+            ->where('created_at', '>=', now()->subDays(7))
+            ->get();
         $cotizacionesVigentes = Cotizacion::where('estado', 'vigente')->count();
+        $atencionTotal = $stockBajo->count() + $descuadresRecientes->count();
 
-        // Gráfica 7 días
-        $ventasSemana = Venta::where('estado', 'completada')
-            ->where('created_at', '>=', now()->subDays(6)->startOfDay())
-            ->selectRaw('DATE(created_at) as fecha, COUNT(*) as cantidad, SUM(total) as total')
-            ->groupByRaw('DATE(created_at)')->orderBy('fecha')->get();
+        // 5. Gráfica Rendimiento Financiero (Ventas vs Compras y Margen)
+        $chartLabels = [];
+        $chartVentas = [];
+        $chartCompras = [];
+        $chartMargen = [];
 
-        // Top 5 productos del mes
+        if ($periodo === 'hoy') {
+            $ventasPorHora = Venta::where('estado', 'completada')
+                ->whereBetween('created_at', [$start, $end])
+                ->selectRaw('HOUR(created_at) as h, SUM(total) as total')
+                ->groupBy('h')->pluck('total', 'h');
+
+            $comprasPorHora = Compra::where('estado', 'completada')
+                ->whereBetween('created_at', [$start, $end])
+                ->selectRaw('HOUR(created_at) as h, SUM(total) as total')
+                ->groupBy('h')->pluck('total', 'h');
+
+            $margenPorHora = DB::table('venta_items as vi')
+                ->join('ventas as v', 'vi.venta_id', '=', 'v.id')
+                ->leftJoin('productos as p', 'vi.producto_id', '=', 'p.id')
+                ->where('v.estado', 'completada')
+                ->whereBetween('v.created_at', [$start, $end])
+                ->selectRaw('HOUR(v.created_at) as h, SUM(((vi.precio_unitario / 1.13) - COALESCE(p.precio_compra, 0)) * vi.cantidad) as margen')
+                ->groupBy('h')->pluck('margen', 'h');
+
+            for ($h = 7; $h <= 20; $h++) {
+                $chartLabels[]  = str_pad($h, 2, '0', STR_PAD_LEFT) . ':00';
+                $chartVentas[]  = round((float) ($ventasPorHora[$h] ?? 0), 2);
+                $chartCompras[] = round((float) ($comprasPorHora[$h] ?? 0), 2);
+                $chartMargen[]  = round((float) ($margenPorHora[$h] ?? 0), 2);
+            }
+        } else {
+            $dias = $periodo === '7d' ? 6 : (now()->day - 1);
+            $ventasPorDia = Venta::where('estado', 'completada')
+                ->whereBetween('created_at', [$start, $end])
+                ->selectRaw('DATE(created_at) as d, SUM(total) as total')
+                ->groupBy('d')->pluck('total', 'd');
+
+            $comprasPorDia = Compra::where('estado', 'completada')
+                ->whereBetween('created_at', [$start, $end])
+                ->selectRaw('DATE(created_at) as d, SUM(total) as total')
+                ->groupBy('d')->pluck('total', 'd');
+
+            $margenPorDia = DB::table('venta_items as vi')
+                ->join('ventas as v', 'vi.venta_id', '=', 'v.id')
+                ->leftJoin('productos as p', 'vi.producto_id', '=', 'p.id')
+                ->where('v.estado', 'completada')
+                ->whereBetween('v.created_at', [$start, $end])
+                ->selectRaw('DATE(v.created_at) as d, SUM(((vi.precio_unitario / 1.13) - COALESCE(p.precio_compra, 0)) * vi.cantidad) as margen')
+                ->groupBy('d')->pluck('margen', 'd');
+
+            for ($i = $dias; $i >= 0; $i--) {
+                $fecha = now()->subDays($i)->toDateString();
+                $chartLabels[]  = now()->subDays($i)->format('d/m');
+                $chartVentas[]  = round((float) ($ventasPorDia[$fecha] ?? 0), 2);
+                $chartCompras[] = round((float) ($comprasPorDia[$fecha] ?? 0), 2);
+                $chartMargen[]  = round((float) ($margenPorDia[$fecha] ?? 0), 2);
+            }
+        }
+
+        // 6. Ingresos por Método de Pago (datos reales de la tabla ventas)
+        $metodosRaw = Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->selectRaw('metodo_pago, COUNT(*) as cantidad, SUM(total) as total')
+            ->groupBy('metodo_pago')
+            ->get()
+            ->keyBy('metodo_pago');
+
+        $metodosPago = [
+            'efectivo'      => ['label' => 'Efectivo',      'cantidad' => (int) ($metodosRaw['efectivo']->cantidad ?? 0),      'total' => (float) ($metodosRaw['efectivo']->total ?? 0)],
+            'tarjeta'       => ['label' => 'Tarjeta',       'cantidad' => (int) ($metodosRaw['tarjeta']->cantidad ?? 0),       'total' => (float) ($metodosRaw['tarjeta']->total ?? 0)],
+            'transferencia' => ['label' => 'Transferencia', 'cantidad' => (int) ($metodosRaw['transferencia']->cantidad ?? 0), 'total' => (float) ($metodosRaw['transferencia']->total ?? 0)],
+            'credito'       => ['label' => 'Crédito',       'cantidad' => (int) ($metodosRaw['credito']->cantidad ?? 0),       'total' => (float) ($metodosRaw['credito']->total ?? 0)],
+        ];
+
+        // 7. Cajas y Turnos en Vivo
+        $caja = Caja::abierta();
+        $cajasVivo = Caja::with(['usuario', 'cortes' => function ($q) {
+            $q->latest('created_at')->limit(1);
+        }])->orderBy('id')->limit(4)->get();
+
+        // 8. Últimas Ventas
+        $ultimasVentas = Venta::with(['cliente', 'usuario', 'items'])
+            ->where('estado', 'completada')
+            ->latest('created_at')
+            ->limit(8)
+            ->get();
+
+        // 9. Top Productos más vendidos en el período
         $topProductos = DB::table('venta_items as vi')
             ->join('ventas as v', 'vi.venta_id', '=', 'v.id')
-            ->where('v.estado', 'completada')->whereMonth('v.created_at', now()->month)
-            ->selectRaw('vi.nombre_producto, SUM(vi.cantidad) as total_vendido, SUM(vi.subtotal) as ingresos')
-            ->groupBy('vi.producto_id', 'vi.nombre_producto')
-            ->orderByDesc('total_vendido')->limit(5)->get();
+            ->leftJoin('productos as p', 'vi.producto_id', '=', 'p.id')
+            ->leftJoin('categorias as c', 'p.categoria_id', '=', 'c.id')
+            ->where('v.estado', 'completada')
+            ->whereBetween('v.created_at', [$start, $end])
+            ->selectRaw('vi.producto_id, vi.nombre_producto, COALESCE(c.nombre, "General") as categoria, COALESCE(p.stock, 0) as stock_actual, SUM(vi.cantidad) as total_vendido, SUM(vi.subtotal) as ingresos')
+            ->groupBy('vi.producto_id', 'vi.nombre_producto', 'c.nombre', 'p.stock')
+            ->orderByDesc('total_vendido')
+            ->limit(5)
+            ->get();
 
-        // Últimas ventas
-        $ultimasVentas = Venta::with(['cliente', 'usuario'])
-            ->where('estado', 'completada')->latest('created_at')->limit(6)->get();
+        // 10. Supervisión de Actividad Reciente (Cortes, Movimientos de Caja, Ventas)
+        $actividades = collect();
 
-        // Caja activa
-        $caja = Caja::abierta();
+        foreach (CorteCaja::with(['usuario', 'caja'])->latest('created_at')->limit(5)->get() as $corte) {
+            $dif = (float) $corte->diferencia;
+            $estadoTxt = abs($dif) < 0.01 ? 'Cuadrada · Diferencia $0.00' : ('Con descuadre · Requiere revisión');
+            $actividades->push([
+                'fecha'   => $corte->created_at,
+                'usuario' => $corte->usuario->nombre ?? 'Sistema',
+                'modulo'  => 'Corte de Caja',
+                'filtro'  => 'cortes',
+                'accion'  => 'Arqueo y conciliación (' . ($corte->caja->nombre ?? 'Caja') . ')',
+                'detalle' => $estadoTxt,
+                'monto'   => $dif,
+                'tipo'    => abs($dif) < 0.01 ? 'neutral' : ($dif < 0 ? 'negativo' : 'positivo'),
+            ]);
+        }
 
-        // Actividades recientes (auditoría en tiempo real para admin)
-        $actividadesRecientes = class_exists(AuditoriaActividad::class) && Schema::hasTable('auditoria_actividades')
-            ? AuditoriaActividad::with('usuario')->latest()->limit(10)->get()
-            : collect();
+        foreach (Gasto::with(['usuario', 'caja'])->latest('created_at')->limit(5)->get() as $gasto) {
+            $esIngreso = $gasto->tipo === 'ingreso';
+            $actividades->push([
+                'fecha'   => $gasto->created_at,
+                'usuario' => $gasto->usuario->nombre ?? 'Sistema',
+                'modulo'  => 'Movimientos Caja',
+                'filtro'  => 'movimientos',
+                'accion'  => $esIngreso ? 'Registro de ingreso' : 'Registro de ' . $gasto->tipo,
+                'detalle' => $gasto->concepto,
+                'monto'   => $esIngreso ? (float) $gasto->monto : -(float) $gasto->monto,
+                'tipo'    => $esIngreso ? 'positivo' : 'negativo',
+            ]);
+        }
 
-        // Métricas de módulos (estilo Sistema de Ventas Image 3)
-        $totalUsuarios    = \App\Models\Usuario::count();
-        $totalRoles       = 2;
-        $totalCategorias  = \App\Models\Categoria::count();
-        $totalProductos   = \App\Models\Producto::count();
-        $totalProveedores = \App\Models\Proveedor::count();
-        $totalCompras     = \App\Models\Compra::count();
-        $totalClientes    = \App\Models\Cliente::count();
+        foreach ($ultimasVentas->take(5) as $v) {
+            $actividades->push([
+                'fecha'   => $v->created_at,
+                'usuario' => $v->usuario->nombre ?? 'Sistema',
+                'modulo'  => 'Ventas',
+                'filtro'  => 'ventas',
+                'accion'  => 'Venta ' . $v->codigo,
+                'detalle' => ($v->cliente->nombre ?? 'Clientes Varios') . ' · ' . ucfirst($v->metodo_pago),
+                'monto'   => (float) $v->total,
+                'tipo'    => 'positivo',
+            ]);
+        }
+
+        $actividadesSupervision = $actividades->sortByDesc('fecha')->take(10)->values();
 
         return view('inicio.index', compact(
-            'totalHoy',
-            'ventasHoy',
-            'gastoHoy',
-            'margenHoy',
-            'ventasMes',
-            'ventasMesAnt',
-            'variacion',
+            'periodo',
+            'periodoLabel',
+            'ventasPeriodo',
+            'cantVentasPeriodo',
+            'ticketPromedio',
+            'variacionVentas',
+            'margenPeriodo',
+            'rentabilidadPct',
+            'comprasPeriodo',
+            'cantComprasPeriodo',
+            'saldoPorCobrar',
+            'creditosActivos',
             'stockBajo',
-            'creditosPendientes',
-            'creditosVencidos',
+            'descuadresRecientes',
             'cotizacionesVigentes',
-            'ventasSemana',
-            'topProductos',
-            'ultimasVentas',
+            'atencionTotal',
+            'chartLabels',
+            'chartVentas',
+            'chartCompras',
+            'chartMargen',
+            'metodosPago',
             'caja',
-            'actividadesRecientes',
+            'cajasVivo',
+            'ultimasVentas',
+            'topProductos',
+            'actividadesSupervision'
+        ));
+    }
+
+    /**
+     * Página aparte para Contenido del Sistema (Imagen 1)
+     */
+    public function contenidoSistema()
+    {
+        $this->requireAdmin();
+
+        $totalUsuarios    = Usuario::count();
+        $totalRoles       = Usuario::distinct('rol')->count('rol') ?: 2;
+        $totalCategorias  = Categoria::count();
+        $totalProductos   = Producto::count();
+        $totalProveedores = Proveedor::count();
+        $totalCompras     = Compra::count();
+
+        return view('inicio.contenido_sistema', compact(
             'totalUsuarios',
             'totalRoles',
             'totalCategorias',
             'totalProductos',
             'totalProveedores',
-            'totalCompras',
-            'totalClientes'
+            'totalCompras'
         ));
     }
 }
