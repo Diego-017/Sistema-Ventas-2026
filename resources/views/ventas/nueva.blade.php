@@ -1540,6 +1540,148 @@ body.monochrome-mode .f2-payment-row {
   border-color: #384156 !important;
   color: #ffffff !important;
 }
+/* ============================================================
+   HEADER STATS & TABBED CLIENTE/NOTAS (GUIDED BY IMAGEN 1 & 2)
+   ============================================================ */
+.pos-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.pos-header-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.pos-hstat {
+    min-width: 96px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid #d9e1ea;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.pos-hstat-label {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #64748b;
+    line-height: 1.1;
+}
+.pos-hstat-val {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+.pos-hstat.green { border-color: #72d2a3; background: #f7fffb; }
+.pos-hstat.green .pos-hstat-val { color: #079455; }
+.pos-hstat.orange { border-color: #f3bd83; background: #fffaf4; }
+.pos-hstat.orange .pos-hstat-val { color: #e88719; }
+.pos-hstat.blue { border-color: #9db9f7; background: #f8faff; }
+.pos-hstat.blue .pos-hstat-val { color: #2463d4; }
+.pos-hstat.purple { border-color: #c5a6f4; background: #fbf8ff; }
+.pos-hstat.purple .pos-hstat-val { color: #7043d7; }
+
+.pos-client-tabs-card {
+    background: #fff;
+    border: 1px solid #dfe6ef;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.pos-tabs-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+.pos-tab-trigger {
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    padding: 8px 14px;
+    border-radius: 6px 6px 0 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: -1px;
+}
+.pos-tab-trigger.active {
+    background: #fff;
+    color: #0d9488;
+    border-color: #e2e8f0;
+    border-bottom-color: #fff;
+}
+.pos-client-search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.pos-client-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+}
+@media (max-width: 640px) {
+    .pos-client-stack { grid-template-columns: 1fr; }
+}
+.pos-client-readonly {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+}
+.pos-client-actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+.btn-pos-cyan {
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    background: #0ea5b7;
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.btn-pos-cyan:hover { background: #0284c7; }
+.btn-pos-red {
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    background: #ef4444;
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.btn-pos-red:hover { background: #dc2626; }
+
+/* Dark mode compatibility */
+html.dark-mode .pos-hstat, body.dark-mode .pos-hstat { background: #1a1e29; border-color: #2c3244; }
+html.dark-mode .pos-client-tabs-card, body.dark-mode .pos-client-tabs-card { background: #1a1e29; border-color: #2c3244; }
+html.dark-mode .pos-tabs-nav, body.dark-mode .pos-tabs-nav { background: #151822; border-color: #2c3244; }
+html.dark-mode .pos-tab-trigger.active, body.dark-mode .pos-tab-trigger.active { background: #1a1e29; border-color: #2c3244; border-bottom-color: #1a1e29; color: #38bdf8; }
+html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { background: #12141c !important; color: #cbd5e1 !important; border-color: #2c3244 !important; }
 </style>
 
 
@@ -1557,34 +1699,55 @@ body.monochrome-mode .f2-payment-row {
             Nueva Venta
         </h2>
 
-        <div class="pos-top-actions">
+        <div class="pos-header-right">
+            <div class="pos-top-actions">
 
-            <button
-                type="button"
-                class="pos-action pos-action-f2"
-                onclick="abrirModalPago()">
-                <i class="fa-solid fa-print"></i> F2 Facturar
-            </button>
+                <button
+                    type="button"
+                    class="pos-action pos-action-f2"
+                    onclick="abrirModalPago()">
+                    <i class="fa-solid fa-print"></i> F2 Facturar
+                </button>
 
-            <button
-                type="button"
-                class="pos-action pos-action-f8"
-                onclick="confirmarYGuardarVenta()">
-                <i class="fa-solid fa-floppy-disk"></i> F8 Guardar
-            </button>
+                <button
+                    type="button"
+                    class="pos-action pos-action-f8"
+                    onclick="confirmarYGuardarVenta()">
+                    <i class="fa-solid fa-floppy-disk"></i> F8 Guardar
+                </button>
 
-            <a
-                href="{{ route('cotizaciones.nueva') }}"
-                class="pos-action pos-action-f6">
-                <i class="fa-solid fa-file-lines"></i> F6 Cotización
-            </a>
+                <a
+                    href="{{ route('cotizaciones.nueva') }}"
+                    class="pos-action pos-action-f6">
+                    <i class="fa-solid fa-file-lines"></i> F6 Cotización
+                </a>
 
-            <a
-                href="{{ route('ventas.index') }}"
-                class="pos-action pos-action-f4">
-                <i class="fa-solid fa-door-open"></i> F4 Salir
-            </a>
+                <a
+                    href="{{ route('ventas.index') }}"
+                    class="pos-action pos-action-f4">
+                    <i class="fa-solid fa-door-open"></i> F4 Salir
+                </a>
 
+            </div>
+
+            <div class="pos-header-stats">
+                <div class="pos-hstat green">
+                    <span class="pos-hstat-label">Gravado</span>
+                    <span class="pos-hstat-val" id="lblGravado">$0.00</span>
+                </div>
+                <div class="pos-hstat orange">
+                    <span class="pos-hstat-label">IVA (13%)</span>
+                    <span class="pos-hstat-val" id="lblIva">$0.00</span>
+                </div>
+                <div class="pos-hstat blue">
+                    <span class="pos-hstat-label">Venta Exenta</span>
+                    <span class="pos-hstat-val">$0.00</span>
+                </div>
+                <div class="pos-hstat purple">
+                    <span class="pos-hstat-label">Total</span>
+                    <span class="pos-hstat-val" id="lblTotal">$0.00</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1766,151 +1929,93 @@ body.monochrome-mode .f2-payment-row {
             </section>
 
 
-            <!-- CLIENTE + NOTAS -->
-            <div class="pos-bottom-grid">
-
-                <!-- DATOS CLIENTE -->
-                <section class="pos-card">
-
-                    <h6 class="pos-section-title">
+            <!-- CLIENTE + NOTAS (ESTRUCTURA GUIADA POR IMAGEN 2) -->
+            <section class="pos-client-tabs-card">
+                <div class="pos-tabs-nav">
+                    <button type="button" class="pos-tab-trigger active" onclick="switchPosClientTab('cliente', this)">
                         <i class="fa-solid fa-user"></i> Datos del Cliente
-                    </h6>
+                    </button>
+                    <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('notas', this)">
+                        <i class="fa-solid fa-newspaper"></i> Observaciones / Notas
+                    </button>
+                </div>
 
-                    <div class="pos-section-body">
-
-                        <div class="pos-form-grid">
-
-                            <div class="pos-form-group">
-
-                                <label class="pos-form-label">
-                                    Cliente
-                                </label>
-
-                                <select
-                                    id="clienteSelect"
-                                    class="form-control pos-input">
-
-                                    <option value="">
-                                        CLIENTES VARIOS
-                                    </option>
-
-                                    @foreach($clientes as $c)
-
-                                        <option
-                                            value="{{ $c->id }}"
-                                            data-nombre="{{ e($c->nombre ?? '') }}"
-                                            data-documento="{{ e($c->documento ?? $c->nit ?? $c->dui ?? '') }}"
-                                            data-nrc="{{ e($c->nrc ?? '') }}"
-                                            data-direccion="{{ e($c->direccion ?? '') }}"
-                                            data-telefono="{{ e($c->telefono ?? '') }}">
-
-                                            {{ $c->nombre }}
-
-                                        </option>
-
-                                    @endforeach
-
-                                </select>
-
-                            </div>
-
-
-                            <div class="pos-form-group">
-
-                                <label class="pos-form-label">
-                                    Documento / DUI / NIT
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="documentoCliente"
-                                    class="form-control pos-input pos-client-editable"
-                                    placeholder="Documento del cliente">
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="pos-client-extra-grid">
-
-                            <div class="pos-form-group">
-
-                                <label class="pos-form-label">
-                                    NRC
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="nrcCliente"
-                                    class="form-control pos-input pos-client-editable"
-                                    placeholder="NRC">
-
-                            </div>
-
-
-                            <div class="pos-form-group">
-
-                                <label class="pos-form-label">
-                                    Teléfono
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="telefonoCliente"
-                                    class="form-control pos-input pos-client-editable"
-                                    placeholder="0000-0000">
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="pos-form-group">
-
-                            <label class="pos-form-label">
-                                Dirección
-                            </label>
-
-                            <input
-                                type="text"
-                                id="direccionCliente"
-                                class="form-control pos-input pos-client-editable"
-                                placeholder="Dirección del cliente">
-
-                        </div>
-
+                {{-- TAB 1: DATOS DEL CLIENTE --}}
+                <div id="tabPosCliente" class="pos-section-body">
+                    <div class="pos-client-search-row">
+                        <input type="search" id="buscarClienteInput" class="form-control pos-input" style="flex:1"
+                               placeholder="Buscar Cliente por nombre o documento...">
+                        <a href="{{ route('clientes.index') }}" class="btn btn-sm" style="background:#ea580c; color:#fff; display:inline-flex; align-items:center; justify-content:center; width:42px; border-radius:5px" title="Ver Catálogo de Clientes">
+                            <i class="fa-solid fa-users"></i>
+                        </a>
                     </div>
 
-                </section>
-
-
-                <!-- NOTAS -->
-                <section class="pos-card">
-
-                    <h6 class="pos-section-title">
-
-                        <i class="fa-solid fa-pen-to-square"></i> Observaciones / Notas
-
-                        <span class="text-muted">
-                            (Opcionales)
-                        </span>
-
-                    </h6>
-
-                    <div class="pos-section-body">
-
-                        <textarea
-                            id="notasInput"
-                            class="form-control pos-input pos-note"
-                            placeholder="Agregar notas u observaciones de la venta..."></textarea>
-
+                    <div class="pos-form-group" style="margin-bottom:8px">
+                        <select id="clienteSelect" class="form-control pos-input" style="font-weight:700">
+                            <option value="">CLIENTES VARIOS</option>
+                            @foreach($clientes as $c)
+                                <option value="{{ $c->id }}"
+                                    data-nombre="{{ e($c->nombre ?? '') }}"
+                                    data-documento="{{ e($c->documento ?? $c->nit ?? $c->dui ?? '') }}"
+                                    data-nrc="{{ e($c->nrc ?? '') }}"
+                                    data-direccion="{{ e($c->direccion ?? '') }}"
+                                    data-telefono="{{ e($c->telefono ?? '') }}"
+                                    data-departamento="{{ e($c->departamento ?? '') }}"
+                                    data-municipio="{{ e($c->municipio ?? '') }}"
+                                    data-giro="{{ e($c->giro ?? '') }}"
+                                    data-email="{{ e($c->email ?? '') }}">
+                                    {{ $c->nombre }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                </section>
+                    <div class="pos-client-stack">
+                        <div class="pos-form-group" style="margin-bottom:0">
+                            <input type="text" id="deptoCliente" class="form-control pos-input pos-client-readonly" placeholder="Departamento" readonly>
+                        </div>
+                        <div class="pos-form-group" style="margin-bottom:0">
+                            <input type="text" id="municipioCliente" class="form-control pos-input pos-client-readonly" placeholder="Municipio" readonly>
+                        </div>
+                        <div class="pos-form-group" style="grid-column:1 / -1; margin-bottom:0">
+                            <input type="text" id="direccionCliente" class="form-control pos-input pos-client-editable" placeholder="Dirección del cliente">
+                        </div>
+                        <div class="pos-form-group" style="margin-bottom:0">
+                            <input type="text" id="documentoCliente" class="form-control pos-input pos-client-editable" placeholder="Documento / DUI / NIT">
+                        </div>
+                        <div class="pos-form-group" style="margin-bottom:0">
+                            <input type="text" id="nrcCliente" class="form-control pos-input pos-client-editable" placeholder="NRC">
+                        </div>
+                        <div class="pos-form-group" style="margin-bottom:0">
+                            <input type="text" id="giroCliente" class="form-control pos-input pos-client-readonly" placeholder="Giro / Actividad" readonly>
+                        </div>
+                        <div class="pos-form-group" style="margin-bottom:0">
+                            <input type="text" id="emailCliente" class="form-control pos-input pos-client-readonly" placeholder="Correo electrónico" readonly>
+                        </div>
+                        <div class="pos-form-group" style="grid-column:1 / -1; margin-bottom:0">
+                            <input type="text" id="telefonoCliente" class="form-control pos-input pos-client-editable" placeholder="Teléfono (0000-0000)">
+                        </div>
+                    </div>
 
-            </div>
+                    <div class="pos-client-actions-row">
+                        <button type="button" class="btn-pos-cyan" onclick="restablecerClienteVarios()" title="Restablecer a Clientes Varios">
+                            <i class="fa-solid fa-arrows-rotate"></i> Restablecer
+                        </button>
+                        <button type="button" class="btn-pos-red" onclick="limpiarCamposCliente()" title="Limpiar campos del cliente">
+                            <i class="fa-solid fa-pen"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
 
+                {{-- TAB 2: OBSERVACIONES / NOTAS --}}
+                <div id="tabPosNotas" class="pos-section-body" style="display:none">
+                    <label class="pos-form-label" style="margin-bottom:6px">
+                        Observaciones / Notas de la Venta (Opcionales)
+                    </label>
+                    <textarea id="notasInput" class="form-control pos-input pos-note" style="height:180px !important"
+                              placeholder="Agregar notas u observaciones de la venta..."></textarea>
+                </div>
+            </section>
 
             <!-- FOOTER -->
             <div class="pos-footer">
@@ -1961,68 +2066,6 @@ body.monochrome-mode .f2-payment-row {
 
                 <div class="pos-summary-title">
                     <i class="fa-solid fa-receipt"></i> Resumen de Pago
-                </div>
-
-
-                <div class="pos-stat-grid">
-
-                    <div class="pos-stat green">
-
-                        <span class="pos-stat-label">
-                            Gravado
-                        </span>
-
-                        <span
-                            class="pos-stat-value"
-                            id="lblGravado">
-                            $0.00
-                        </span>
-
-                    </div>
-
-
-                    <div class="pos-stat orange">
-
-                        <span class="pos-stat-label">
-                            IVA (13%)
-                        </span>
-
-                        <span
-                            class="pos-stat-value"
-                            id="lblIva">
-                            $0.00
-                        </span>
-
-                    </div>
-
-
-                    <div class="pos-stat blue">
-
-                        <span class="pos-stat-label">
-                            Venta Exenta
-                        </span>
-
-                        <span class="pos-stat-value">
-                            $0.00
-                        </span>
-
-                    </div>
-
-
-                    <div class="pos-stat purple">
-
-                        <span class="pos-stat-label">
-                            Total
-                        </span>
-
-                        <span
-                            class="pos-stat-value"
-                            id="lblTotal">
-                            $0.00
-                        </span>
-
-                    </div>
-
                 </div>
 
 
@@ -2745,6 +2788,11 @@ document
 
         document.getElementById('telefonoCliente').value =
             get('telefono');
+
+        if (document.getElementById('deptoCliente')) document.getElementById('deptoCliente').value = get('departamento');
+        if (document.getElementById('municipioCliente')) document.getElementById('municipioCliente').value = get('municipio');
+        if (document.getElementById('giroCliente')) document.getElementById('giroCliente').value = get('giro');
+        if (document.getElementById('emailCliente')) document.getElementById('emailCliente').value = get('email');
 
     });
 
