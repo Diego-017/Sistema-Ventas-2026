@@ -5,7 +5,11 @@ use Illuminate\Database\Eloquent\Model;
 class Compra extends Model
 {
     protected $table    = 'compras';
-    protected $fillable = ['codigo','proveedor_id','usuario_id','total','estado','notas'];
+    protected $fillable = [
+        'codigo', 'concepto', 'tipo_documento', 'numero_documento', 'fecha_documento',
+        'condicion_pago', 'sumas', 'iva', 'percepcion', 'retencion',
+        'proveedor_id', 'usuario_id', 'total', 'estado', 'notas'
+    ];
     const UPDATED_AT    = null;
 
     public function proveedor() { return $this->belongsTo(Proveedor::class, 'proveedor_id'); }
