@@ -370,8 +370,8 @@ html.dark-mode .compra-total-row, body.dark-mode .compra-total-row { border-colo
             </select>
           </div>
           <div>
-            <label class="compra-lbl">N.º Documento <span style="color:#ef4444">*</span></label>
-            <input type="text" name="numero_documento" class="form-control" placeholder="Ej. CCF-004912" required>
+            <label class="compra-lbl">N.º Documento</label>
+            <input type="text" name="numero_documento" class="form-control" placeholder="Ej. CCF-001 (opcional)">
           </div>
         </div>
 
@@ -388,7 +388,7 @@ html.dark-mode .compra-total-row, body.dark-mode .compra-total-row { border-colo
           </div>
           <div>
             <label class="compra-lbl">Fecha Documento</label>
-            <input type="date" name="fecha_documento" class="form-control" value="{{ now()->toDateString() }}">
+            <input type="date" name="fecha_documento" class="form-control" value="{{ now('America/El_Salvador')->toDateString() }}">
           </div>
         </div>
 

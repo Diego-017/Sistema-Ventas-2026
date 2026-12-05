@@ -57,46 +57,77 @@
     </div>
     <div class="meta-row">
       <span class="meta-label">CONCEPTO:</span>
-      <span class="meta-value">{{ strtoupper($compra->notas ?? 'COMPRA DE MERCADERÍA - ABASTECIMIENTO DE INVENTARIO') }}</span>
+      <span class="meta-value">{{ strtoupper($compra->concepto ?? 'COMPRA') }}{{ $compra->notas ? ' — ' . $compra->notas : '' }}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">DOCUMENTO:</span>
+      <span class="meta-value">{{ strtoupper($compra->tipo_documento ?? 'CREDITO FISCAL') }} {{ $compra->numero_documento ? 'N.º ' . $compra->numero_documento : '' }} · {{ strtoupper($compra->condicion_pago ?? 'CONTADO') }}</span>
     </div>
     <div class="meta-row">
       <span class="meta-label">PROVEEDOR:</span>
-      <span class="meta-value">{{ strtoupper($compra->proveedor->nombre ?? 'PROVEEDOR GENERAL') }}</span>
+      <span class="meta-value">{{ strtoupper($compra->proveedor->nombre ?? 'COMPRA DIRECTA / SIN PROVEEDOR') }}</span>
     </div>
     <div class="meta-row">
-      <span class="meta-label">FECHA DE REGISTRO:</span>
-      <span class="meta-value">{{ $compra->created_at->format('d/m/Y H:i:s') }}</span>
+      <span class="meta-label">FECHA DOCUMENTO:</span>
+      <span class="meta-value">{{ $compra->fecha_documento ? \Carbon\Carbon::parse($compra->fecha_documento)->format('d/m/Y') : $compra->created_at->format('d/m/Y H:i:s') }}</span>
     </div>
   </div>
 
   <table class="table-pdf">
     <thead>
       <tr>
-        <th class="text-center" style="width:55px">Cant.</th>
-        <th style="width:110px">Código</th>
+        <th class="text-center" style="width:50px">Cant.</th>
+        <th style="width:95px">Código</th>
         <th>Descripción del Producto</th>
-        <th class="text-center" style="width:100px">Presentación</th>
-        <th class="text-right" style="width:95px">P. Unitario</th>
-        <th class="text-right" style="width:105px">Total</th>
+        <th class="text-center" style="width:85px">Presentación</th>
+        <th class="text-center" style="width:90px">Lote / Venc.</th>
+        <th class="text-right" style="width:80px">Costo Unit.</th>
+        <th class="text-right" style="width:90px">Subtotal</th>
       </tr>
     </thead>
     <tbody>
       @forelse($compra->items as $item)
       <tr>
         <td class="text-center"><strong>{{ $item->cantidad }}</strong></td>
-        <td style="font-family:monospace">{{ $item->producto->sku ?? 'SKU-'.$item->producto_id }}</td>
+        <td style="font-family:monospace">{{ $item->producto->sku ?: ('SKU-'.$item->producto_id) }}</td>
         <td><strong>{{ $item->nombre_producto }}</strong></td>
-        <td class="text-center">{{ $item->producto->presentacion ?? 'UNIDAD' }}</td>
+        <td class="text-center">{{ strtoupper($item->presentacion ?? $item->producto->unidad ?? 'UNIDAD') }}</td>
+        <td class="text-center" style="font-size:9px">
+          {{ $item->lote ?: '—' }}
+          @if($item->vencimiento)<br>{{ \Carbon\Carbon::parse($item->vencimiento)->format('d/m/Y') }}@endif
+        </td>
         <td class="text-right">${{ number_format($item->precio_unitario, 2) }}</td>
         <td class="text-right"><strong>${{ number_format($item->subtotal, 2) }}</strong></td>
       </tr>
       @empty
       <tr>
-        <td colspan="6" class="text-center">Sin productos registrados en la orden.</td>
+        <td colspan="7" class="text-center">Sin productos registrados en la orden.</td>
       </tr>
       @endforelse
+      <tr>
+        <td colspan="6" class="text-right">Sumas:</td>
+        <td class="text-right">${{ number_format($compra->sumas ?: $compra->items->sum('subtotal'), 2) }}</td>
+      </tr>
+      @if(($compra->iva ?? 0) > 0)
+      <tr>
+        <td colspan="6" class="text-right">IVA (13%):</td>
+        <td class="text-right">${{ number_format($compra->iva, 2) }}</td>
+      </tr>
+      @endif
+      @if(($compra->percepcion ?? 0) > 0)
+      <tr>
+        <td colspan="6" class="text-right">Percepción (1%):</td>
+        <td class="text-right">${{ number_format($compra->percepcion, 2) }}</td>
+      </tr>
+      @endif
+      @if(($compra->retencion ?? 0) > 0)
+      <tr>
+        <td colspan="6" class="text-right">Retención (1%):</td>
+        <td class="text-right">-${{ number_format($compra->retencion, 2) }}</td>
+      </tr>
+      @endif
       <tr class="total-row">
-        <td colspan="5" class="text-right grand-total">Total:</td>
+        <td colspan="6" class="text-right grand-total">Total:</td>
         <td class="text-right grand-total">US${{ number_format($compra->total, 2) }}</td>
       </tr>
     </tbody>
