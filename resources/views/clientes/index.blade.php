@@ -8,22 +8,30 @@
     </h1>
     <p style="color:#94a3b8; margin-top:4px; font-size:0.88rem">Directorio de clientes, cartera de crédito y datos fiscales DTE</p>
   </div>
-  <a href="{{ route('clientes.crear') }}" class="btn btn-primary" style="display:flex; align-items:center; gap:6px; font-weight:800">
-    <i class="fa-solid fa-user-plus"></i> Nuevo Cliente
-  </a>
+  <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap">
+    <a href="{{ route('clientes.index') }}" class="btn btn-dark btn-sm" style="font-weight:700; padding:7px 14px; border-radius:8px">
+      <i class="fa-solid fa-users"></i> Administrar ({{ $clientes->total() }})
+    </a>
+    <a href="{{ route('clientes.crear') }}" class="btn btn-primary btn-sm" style="font-weight:700; padding:7px 14px; border-radius:8px">
+      <i class="fa-solid fa-user-plus"></i> Nuevo Cliente
+    </a>
+    <a href="{{ route('dashboard') }}" class="btn btn-light btn-sm" style="font-weight:700; padding:7px 14px; border-radius:8px">
+      <i class="fa-solid fa-arrow-left"></i> Inicio
+    </a>
+  </div>
 </div>
 
-<div class="card" style="border-radius:10px; background:#1a1e29; border:1px solid #2c3244">
+<div class="card" style="border-radius:10px">
   <div class="card-body p-0">
-    <div class="table-toolbar" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#202534; border-bottom:1px solid #2c3244">
-      <input type="search" id="searchTable" placeholder="Buscar por nombre, documento, teléfono..." class="form-control" style="max-width:320px; background:#12141c; color:#ffffff; border-color:#2c3244">
+    <div class="table-toolbar" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px">
+      <input type="search" id="searchTable" placeholder="Buscar por nombre, documento, teléfono..." class="form-control" style="max-width:320px">
       <span style="color:#94a3b8; font-size:0.85rem">Total: <strong>{{ $clientes->total() }}</strong> clientes registrados</span>
     </div>
 
     <div style="overflow-x:auto">
       <table class="table" id="clientTable" style="margin:0; width:100%; border-collapse:collapse">
         <thead>
-          <tr style="background:#202534; color:#94a3b8; text-align:left; border-bottom:1px solid #2c3244">
+          <tr>
             <th style="padding:12px 16px">NOMBRE / RAZÓN SOCIAL</th>
             <th style="padding:12px 16px">DOCUMENTO</th>
             <th style="padding:12px 16px">TELÉFONO</th>
@@ -34,7 +42,7 @@
         </thead>
         <tbody>
           @forelse($clientes as $c)
-          <tr style="border-bottom:1px solid #282d3c">
+          <tr>
             <td style="padding:12px 16px">
               <button type="button" onclick='mostrarDetalleCliente(@json($c))'
                       style="background:none; border:none; padding:0; font-weight:800; color:#38bdf8; cursor:pointer; text-align:left">
@@ -76,7 +84,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-footer" style="padding:12px 18px; background:#202534; border-top:1px solid #2c3244">
+    <div class="table-footer" >
       {{ $clientes->links() }}
     </div>
   </div>
@@ -84,30 +92,30 @@
 
 {{-- MODAL INLINE: VER PERFIL DE CLIENTE EN LA MISMA PANTALLA --}}
 <div id="modalDetalleCliente" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:15px">
-  <div style="background:#1a1e29; border:1px solid #2c3244; border-radius:12px; max-width:680px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,0.6); overflow:hidden">
-    <div style="background:#202534; padding:14px 20px; border-bottom:1px solid #2c3244; display:flex; justify-content:space-between; align-items:center">
-      <h3 style="margin:0; font-size:1.15rem; color:#38bdf8; display:flex; align-items:center; gap:8px">
-        <i class="fa-solid fa-address-card"></i> Ficha del Cliente: <span id="modalClienteNombre" style="color:#ffffff"></span>
+  <div class="dp-modal-box" style="max-width:680px; width:100%">
+    <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
+      <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
+        <i class="fa-solid fa-address-card"></i> Ficha del Cliente: <span id="modalClienteNombre" class="dp-strong"></span>
       </h3>
-      <button type="button" onclick="cerrarDetalleCliente()" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer">&times;</button>
+      <button type="button" onclick="cerrarDetalleCliente()" class="dp-close-btn">&times;</button>
     </div>
 
     <div style="padding:20px; max-height:75vh; overflow-y:auto">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; background:#141822; padding:14px 18px; border-radius:8px; border:1px solid #282d3c; margin-bottom:16px; font-size:0.88rem">
-        <div><span style="color:#94a3b8">Nombre Comercial:</span> <strong id="modalClienteComercial" style="color:#f1f5f9; display:block"></strong></div>
+      <div class="dp-modal-info" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 18px; margin-bottom:16px; font-size:0.88rem">
+        <div><span style="color:#94a3b8">Nombre Comercial:</span> <strong id="modalClienteComercial" style="display:block"></strong></div>
         <div><span style="color:#94a3b8">Tipo de Operación:</span> <span id="modalClienteTipo" style="display:block; font-weight:700"></span></div>
         <div><span style="color:#94a3b8">DUI / NIT / Doc:</span> <strong id="modalClienteDoc" style="color:#38bdf8; display:block"></strong></div>
-        <div><span style="color:#94a3b8">NRC / Registro:</span> <span id="modalClienteNrc" style="color:#cbd5e1; display:block"></span></div>
-        <div><span style="color:#94a3b8">Teléfono:</span> <span id="modalClienteTel" style="color:#cbd5e1; display:block"></span></div>
-        <div><span style="color:#94a3b8">Correo Electrónico:</span> <span id="modalClienteEmail" style="color:#cbd5e1; display:block"></span></div>
-        <div style="grid-column:1 / -1"><span style="color:#94a3b8">Giro / Actividad Económica:</span> <span id="modalClienteGiro" style="color:#cbd5e1; display:block"></span></div>
-        <div style="grid-column:1 / -1"><span style="color:#94a3b8">Dirección:</span> <span id="modalClienteDir" style="color:#cbd5e1; display:block"></span></div>
-        <div><span style="color:#94a3b8">Departamento:</span> <span id="modalClienteDepto" style="color:#cbd5e1; display:block"></span></div>
-        <div><span style="color:#94a3b8">Municipio:</span> <span id="modalClienteMun" style="color:#cbd5e1; display:block"></span></div>
+        <div><span style="color:#94a3b8">NRC / Registro:</span> <span id="modalClienteNrc" style="display:block"></span></div>
+        <div><span style="color:#94a3b8">Teléfono:</span> <span id="modalClienteTel" style="display:block"></span></div>
+        <div><span style="color:#94a3b8">Correo Electrónico:</span> <span id="modalClienteEmail" style="display:block"></span></div>
+        <div style="grid-column:1 / -1"><span style="color:#94a3b8">Giro / Actividad Económica:</span> <span id="modalClienteGiro" style="display:block"></span></div>
+        <div style="grid-column:1 / -1"><span style="color:#94a3b8">Dirección:</span> <span id="modalClienteDir" style="display:block"></span></div>
+        <div><span style="color:#94a3b8">Departamento:</span> <span id="modalClienteDepto" style="display:block"></span></div>
+        <div><span style="color:#94a3b8">Municipio:</span> <span id="modalClienteMun" style="display:block"></span></div>
       </div>
     </div>
 
-    <div style="padding:14px 20px; border-top:1px solid #2c3244; display:flex; justify-content:space-between; align-items:center; background:#151822">
+    <div class="dp-modal-footer" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
       <div style="display:flex; gap:8px">
         <a id="modalClienteBtnFicha" href="#" class="btn btn-primary btn-sm">
           <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Historial y Saldo

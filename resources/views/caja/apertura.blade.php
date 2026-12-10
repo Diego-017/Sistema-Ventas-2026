@@ -28,8 +28,8 @@
   @endif
 
   {{-- Card Principal del Formulario --}}
-  <div class="card" style="border-radius:12px; border:1px solid #2c3244; background:#1a1e29; box-shadow:0 8px 24px rgba(0,0,0,0.25)">
-    <div class="card-header" style="background:#202534; padding:16px 22px; border-bottom:1px solid #2c3244">
+  <div class="card" style="border-radius:12px">
+    <div class="card-header" style="padding:16px 22px">
       <h3 style="margin:0; font-size:1.05rem; font-weight:700; color:#38bdf8; display:flex; align-items:center; gap:8px">
         <i class="fa-solid fa-cash-register"></i> Ficha de Registro de Apertura
       </h3>
@@ -41,10 +41,10 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px">
         {{-- Sucursal --}}
         <div>
-          <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
+          <label style="display:block; font-size:0.85rem; font-weight:700;  margin-bottom:6px">
             Sucursal / Establecimiento <span style="color:#ef4444">*</span>
           </label>
-          <select name="sucursal" class="form-control" style="width:100%; height:42px; border-radius:6px; font-weight:600; background:#12141c; color:#ffffff; border-color:#2c3244" required>
+          <select name="sucursal" class="form-control" style="width:100%; height:42px; border-radius:6px; font-weight:600; " required>
             @foreach($sucursales as $s)
               <option value="{{ $s }}" {{ $sucursalSeleccionada === $s ? 'selected' : '' }}>{{ $s }}</option>
             @endforeach
@@ -54,10 +54,10 @@
 
         {{-- Caja --}}
         <div>
-          <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
+          <label style="display:block; font-size:0.85rem; font-weight:700;  margin-bottom:6px">
             Caja Registradora <span style="color:#ef4444">*</span>
           </label>
-          <select name="caja_id" class="form-control" style="width:100%; height:42px; border-radius:6px; font-weight:600; background:#12141c; color:#ffffff; border-color:#2c3244" required>
+          <select name="caja_id" class="form-control" style="width:100%; height:42px; border-radius:6px; font-weight:600; " required>
             @foreach($cajas as $c)
               <option value="{{ $c->id }}" {{ $cajaSeleccionadaId == $c->id ? 'selected' : '' }}>
                 {{ $c->nombre }} ({{ ucfirst($c->estado) }})
@@ -71,12 +71,12 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px">
         {{-- Cajero Responsable --}}
         <div>
-          <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
+          <label style="display:block; font-size:0.85rem; font-weight:700;  margin-bottom:6px">
             Cajero / Responsable
           </label>
           <div style="position:relative">
             <input type="text" class="form-control" value="{{ session('user.nombre', $usuarioActual->nombre ?? 'Usuario') }}" readonly
-                   style="width:100%; height:42px; border-radius:6px; background:#151822; color:#38bdf8; font-weight:700; border-color:#2c3244; padding-left:36px">
+                   style="width:100%; height:42px; border-radius:6px; font-weight:700; padding-left:36px">
             <span style="position:absolute; left:12px; top:12px; color:#64748b"><i class="fa-solid fa-user-check"></i></span>
           </div>
           <small style="color:#64748b; font-size:0.75rem; display:block; margin-top:4px">Usuario que apertura y responde por el corte.</small>
@@ -84,10 +84,10 @@
 
         {{-- Turno --}}
         <div>
-          <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
+          <label style="display:block; font-size:0.85rem; font-weight:700;  margin-bottom:6px">
             Turno Asignado <span style="color:#ef4444">*</span>
           </label>
-          <select name="turno" class="form-control" style="width:100%; height:42px; border-radius:6px; font-weight:600; background:#12141c; color:#ffffff; border-color:#2c3244" required>
+          <select name="turno" class="form-control" style="width:100%; height:42px; border-radius:6px; font-weight:600; " required>
             <option value="1" selected>Turno 1</option>
             <option value="2">Turno 2</option>
             <option value="3">Turno 3</option>
@@ -101,13 +101,13 @@
 
       {{-- Monto de Apertura --}}
       <div style="margin-bottom:18px">
-        <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
+        <label style="display:block; font-size:0.85rem; font-weight:700;  margin-bottom:6px">
           Monto de Apertura ($) <span style="color:#ef4444">*</span>
         </label>
         <div style="position:relative">
           <span style="position:absolute; left:14px; top:11px; font-size:1.1rem; font-weight:800; color:#10b981">$</span>
           <input type="number" step="0.01" min="0" name="monto_apertura" value="0.00" class="form-control" required autofocus
-                 style="width:100%; height:44px; border-radius:6px; background:#12141c; color:#10b981; font-size:1.15rem; font-weight:800; border-color:#2c3244; padding-left:32px">
+                 style="width:100%; height:44px; border-radius:6px; color:#10b981; font-size:1.15rem; font-weight:800; padding-left:32px">
         </div>
         <small style="color:#94a3b8; font-size:0.78rem; display:block; margin-top:4px">
           <i class="fa-solid fa-circle-info" style="color:#38bdf8"></i> Fondo inicial en efectivo que queda en la gaveta física para cambio.
@@ -116,15 +116,15 @@
 
       {{-- Observaciones --}}
       <div style="margin-bottom:24px">
-        <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
+        <label style="display:block; font-size:0.85rem; font-weight:700;  margin-bottom:6px">
           Observaciones / Notas de Apertura
         </label>
         <textarea name="notas_apertura" class="form-control" rows="2" placeholder="Ej. Gaveta revisada, billetes de baja denominación provistos..."
-                  style="width:100%; border-radius:6px; background:#12141c; color:#ffffff; border-color:#2c3244; resize:none"></textarea>
+                  style="width:100%; border-radius:6px; ; resize:none"></textarea>
       </div>
 
       {{-- Botones de Acción --}}
-      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #2c3244; padding-top:18px">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(148,163,184,0.25); padding-top:18px">
         <a href="{{ route('caja.administrar_corte') }}" class="btn btn-secondary" style="padding:10px 20px; font-weight:700">
           <i class="fa-solid fa-arrow-left"></i> Cancelar y Volver
         </a>

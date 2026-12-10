@@ -13,17 +13,17 @@
   </a>
 </div>
 
-<div class="card" style="border-radius:10px; background:#1a1e29; border:1px solid #2c3244">
+<div class="card" style="border-radius:10px">
   <div class="card-body p-0">
-    <div class="table-toolbar" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#202534; border-bottom:1px solid #2c3244">
-      <input type="search" id="searchTable" placeholder="Buscar por código, proveedor..." class="form-control" style="max-width:320px; background:#12141c; color:#ffffff; border-color:#2c3244">
+    <div class="table-toolbar" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px">
+      <input type="search" id="searchTable" placeholder="Buscar por código, proveedor..." class="form-control" style="max-width:320px">
       <span style="color:#94a3b8; font-size:0.85rem">Total: <strong>{{ $compras->total() }}</strong> compras registradas</span>
     </div>
 
     <div style="overflow-x:auto">
       <table class="table" id="comprasTable" style="margin:0; width:100%; border-collapse:collapse">
         <thead>
-          <tr style="background:#202534; color:#94a3b8; text-align:left; border-bottom:1px solid #2c3244">
+          <tr>
             <th style="padding:12px 16px">CÓDIGO</th>
             <th style="padding:12px 16px">FECHA</th>
             <th style="padding:12px 16px">PROVEEDOR</th>
@@ -35,7 +35,7 @@
         </thead>
         <tbody>
           @forelse($compras as $c)
-          <tr style="border-bottom:1px solid #282d3c">
+          <tr>
             <td style="padding:12px 16px">
               <button type="button" onclick='mostrarDetalleCompra(@json($c))'
                       style="background:none; border:none; padding:0; font-family:monospace; font-weight:700; color:#38bdf8; cursor:pointer; text-decoration:underline">
@@ -43,7 +43,7 @@
               </button>
             </td>
             <td style="padding:12px 16px; color:#94a3b8">{{ $c->created_at->format('d/m/Y H:i') }}</td>
-            <td style="padding:12px 16px"><strong style="color:#f1f5f9">{{ $c->proveedor->nombre ?? 'Sin proveedor' }}</strong></td>
+            <td style="padding:12px 16px"><strong >{{ $c->proveedor->nombre ?? 'Sin proveedor' }}</strong></td>
             <td style="padding:12px 16px; color:#94a3b8">{{ $c->usuario->nombre ?? 'Sistema' }}</td>
             <td style="padding:12px 16px"><strong style="color:#10b981">${{ number_format($c->total, 2) }}</strong></td>
             <td style="padding:12px 16px">
@@ -77,7 +77,7 @@
       </table>
     </div>
 
-    <div class="table-footer" style="padding:12px 18px; background:#202534; border-top:1px solid #2c3244">
+    <div class="table-footer" >
       {{ $compras->links() }}
     </div>
   </div>
@@ -85,25 +85,25 @@
 
 {{-- MODAL INLINE: VER DETALLE DE COMPRA EN LA MISMA PANTALLA --}}
 <div id="modalDetalleCompra" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:15px">
-  <div style="background:#1a1e29; border:1px solid #2c3244; border-radius:12px; max-width:750px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,0.6); overflow:hidden">
-    <div style="background:#202534; padding:14px 20px; border-bottom:1px solid #2c3244; display:flex; justify-content:space-between; align-items:center">
-      <h3 style="margin:0; font-size:1.15rem; color:#38bdf8; display:flex; align-items:center; gap:8px">
-        <i class="fa-solid fa-cart-flatbed"></i> Detalle de Entrada / Compra: <span id="modalCompraCodigo" style="color:#ffffff"></span>
+  <div class="dp-modal-box" style="max-width:750px; width:100%">
+    <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
+      <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
+        <i class="fa-solid fa-cart-flatbed"></i> Detalle de Entrada / Compra: <span id="modalCompraCodigo" class="dp-strong"></span>
       </h3>
-      <button type="button" onclick="cerrarDetalleCompra()" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer">&times;</button>
+      <button type="button" onclick="cerrarDetalleCompra()" class="dp-close-btn">&times;</button>
     </div>
 
     <div style="padding:20px; max-height:75vh; overflow-y:auto">
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; background:#141822; padding:12px 16px; border-radius:8px; border:1px solid #282d3c; margin-bottom:16px; font-size:0.88rem">
-        <div><span style="color:#94a3b8">Proveedor:</span> <strong id="modalCompraProveedor" style="color:#f1f5f9; display:block"></strong></div>
-        <div><span style="color:#94a3b8">Fecha Emisión:</span> <span id="modalCompraFecha" style="color:#cbd5e1; display:block"></span></div>
-        <div><span style="color:#94a3b8">Registrado por:</span> <span id="modalCompraUsuario" style="color:#cbd5e1; display:block"></span></div>
+      <div class="dp-modal-info" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; padding:12px 16px; margin-bottom:16px; font-size:0.88rem">
+        <div><span style="color:#94a3b8">Proveedor:</span> <strong id="modalCompraProveedor" style="display:block"></strong></div>
+        <div><span style="color:#94a3b8">Fecha Emisión:</span> <span id="modalCompraFecha" style="display:block"></span></div>
+        <div><span style="color:#94a3b8">Registrado por:</span> <span id="modalCompraUsuario" style="display:block"></span></div>
       </div>
 
       <h4 style="font-size:0.92rem; font-weight:800; color:#38bdf8; margin:0 0 10px 0; text-transform:uppercase">Ítems Ingresados al Inventario</h4>
-      <table class="table" style="margin-bottom:16px; width:100%; font-size:0.88rem; border-collapse:collapse">
+      <table class="dp-modal-table" style="margin-bottom:16px; font-size:0.88rem">
         <thead>
-          <tr style="background:#202534; color:#94a3b8">
+          <tr>
             <th style="padding:8px 12px">Producto</th>
             <th style="padding:8px 12px; text-align:center">Cant.</th>
             <th style="padding:8px 12px; text-align:right">Costo Unit.</th>
@@ -123,7 +123,7 @@
       </div>
     </div>
 
-    <div style="padding:14px 20px; border-top:1px solid #2c3244; display:flex; justify-content:space-between; align-items:center; background:#151822">
+    <div class="dp-modal-footer" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
       <a id="modalCompraBtnPdf" href="#" target="_blank" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px">
         <i class="fa-solid fa-file-pdf"></i> Imprimir Comprobante PDF
       </a>

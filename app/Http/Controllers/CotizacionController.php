@@ -23,8 +23,10 @@ class CotizacionController extends Controller
 
     public function nueva()
     {
-        $clientes  = Cliente::orderBy('nombre')->get();
-        return view('cotizaciones.nueva', compact('clientes'));
+        $clientes            = Cliente::orderBy('nombre')->get();
+        $productosFrecuentes = Producto::activo()->orderBy('nombre')->limit(4)->get(['id','nombre','sku','precio_venta','stock']);
+        $totalCotizaciones   = Cotizacion::count();
+        return view('cotizaciones.nueva', compact('clientes', 'productosFrecuentes', 'totalCotizaciones'));
     }
 
     public function store(Request $request)

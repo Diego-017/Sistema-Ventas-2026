@@ -35,6 +35,9 @@ class ProductoController extends Controller
         }
         $producto = Producto::create($data);
         $this->syncExtras($request, $producto);
+        if ($request->input('crear_otro') === '1') {
+            return redirect()->route('productos.crear')->with('success', 'Producto creado correctamente. Puedes registrar otro.');
+        }
         return redirect()->route('productos.index')->with('success', 'Producto creado correctamente.');
     }
 

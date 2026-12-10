@@ -69,7 +69,7 @@ html.dark-mode .compra-card, body.dark-mode .compra-card {
   border-radius: 8px;
   max-height: 280px;
   overflow-y: auto;
-  z-index: 60;
+  z-index: 999;
   box-shadow: 0 10px 25px rgba(0,0,0,0.15);
   display: none;
 }
@@ -257,7 +257,7 @@ html.dark-mode .compra-total-row, body.dark-mode .compra-total-row { border-colo
   </div>
 
   {{-- BUSCADOR DE PRODUCTOS (ANCHO COMPLETO - IMAGEN 4) --}}
-  <div class="compra-card">
+  <div class="compra-card" style="overflow:visible">
     <div class="compra-search-box">
       <div class="compra-search-head">
         <span style="font-size:0.85rem; font-weight:800; color:#2563eb">

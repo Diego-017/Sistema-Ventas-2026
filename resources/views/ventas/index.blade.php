@@ -107,35 +107,35 @@
 </div>
 
 {{-- MODAL EN LA MISMA PANTALLA: VER DETALLE DE VENTA --}}
-<div id="modalVerVenta" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#1a1e29; border:1px solid #2c3244; border-radius:12px; width:100%; max-width:760px; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 10px 40px rgba(0,0,0,0.5); overflow:hidden">
+<div id="modalVerVenta" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div class="dp-modal-box" style="width:100%; max-width:760px; max-height:90vh; display:flex; flex-direction:column;">
     {{-- Header Modal --}}
-    <div style="padding:16px 20px; border-bottom:1px solid #2c3244; display:flex; justify-content:space-between; align-items:center; background:#151822">
+    <div class="dp-modal-header" style="padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
       <div style="display:flex; align-items:center; gap:10px">
-        <span style="font-size:1.3rem; color:#38bdf8"><i class="fa-solid fa-receipt"></i></span>
+        <span class="dp-title" style="font-size:1.3rem"><i class="fa-solid fa-receipt"></i></span>
         <div>
-          <h3 id="modalVentaCodigo" style="margin:0; font-size:1.15rem; font-weight:800; color:#38bdf8">VTA-XXXX</h3>
-          <span id="modalVentaFecha" style="font-size:0.8rem; color:#94a3b8">Fecha</span>
+          <h3 id="modalVentaCodigo" class="dp-title" style="margin:0; font-size:1.15rem; font-weight:800;">VTA-XXXX</h3>
+          <span id="modalVentaFecha" class="dp-muted" style="font-size:0.8rem;">Fecha</span>
         </div>
       </div>
-      <button onclick="cerrarModalVerVenta()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer">
+      <button type="button" class="dp-close-btn" onclick="cerrarModalVerVenta()">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
     {{-- Body Modal --}}
     <div style="padding:20px; overflow-y:auto; flex:1">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; font-size:0.88rem; background:#151822; padding:14px; border-radius:8px">
-        <div><strong>Cliente:</strong> <span id="modalVentaCliente" style="color:#38bdf8">General</span></div>
+      <div class="dp-modal-info" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; font-size:0.88rem; padding:14px;">
+        <div><strong>Cliente:</strong> <span id="modalVentaCliente" class="dp-title" style="font-weight:700">General</span></div>
         <div><strong>Vendedor / Cajero:</strong> <span id="modalVentaUsuario">Admin</span></div>
         <div><strong>Condición de Pago:</strong> <span id="modalVentaTipo">Contado (Efectivo)</span></div>
         <div><strong>Estado:</strong> <span id="modalVentaEstado" class="badge badge-success">Completada</span></div>
       </div>
 
-      <h4 style="font-size:0.95rem; font-weight:800; color:#38bdf8; margin:0 0 10px">
+      <h4 class="dp-title" style="font-size:0.95rem; font-weight:800; margin:0 0 10px">
         <i class="fa-solid fa-cart-shopping" style="margin-right:6px"></i> Productos Facturados
       </h4>
-      <table class="table" style="margin-bottom:18px">
+      <table class="dp-modal-table" style="margin-bottom:18px">
         <thead>
           <tr>
             <th>Producto</th>
@@ -153,14 +153,14 @@
       <div style="display:flex; justify-content:flex-end">
         <div style="width:280px; font-size:0.9rem; line-height:1.8">
           <div style="display:flex; justify-content:space-between">
-            <span style="color:#94a3b8">Base Gravada:</span>
+            <span class="dp-muted">Base Gravada:</span>
             <strong id="modalVentaSubtotal">$0.00</strong>
           </div>
           <div style="display:flex; justify-content:space-between">
-            <span style="color:#94a3b8">IVA (13% incluido):</span>
-            <strong id="modalVentaIva" style="color:#38bdf8">$0.00</strong>
+            <span class="dp-muted">IVA (13% incluido):</span>
+            <strong id="modalVentaIva" class="dp-title">$0.00</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; border-top:1px solid #2c3244; padding-top:6px; margin-top:4px">
+          <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(148,163,184,0.3); padding-top:6px; margin-top:4px">
             <span style="font-size:1.1rem; font-weight:800">TOTAL:</span>
             <span id="modalVentaTotal" style="font-size:1.25rem; font-weight:900; color:#10b981">$0.00</span>
           </div>
@@ -169,7 +169,7 @@
     </div>
 
     {{-- Footer Modal --}}
-    <div style="padding:14px 20px; border-top:1px solid #2c3244; display:flex; justify-content:space-between; align-items:center; background:#151822">
+    <div class="dp-modal-footer" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
       <div style="display:flex; gap:8px">
         <a id="modalVentaBtnPdf" href="#" target="_blank" class="btn btn-primary btn-sm">
           <i class="fa-solid fa-file-lines"></i> Ver PDF DTE
@@ -178,7 +178,7 @@
           <i class="fa-solid fa-print"></i> Ticket
         </a>
       </div>
-      <button onclick="cerrarModalVerVenta()" class="btn btn-secondary btn-sm">Cerrar</button>
+      <button type="button" onclick="cerrarModalVerVenta()" class="btn btn-secondary btn-sm">Cerrar</button>
     </div>
   </div>
 </div>

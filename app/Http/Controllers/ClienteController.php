@@ -16,13 +16,15 @@ class ClienteController extends Controller
     public function create()
     {
         $cliente = null;
-        return view('clientes.form', compact('cliente'));
+        $totalClientes = Cliente::count();
+        return view('clientes.form', compact('cliente', 'totalClientes'));
     }
 
     public function edit(int $id)
     {
         $cliente = Cliente::findOrFail($id);
-        return view('clientes.form', compact('cliente'));
+        $totalClientes = Cliente::count();
+        return view('clientes.form', compact('cliente', 'totalClientes'));
     }
 
     public function confirmDelete(int $id)
@@ -60,6 +62,9 @@ class ClienteController extends Controller
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json(['ok'=>true,'id'=>$c->id,'nombre'=>$c->nombre]);
+        }
+        if ($request->input('crear_otro') === '1') {
+            return redirect()->route('clientes.crear')->with('success', 'Cliente "' . $c->nombre . '" registrado con éxito. Puedes registrar otro.');
         }
         return redirect()->route('clientes.index')->with('success', 'Cliente "' . $c->nombre . '" registrado con éxito.');
     }

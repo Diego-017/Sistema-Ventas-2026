@@ -1,15 +1,10 @@
 @extends('layouts.main')
-@section('title', 'Nueva Cotización — POS')
+@section('title', 'Nueva Cotización')
 
 @section('content')
 <style>
-/* ============================================================
-   PANEL DE COTIZACIÓN PROFESIONAL (ESTILO POS AGREGAR VENTA)
-   ============================================================ */
-.pos-cot-container {
-  padding: 10px 0 30px;
-}
-.pos-cot-header {
+.cot-page { padding: 6px 0 30px; }
+.cot-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -17,268 +12,158 @@
   gap: 12px;
   margin-bottom: 18px;
 }
-.pos-cot-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.pos-cot-title h1 {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #38bdf8;
-  margin: 0;
-}
-.pos-cot-actions {
-  display: flex;
-  gap: 10px;
-}
+.cot-title { font-size: 1.55rem; font-weight: 800; margin: 0; color: #0f172a; }
+.cot-sub { font-size: 0.85rem; color: #64748b; margin-top: 2px; }
+html.dark-mode .cot-title, body.dark-mode .cot-title { color: #f8fafc; }
 
-/* Layout 2 Columnas */
-.pos-cot-layout {
+.cot-nav-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cot-pill-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+  border: 1px solid #e2e8f0; background: #ffffff; color: #334155;
+  text-decoration: none !important; cursor: pointer; transition: .15s;
+}
+.cot-pill-btn:hover { background: #f8fafc; color: #0f172a; }
+.cot-pill-btn.active { background: #0f172a; color: #ffffff !important; border-color: #0f172a; }
+html.dark-mode .cot-pill-btn, body.dark-mode .cot-pill-btn { background: #1a1e29; border-color: #2c3244; color: #cbd5e1; }
+html.dark-mode .cot-pill-btn.active, body.dark-mode .cot-pill-btn.active { background: #2563eb; border-color: #2563eb; color: #ffffff !important; }
+
+.cot-layout {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr 370px;
   gap: 20px;
   align-items: start;
 }
-@media (max-width: 1024px) {
-  .pos-cot-layout { grid-template-columns: 1fr; }
-}
+@media (max-width: 1080px) { .cot-layout { grid-template-columns: 1fr; } }
 
-/* Columna Izquierda: Buscador + Carrito + Cliente */
-.pos-card {
-  background: #1a1e29;
-  border: 1px solid #2c3244;
-  border-radius: 10px;
+.cot-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   margin-bottom: 18px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  box-shadow: 0 1px 3px rgba(15,23,42,0.04);
 }
-.pos-card-header {
-  background: #202534;
-  padding: 12px 18px;
-  border-bottom: 1px solid #2c3244;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.pos-card-header h3 {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: #38bdf8;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+html.dark-mode .cot-card, body.dark-mode .cot-card { background: #1a1e29; border-color: #2c3244; }
 
-/* Buscador Rápido */
-.search-box-wrapper {
-  position: relative;
-  padding: 14px 18px;
+.cot-card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 13px 18px; border-bottom: 1px solid #e2e8f0;
 }
-.search-icon {
-  position: absolute;
-  left: 30px;
-  top: 26px;
-  color: #64748b;
-  font-size: 1.1rem;
-}
-.search-input-pos {
-  width: 100%;
-  height: 46px;
-  padding-left: 44px;
-  padding-right: 14px;
-  background: #12141c;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 600;
-  outline: none;
-  transition: .2s;
-}
-.search-input-pos:focus {
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
-}
-.search-dropdown-results {
-  position: absolute;
-  top: 68px;
-  left: 18px;
-  right: 18px;
-  background: #141822;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  max-height: 280px;
-  overflow-y: auto;
-  z-index: 50;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-}
-.search-res-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  border-bottom: 1px solid #1e2536;
-  cursor: pointer;
-  transition: .15s;
-}
-.search-res-item:hover {
-  background: #20273a;
-}
-.search-res-name {
-  font-weight: 700;
-  color: #f1f5f9;
-}
-.search-res-sub {
-  font-size: 0.78rem;
-  color: #94a3b8;
-}
-.search-res-price {
-  font-weight: 800;
-  color: #10b981;
-  font-size: 1rem;
-}
+html.dark-mode .cot-card-head, body.dark-mode .cot-card-head { border-color: #2c3244; }
+.cot-card-title { font-size: 0.96rem; font-weight: 800; margin: 0; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+html.dark-mode .cot-card-title, body.dark-mode .cot-card-title { color: #f1f5f9; }
 
-/* Tabla de Productos */
-.pos-table {
-  width: 100%;
-  border-collapse: collapse;
+.cot-search-wrap { position: relative; padding: 14px 18px; }
+.cot-search-icon { position: absolute; left: 32px; top: 27px; color: #94a3b8; }
+.cot-search-input {
+  width: 100%; height: 42px; padding-left: 40px; padding-right: 14px;
+  border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; outline: none;
+  background: #ffffff; color: #0f172a;
 }
-.pos-table th {
-  background: #151822;
-  color: #94a3b8;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  padding: 10px 14px;
-  border-bottom: 1px solid #282d3c;
-  text-align: left;
+.cot-search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+html.dark-mode .cot-search-input, body.dark-mode .cot-search-input { background: #12141c; border-color: #334155; color: #ffffff; }
+
+.cot-dropdown {
+  position: absolute; top: 60px; left: 18px; right: 18px;
+  background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
+  max-height: 280px; overflow-y: auto; z-index: 999;
+  box-shadow: 0 10px 25px rgba(15,23,42,0.15); display: none;
 }
-.pos-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #282d3c;
-  color: #e2e8f0;
-  vertical-align: middle;
+html.dark-mode .cot-dropdown, body.dark-mode .cot-dropdown { background: #151822; border-color: #334155; }
+.cot-drop-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
 }
+html.dark-mode .cot-drop-item, body.dark-mode .cot-drop-item { border-color: #282d3c; }
+.cot-drop-item:hover { background: #f8fafc; }
+html.dark-mode .cot-drop-item:hover, body.dark-mode .cot-drop-item:hover { background: #202534; }
+
+.cot-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.cot-table thead th {
+  background: #0f172a; color: #f8fafc; font-weight: 700;
+  padding: 10px 12px; text-align: left; font-size: 0.78rem;
+}
+.cot-table tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+html.dark-mode .cot-table tbody td, body.dark-mode .cot-table tbody td { border-color: #282d3c; color: #f1f5f9; }
+
+.freq-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  max-width: 680px; margin: 14px auto 0;
+}
+@media (max-width: 640px) { .freq-grid { grid-template-columns: 1fr; } }
+.freq-chip {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px;
+  background: #f8fafc; text-align: left;
+}
+html.dark-mode .freq-chip, body.dark-mode .freq-chip { background: #141822; border-color: #2c3244; }
+
 .qty-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
-  background: #242b3d;
-  border: 1px solid #334155;
-  color: #ffffff;
-  font-weight: bold;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: .15s;
+  width: 26px; height: 26px; border-radius: 4px; background: #f1f5f9;
+  border: 1px solid #cbd5e1; color: #0f172a; font-weight: 800; cursor: pointer;
 }
-.qty-btn:hover {
-  background: #38bdf8;
-  color: #0f172a;
-}
+html.dark-mode .qty-btn, body.dark-mode .qty-btn { background: #242b3d; border-color: #334155; color: #ffffff; }
 .qty-input {
-  width: 48px;
-  height: 28px;
-  background: #12141c;
-  border: 1px solid #334155;
-  border-radius: 4px;
-  color: #ffffff;
-  text-align: center;
-  font-weight: 700;
-  margin: 0 4px;
+  width: 46px; height: 26px; text-align: center; font-weight: 700;
+  border: 1px solid #cbd5e1; border-radius: 4px; margin: 0 3px;
 }
+html.dark-mode .qty-input, body.dark-mode .qty-input { background: #12141c; border-color: #334155; color: #ffffff; }
 
-/* Columna Derecha: Totales y Confirmación */
-.summary-stat-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 16px;
+.cot-lbl { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
+html.dark-mode .cot-lbl, body.dark-mode .cot-lbl { color: #cbd5e1; }
+
+.cot-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 720px) { .cot-grid-2 { grid-template-columns: 1fr; } }
+
+.days-pill {
+  border: 1px solid #cbd5e1; background: #f8fafc; color: #475569;
+  font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; cursor: pointer;
 }
-.stat-box-pos {
-  background: #151822;
-  border: 1px solid #282d3c;
-  border-radius: 8px;
-  padding: 12px;
-  text-align: center;
+.days-pill.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+.note-chip {
+  border: 1px solid #cbd5e1; background: #f8fafc; color: #475569;
+  font-size: 0.74rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; cursor: pointer;
 }
-.stat-box-label {
-  font-size: 0.75rem;
-  color: #94a3b8;
-  text-transform: uppercase;
-  font-weight: 700;
+.note-chip:hover { border-color: #2563eb; color: #2563eb; }
+html.dark-mode .note-chip, body.dark-mode .note-chip { background: #141822; border-color: #334155; color: #cbd5e1; }
+
+.cot-seg-group {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px; gap: 3px;
 }
-.stat-box-val {
-  font-size: 1.35rem;
-  font-weight: 900;
-  color: #38bdf8;
-  margin-top: 4px;
+html.dark-mode .cot-seg-group, body.dark-mode .cot-seg-group { background: #12141c; border-color: #2c3244; }
+.cot-seg-btn {
+  border: none; background: transparent; padding: 6px 8px; border-radius: 6px;
+  font-size: 0.78rem; font-weight: 700; color: #64748b; cursor: pointer;
 }
-.summary-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px dashed #2c3244;
-  font-size: 0.92rem;
-}
-.total-highlight-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 0 6px;
-  border-top: 2px solid #38bdf8;
-  margin-top: 8px;
-}
-.total-highlight-label {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-.total-highlight-val {
-  font-size: 1.6rem;
-  font-weight: 900;
-  color: #10b981;
-}
-.btn-emitir-cot {
-  width: 100%;
-  height: 48px;
-  background: #10b981;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 18px;
-  transition: .2s;
-}
-.btn-emitir-cot:hover {
-  background: #059669;
-  transform: translateY(-1px);
+.cot-seg-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { background: #2563eb; color: #ffffff; }
+
+.cot-sum-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0; font-size: 0.86rem; border-bottom: 1px dashed rgba(148,163,184,0.22);
 }
 </style>
 
-<div class="pos-cot-container">
-  {{-- Header --}}
-  <div class="pos-cot-header">
-    <div class="pos-cot-title">
-      <span style="font-size:1.8rem; color:#38bdf8"><i class="fa-solid fa-file-invoice-dollar"></i></span>
-      <div>
-        <h1>Nueva Cotización</h1>
-        <p style="color:#94a3b8; margin:2px 0 0; font-size:0.85rem">Panel interactivo de cotización y presupuesto de ventas</p>
-      </div>
+<div class="cot-page">
+  {{-- CABECERA --}}
+  <div class="cot-header">
+    <div>
+      <h1 class="cot-title">Nueva Cotización</h1>
+      <div class="cot-sub">Presupuesto comercial · Control de stock en vivo, descuentos por línea, vigencia y conversión a POS</div>
     </div>
-    <div class="pos-cot-actions">
-      <button type="button" class="btn btn-secondary" onclick="limpiarCarritoCot()"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
-      <a href="{{ route('cotizaciones.index') }}" class="btn btn-light"><i class="fa-solid fa-arrow-left"></i> Volver al Listado</a>
+    <div class="cot-nav-pills">
+      <span class="cot-pill-btn active"><i class="fa-solid fa-plus"></i> Nueva Cotización</span>
+      <a href="{{ route('cotizaciones.index') }}" class="cot-pill-btn">
+        <i class="fa-solid fa-list"></i> Listado ({{ $totalCotizaciones ?? \App\Models\Cotizacion::count() }})
+      </a>
+      <button type="button" class="cot-pill-btn" onclick="limpiarCarritoCot()">
+        <i class="fa-regular fa-trash-can"></i> Limpiar
+      </button>
+      <a href="{{ route('dashboard') }}" class="cot-pill-btn">
+        <i class="fa-solid fa-arrow-left"></i> Inicio
+      </a>
     </div>
   </div>
 
@@ -289,44 +174,64 @@
     <input type="hidden" name="descuento" id="descuentoInput" value="0">
     <input type="hidden" name="total" id="totalInput">
 
-    <div class="pos-cot-layout">
+    <div class="cot-layout">
       {{-- COLUMNA IZQUIERDA --}}
       <div>
-        {{-- Card Buscador --}}
-        <div class="pos-card">
-          <div class="search-box-wrapper">
-            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
-            <input type="search" id="inputBuscarProd" class="search-input-pos"
-                   placeholder="Buscar producto por nombre, código de barras o SKU (Escriba al menos 2 letras)..."
+        {{-- BUSCADOR --}}
+        <div class="cot-card" style="overflow:visible">
+          <div class="cot-search-wrap">
+            <i class="fa-solid fa-magnifying-glass cot-search-icon"></i>
+            <input type="search" id="inputBuscarProd" class="cot-search-input"
+                   placeholder="Buscar producto por nombre, código de barras o SKU..."
                    autocomplete="off" autofocus>
-            <div id="dropdownResultados" class="search-dropdown-results" style="display:none"></div>
+            <div id="dropdownResultados" class="cot-dropdown"></div>
           </div>
         </div>
 
-        {{-- Card Carrito / Detalle de Cotización --}}
-        <div class="pos-card">
-          <div class="pos-card-header">
-            <h3><i class="fa-solid fa-cart-shopping"></i> Productos en Cotización</h3>
-            <span id="badgeCantItems" class="badge" style="background:#242b3d; color:#38bdf8; font-weight:700">0 productos</span>
+        {{-- PRODUCTOS Y SERVICIOS EN COTIZACIÓN --}}
+        <div class="cot-card" style="overflow:hidden">
+          <div class="cot-card-head">
+            <h3 class="cot-card-title">
+              <i class="fa-solid fa-layer-group" style="color:#2563eb"></i> Productos y Servicios en Cotización
+            </h3>
+            <span id="badgeLineas" style="font-size:0.78rem; color:#64748b; font-weight:700">0 líneas · 0 unidades</span>
           </div>
+
           <div style="overflow-x:auto">
-            <table class="pos-table" id="tablaCotizacion">
+            <table class="cot-table">
               <thead>
                 <tr>
-                  <th style="width:40px">#</th>
-                  <th>Descripción del Producto</th>
-                  <th style="width:130px; text-align:center">Cantidad</th>
-                  <th style="width:110px; text-align:right">Precio</th>
-                  <th style="width:120px; text-align:right">Subtotal</th>
-                  <th style="width:40px; text-align:center"></th>
+                  <th style="width:36px">#</th>
+                  <th>Producto / Servicio</th>
+                  <th style="width:70px; text-align:center">Stock</th>
+                  <th style="width:120px; text-align:center">Cantidad</th>
+                  <th style="width:95px; text-align:right">Precio Unit.</th>
+                  <th style="width:85px; text-align:right">Desc. ($)</th>
+                  <th style="width:95px; text-align:right">Subtotal</th>
+                  <th style="width:55px; text-align:center">Acción</th>
                 </tr>
               </thead>
               <tbody id="bodyCotizacion">
                 <tr id="emptyRow">
-                  <td colspan="6" style="text-align:center; padding:3rem 1rem; color:#64748b">
-                    <i class="fa-solid fa-cart-plus" style="font-size:2.5rem; opacity:0.3; display:block; margin-bottom:10px"></i>
-                    No hay productos agregados a la cotización.<br>
-                    <small>Utilice el buscador superior para agregar ítems rápidamente.</small>
+                  <td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b">
+                    <strong style="display:block; font-size:0.9rem; margin-bottom:4px">Aún no has agregado ítems a la cotización</strong>
+                    <span style="font-size:0.8rem">Busca arriba por nombre/SKU o agrega con 1 clic los artículos frecuentes:</span>
+                    @if(($productosFrecuentes ?? collect())->count() > 0)
+                      <div class="freq-grid">
+                        @foreach($productosFrecuentes as $pf)
+                          <div class="freq-chip">
+                            <div>
+                              <strong style="display:block; font-size:0.82rem">{{ $pf->nombre }}</strong>
+                              <span style="font-size:0.74rem; color:#64748b">Stock: {{ $pf->stock }} · ${{ number_format($pf->precio_venta, 2) }}</span>
+                            </div>
+                            <button type="button" class="btn btn-sm" style="color:#2563eb; font-weight:800; background:none; border:none"
+                                    onclick='agregarAlCarrito(@json($pf))'>
+                              + Agregar
+                            </button>
+                          </div>
+                        @endforeach
+                      </div>
+                    @endif
                   </td>
                 </tr>
               </tbody>
@@ -334,91 +239,134 @@
           </div>
         </div>
 
-        {{-- Card Datos del Cliente y Condiciones --}}
-        <div class="pos-card">
-          <div class="pos-card-header">
-            <h3><i class="fa-solid fa-user-tag"></i> Datos del Cliente y Condiciones</h3>
+        {{-- DATOS DEL CLIENTE Y CONDICIONES COMERCIALES --}}
+        <div class="cot-card" style="padding:18px 20px">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
+            <h3 class="cot-card-title" style="font-size:0.98rem">Datos del Cliente y Condiciones Comerciales</h3>
+            <a href="{{ route('clientes.crear') }}" target="_blank" style="font-size:0.8rem; font-weight:700; color:#2563eb; text-decoration:none">
+              <i class="fa-solid fa-user-plus"></i> + Nuevo cliente / prospecto
+            </a>
           </div>
-          <div style="padding:16px 18px; display:grid; grid-template-columns:1fr 1fr; gap:16px">
+
+          <div class="cot-grid-2">
             <div>
-              <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
-                Cliente Receptor:
-              </label>
-              <select name="cliente_id" id="clienteSelect" class="form-control" style="width:100%; height:40px; background:#12141c; color:#ffffff; border-color:#2c3244">
-                <option value="">— Cliente General (Público) —</option>
+              <label class="cot-lbl">Cliente receptor</label>
+              <select name="cliente_id" id="clienteSelect" class="form-control" onchange="syncClienteInfo()">
+                <option value="" data-tel="Sin teléfono" data-tipo="Público">Clientes Varios</option>
                 @foreach($clientes as $cl)
-                  <option value="{{ $cl->id }}">{{ $cl->nombre }} ({{ $cl->documento ?? 'Sin doc' }})</option>
+                  <option value="{{ $cl->id }}" data-tel="{{ $cl->telefono ?: 'Sin teléfono' }}" data-tipo="{{ ucfirst($cl->tipo ?? 'contado') }}">
+                    {{ $cl->nombre }}{{ $cl->dui || $cl->nit ? ' (' . ($cl->dui ?: $cl->nit) . ')' : '' }}
+                  </option>
                 @endforeach
+              </select>
+              <span id="lblClienteInfo" style="font-size:0.74rem; color:#64748b; display:block; margin-top:4px">Sin teléfono · Tarifa: Público</span>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px">
+                <label class="cot-lbl" style="margin:0">Válida hasta</label>
+                <div style="display:flex; gap:4px">
+                  <button type="button" class="days-pill" onclick="setValidezDias(7, this)">7d</button>
+                  <button type="button" class="days-pill active" onclick="setValidezDias(15, this)">15d</button>
+                  <button type="button" class="days-pill" onclick="setValidezDias(30, this)">30d</button>
+                </div>
+              </div>
+              <input type="date" name="valida_hasta" id="validaHastaInput" class="form-control"
+                     value="{{ now('America/El_Salvador')->addDays(15)->format('Y-m-d') }}">
+            </div>
+          </div>
+
+          <div class="cot-grid-2">
+            <div>
+              <label class="cot-lbl">Forma de pago esperada</label>
+              <select id="formaPagoSelect" class="form-control">
+                <option value="Contado (Efectivo)">Contado (Efectivo)</option>
+                <option value="Crédito">Crédito</option>
               </select>
             </div>
             <div>
-              <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
-                Válida Hasta:
-              </label>
-              <input type="date" name="valida_hasta" class="form-control"
-                     value="{{ now()->addDays(15)->format('Y-m-d') }}"
-                     style="width:100%; height:40px; background:#12141c; color:#ffffff; border-color:#2c3244">
+              <label class="cot-lbl">Tiempo de entrega</label>
+              <select id="entregaSelect" class="form-control">
+                <option value="Inmediata en tienda">Inmediata en tienda</option>
+                <option value="24 horas">24 horas</option>
+                <option value="A convenir">A convenir</option>
+              </select>
             </div>
-            <div style="grid-column:1 / -1">
-              <label style="display:block; font-size:0.85rem; font-weight:700; color:#e2e8f0; margin-bottom:6px">
-                Notas y Condiciones del Presupuesto:
-              </label>
-              <textarea name="notas" rows="2" class="form-control" placeholder="Ej. Precios válidos por 15 días. Entrega en sucursal. Incluye IVA..."
-                        style="width:100%; background:#12141c; color:#ffffff; border-color:#2c3244; resize:none"></textarea>
+          </div>
+
+          <div>
+            <label class="cot-lbl">Notas y condiciones del presupuesto</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px">
+              <button type="button" class="note-chip" onclick="appendNota('Precios incluyen IVA (13%).')">+ Precios incluyen IVA (13%)</button>
+              <button type="button" class="note-chip" onclick="appendNota('Entrega inmediata en sucursal.')">+ Entrega inmediata en sucursal</button>
+              <button type="button" class="note-chip" onclick="appendNota('Garantía de 12 meses por defectos de fábrica.')">+ Garantía de 12 meses por defectos de fábrica</button>
+              <button type="button" class="note-chip" onclick="appendNota('Precios sujetos a disponibilidad de inventario.')">+ Precios sujetos a disponibilidad de inventario</button>
             </div>
+            <textarea name="notas" id="notasCotInput" rows="2" class="form-control" style="resize:none">Precios válidos por 15 días. Incluye IVA.</textarea>
           </div>
         </div>
       </div>
 
-      {{-- COLUMNA DERECHA: RESUMEN FINANCIERO --}}
-      <div>
-        <div class="pos-card" style="position:sticky; top:20px">
-          <div class="pos-card-header">
-            <h3><i class="fa-solid fa-calculator"></i> Resumen de Cotización</h3>
+      {{-- COLUMNA DERECHA: RESUMEN DE COTIZACIÓN --}}
+      <div style="position:sticky; top:20px">
+        <div class="cot-card" style="padding:18px">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
+            <h3 class="cot-card-title" style="font-size:1rem">Resumen de Cotización</h3>
+            <span id="statItemsUds" style="font-size:0.78rem; color:#64748b; font-weight:700">0 ítems · 0 uds</span>
           </div>
-          <div style="padding:18px">
-            {{-- Estadísticas Rápidas --}}
-            <div class="summary-stat-grid">
-              <div class="stat-box-pos">
-                <div class="stat-box-label">Productos</div>
-                <div class="stat-box-val" id="statTotalItems">0</div>
-              </div>
-              <div class="stat-box-pos">
-                <div class="stat-box-label">Unidades</div>
-                <div class="stat-box-val" id="statTotalUnidades" style="color:#10b981">0</div>
-              </div>
-            </div>
 
-            {{-- Desglose Financiero con IVA 13% Integrado --}}
-            <div class="summary-line">
-              <span style="color:#94a3b8">Base Gravada (sin IVA):</span>
-              <strong id="lblBaseGravada">$0.00</strong>
+          <div style="margin-bottom:14px">
+            <label class="cot-lbl" style="margin-bottom:6px">Documento a cotizar</label>
+            <div class="cot-seg-group">
+              <button type="button" class="cot-seg-btn active" id="btnDocCf" onclick="setDocTipo('cf', this)">Consumidor Final</button>
+              <button type="button" class="cot-seg-btn" id="btnDocCcf" onclick="setDocTipo('ccf', this)">Crédito Fiscal (CCF)</button>
             </div>
-            <div class="summary-line">
-              <span style="color:#94a3b8">IVA (13% integrado):</span>
-              <strong id="lblIvaCalculado" style="color:#38bdf8">$0.00</strong>
-            </div>
-            <div class="summary-line">
-              <span style="color:#94a3b8">Subtotal Acumulado:</span>
-              <strong id="lblSubtotalAcumulado">$0.00</strong>
-            </div>
-            <div class="summary-line" style="align-items:center">
-              <span style="color:#94a3b8">Descuento Global ($):</span>
-              <input type="number" step="0.01" min="0" value="0.00" id="inputDescuentoGlobal"
-                     class="form-control" style="width:110px; height:32px; text-align:right; font-weight:700; background:#12141c; color:#f87171; border-color:#2c3244">
-            </div>
+          </div>
 
-            {{-- Total Final --}}
-            <div class="total-highlight-row">
-              <span class="total-highlight-label">TOTAL COTIZADO:</span>
-              <span class="total-highlight-val" id="lblTotalFinal">$0.00</span>
+          <div class="cot-sum-row">
+            <span style="color:#64748b">Base Gravada (sin IVA)</span>
+            <strong id="lblBaseGravada">$0.00</strong>
+          </div>
+          <div class="cot-sum-row">
+            <span style="color:#64748b">Venta Exenta</span>
+            <strong>$0.00</strong>
+          </div>
+          <div class="cot-sum-row">
+            <span style="color:#64748b">IVA (13%)</span>
+            <strong id="lblIvaCalculado" style="color:#2563eb">$0.00</strong>
+          </div>
+          <div class="cot-sum-row">
+            <span style="color:#64748b">Descuento global</span>
+            <div style="display:flex; align-items:center; gap:4px">
+              <input type="number" step="0.01" min="0" value="0" id="inputDescuentoGlobal"
+                     class="form-control" style="width:90px; height:30px; text-align:right; font-weight:700">
+              <span style="color:#64748b; font-weight:700">$</span>
             </div>
+          </div>
 
-            {{-- Botón Guardar --}}
-            <button type="submit" id="btnEmitirCot" class="btn-emitir-cot">
-              <i class="fa-solid fa-file-circle-check"></i> Emitir y Guardar Cotización
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0 12px">
+            <strong style="font-size:0.95rem">TOTAL COTIZADO</strong>
+            <strong id="lblTotalFinal" style="font-size:1.75rem; font-weight:900">$0.00</strong>
+          </div>
+
+          <button type="submit" id="btnEmitirCot" class="btn btn-success btn-block"
+                  style="width:100%; height:44px; font-weight:800; background:#059669; border:none; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:8px">
+            <i class="fa-regular fa-file-lines"></i> Emitir y Guardar Cotización
+          </button>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px">
+            <button type="button" class="btn btn-light" onclick="window.print()" style="font-weight:700; font-size:0.8rem">
+              <i class="fa-solid fa-print"></i> Vista PDF
+            </button>
+            <button type="button" class="btn btn-light" onclick="enviarWhatsapp()" style="font-weight:700; font-size:0.8rem">
+              <i class="fa-brands fa-whatsapp" style="color:#10b981"></i> WhatsApp
             </button>
           </div>
+
+          <button type="button" class="btn btn-light btn-block" onclick="guardarYConvertir()"
+                  style="width:100%; font-weight:700; font-size:0.82rem; color:#2563eb; background:#eff6ff; border:1px solid #bfdbfe">
+            <i class="fa-solid fa-cart-shopping"></i> Convertir directo a Venta (POS)
+          </button>
         </div>
       </div>
     </div>
@@ -429,8 +377,6 @@
 <script>
 const carritoCot = {};
 let searchTimer = null;
-
-// Buscador Ajax
 const inputBuscar = document.getElementById('inputBuscarProd');
 const dropdownRes = document.getElementById('dropdownResultados');
 
@@ -450,26 +396,23 @@ async function buscarProductosCot(term) {
     const res = await fetch(`{{ route('productos.buscar') }}?q=${encodeURIComponent(term)}`);
     const items = await res.json();
     if (!items || !items.length) {
-      dropdownRes.innerHTML = '<div style="padding:12px; color:#94a3b8; text-align:center">No se encontraron productos coincidentes.</div>';
+      dropdownRes.innerHTML = '<div style="padding:12px; color:#64748b; text-align:center">No se encontraron productos coincidentes.</div>';
       dropdownRes.style.display = 'block';
       return;
     }
     dropdownRes.innerHTML = items.map(p => `
-      <div class="search-res-item" onclick='agregarAlCarrito(${JSON.stringify(p)})'>
+      <div class="cot-drop-item" onclick='agregarAlCarrito(${JSON.stringify(p)})'>
         <div>
-          <div class="search-res-name">${p.nombre}</div>
-          <div class="search-res-sub">SKU: ${p.sku || 'S/SKU'} | Código: ${p.codigo_barras || 'S/C'} | Stock Disp: ${p.stock}</div>
+          <strong>${p.nombre}</strong>
+          <div style="font-size:0.75rem; color:#64748b">SKU: ${p.sku || '—'} · Stock: ${p.stock}</div>
         </div>
-        <div class="search-res-price">$${parseFloat(p.precio_venta).toFixed(2)}</div>
+        <strong style="color:#10b981">$${parseFloat(p.precio_venta).toFixed(2)}</strong>
       </div>
     `).join('');
     dropdownRes.style.display = 'block';
-  } catch (e) {
-    console.error(e);
-  }
+  } catch (e) { console.error(e); }
 }
 
-// Cerrar dropdown al hacer click fuera
 document.addEventListener('click', function(e) {
   if (!inputBuscar.contains(e.target) && !dropdownRes.contains(e.target)) {
     dropdownRes.style.display = 'none';
@@ -477,7 +420,6 @@ document.addEventListener('click', function(e) {
 });
 
 function agregarAlCarrito(prod) {
-  dropdownRes.innerHTML = '';
   dropdownRes.style.display = 'none';
   inputBuscar.value = '';
   inputBuscar.focus();
@@ -488,9 +430,11 @@ function agregarAlCarrito(prod) {
     carritoCot[prod.id] = {
       id: prod.id,
       nombre: prod.nombre,
-      precio: parseFloat(prod.precio_venta),
-      cantidad: 1,
-      sku: prod.sku || '—'
+      sku: prod.sku || '—',
+      stock: prod.stock ?? 0,
+      precio: parseFloat(prod.precio_venta || 0),
+      desc: 0,
+      cantidad: 1
     };
   }
   renderizarTablaCot();
@@ -499,16 +443,25 @@ function agregarAlCarrito(prod) {
 function cambiarCantidadCot(id, delta) {
   if (!carritoCot[id]) return;
   carritoCot[id].cantidad += delta;
-  if (carritoCot[id].cantidad <= 0) {
-    delete carritoCot[id];
-  }
+  if (carritoCot[id].cantidad <= 0) delete carritoCot[id];
   renderizarTablaCot();
 }
 
 function setCantidadDirecta(id, val) {
   if (!carritoCot[id]) return;
-  const parsed = parseInt(val) || 1;
-  carritoCot[id].cantidad = Math.max(1, parsed);
+  carritoCot[id].cantidad = Math.max(1, parseInt(val) || 1);
+  renderizarTablaCot();
+}
+
+function setPrecioDirecto(id, val) {
+  if (!carritoCot[id]) return;
+  carritoCot[id].precio = Math.max(0, parseFloat(val) || 0);
+  renderizarTablaCot();
+}
+
+function setDescDirecto(id, val) {
+  if (!carritoCot[id]) return;
+  carritoCot[id].desc = Math.max(0, parseFloat(val) || 0);
   renderizarTablaCot();
 }
 
@@ -518,10 +471,9 @@ function eliminarItemCot(id) {
 }
 
 function limpiarCarritoCot() {
-  if (confirm('¿Desea vaciar todos los productos de la cotización?')) {
-    for (let k in carritoCot) delete carritoCot[k];
-    renderizarTablaCot();
-  }
+  if (Object.keys(carritoCot).length && !confirm('¿Desea vaciar todos los productos de la cotización?')) return;
+  for (let k in carritoCot) delete carritoCot[k];
+  renderizarTablaCot();
 }
 
 function renderizarTablaCot() {
@@ -531,13 +483,13 @@ function renderizarTablaCot() {
   if (!ids.length) {
     tbody.innerHTML = `
       <tr id="emptyRow">
-        <td colspan="6" style="text-align:center; padding:3rem 1rem; color:#64748b">
-          <i class="fa-solid fa-cart-plus" style="font-size:2.5rem; opacity:0.3; display:block; margin-bottom:10px"></i>
-          No hay productos agregados a la cotización.<br>
-          <small>Utilice el buscador superior para agregar ítems rápidamente.</small>
+        <td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b">
+          <strong style="display:block; font-size:0.9rem">Aún no has agregado ítems a la cotización</strong>
+          <span style="font-size:0.8rem">Busca arriba por nombre/SKU para agregar productos.</span>
         </td>
-      </tr>
-    `;
+      </tr>`;
+    document.getElementById('badgeLineas').textContent = '0 líneas · 0 unidades';
+    document.getElementById('statItemsUds').textContent = '0 ítems · 0 uds';
     actualizarTotalesCot(0);
     return;
   }
@@ -548,56 +500,51 @@ function renderizarTablaCot() {
   let totalUds = 0;
 
   ids.forEach(id => {
-    const item = carritoCot[id];
-    const sub = item.cantidad * item.precio;
+    const it = carritoCot[id];
+    const sub = Math.max(0, (it.cantidad * it.precio) - it.desc);
     totalSub += sub;
-    totalUds += item.cantidad;
+    totalUds += it.cantidad;
 
     html += `
       <tr>
         <td style="color:#64748b; font-weight:700">${idx++}</td>
         <td>
-          <strong style="color:#f1f5f9">${item.nombre}</strong>
-          <span style="display:block; font-size:0.75rem; color:#64748b">SKU: ${item.sku}</span>
+          <strong>${it.nombre}</strong>
+          <div style="font-size:0.72rem; color:#64748b">SKU: ${it.sku}</div>
         </td>
+        <td style="text-align:center"><span class="badge badge-info">${it.stock}</span></td>
         <td style="text-align:center; white-space:nowrap">
           <button type="button" class="qty-btn" onclick="cambiarCantidadCot(${id}, -1)">-</button>
-          <input type="number" class="qty-input" value="${item.cantidad}" min="1" onchange="setCantidadDirecta(${id}, this.value)">
+          <input type="number" class="qty-input" value="${it.cantidad}" min="1" onchange="setCantidadDirecta(${id}, this.value)">
           <button type="button" class="qty-btn" onclick="cambiarCantidadCot(${id}, 1)">+</button>
         </td>
-        <td style="text-align:right; font-weight:600; color:#cbd5e1">$${item.precio.toFixed(2)}</td>
+        <td><input type="number" step="0.01" min="0" class="form-control" style="height:28px; font-size:0.8rem; text-align:right" value="${it.precio.toFixed(2)}" onchange="setPrecioDirecto(${id}, this.value)"></td>
+        <td><input type="number" step="0.01" min="0" class="form-control" style="height:28px; font-size:0.8rem; text-align:right" value="${it.desc.toFixed(2)}" onchange="setDescDirecto(${id}, this.value)"></td>
         <td style="text-align:right; font-weight:800; color:#10b981">$${sub.toFixed(2)}</td>
         <td style="text-align:center">
-          <button type="button" onclick="eliminarItemCot(${id})" style="background:none; border:none; color:#ef4444; cursor:pointer" title="Eliminar ítem">
+          <button type="button" onclick="eliminarItemCot(${id})" style="background:none; border:none; color:#ef4444; cursor:pointer">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </td>
-      </tr>
-    `;
+      </tr>`;
   });
 
   tbody.innerHTML = html;
-  document.getElementById('badgeCantItems').textContent = `${ids.length} productos`;
-  document.getElementById('statTotalItems').textContent = ids.length;
-  document.getElementById('statTotalUnidades').textContent = totalUds;
-
+  document.getElementById('badgeLineas').textContent = `${ids.length} líneas · ${totalUds} unidades`;
+  document.getElementById('statItemsUds').textContent = `${ids.length} ítems · ${totalUds} uds`;
   actualizarTotalesCot(totalSub);
 }
 
 function actualizarTotalesCot(subtotal) {
   const desc = Math.max(0, parseFloat(document.getElementById('inputDescuentoGlobal').value) || 0);
   const total = Math.max(0, subtotal - desc);
-
-  // IVA 13% integrado en el precio (El Salvador):
   const gravado = total > 0 ? (total / 1.13) : 0;
   const iva = total - gravado;
 
   document.getElementById('lblBaseGravada').textContent = '$' + gravado.toFixed(2);
   document.getElementById('lblIvaCalculado').textContent = '$' + iva.toFixed(2);
-  document.getElementById('lblSubtotalAcumulado').textContent = '$' + subtotal.toFixed(2);
   document.getElementById('lblTotalFinal').textContent = '$' + total.toFixed(2);
 
-  // Sincronizar inputs ocultos
   document.getElementById('subtotalInput').value = subtotal.toFixed(2);
   document.getElementById('descuentoInput').value = desc.toFixed(2);
   document.getElementById('totalInput').value = total.toFixed(2);
@@ -605,13 +552,44 @@ function actualizarTotalesCot(subtotal) {
 
 document.getElementById('inputDescuentoGlobal').addEventListener('input', function() {
   const ids = Object.keys(carritoCot);
-  const subtotal = ids.reduce((s, id) => s + (carritoCot[id].cantidad * carritoCot[id].precio), 0);
-  actualizarTotalesCot(subtotal);
+  const sub = ids.reduce((s, id) => s + Math.max(0, (carritoCot[id].cantidad * carritoCot[id].precio) - carritoCot[id].desc), 0);
+  actualizarTotalesCot(sub);
 });
 
-// Envío del Formulario
-document.getElementById('formCotizacion').addEventListener('submit', async function(e) {
-  e.preventDefault();
+function setValidezDias(dias, btn) {
+  btn.parentElement.querySelectorAll('.days-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  document.getElementById('validaHastaInput').value = d.toISOString().slice(0, 10);
+}
+
+function appendNota(txt) {
+  const el = document.getElementById('notasCotInput');
+  const cur = el.value.trim();
+  if (!cur.includes(txt)) {
+    el.value = cur ? (cur + ' ' + txt) : txt;
+  }
+}
+
+function setDocTipo(tipo, btn) {
+  btn.parentElement.querySelectorAll('.cot-seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function syncClienteInfo() {
+  const opt = document.getElementById('clienteSelect').selectedOptions[0];
+  document.getElementById('lblClienteInfo').textContent = `${opt.dataset.tel || 'Sin teléfono'} · Tarifa: ${opt.dataset.tipo || 'Público'}`;
+}
+
+function enviarWhatsapp() {
+  const total = document.getElementById('lblTotalFinal').textContent;
+  const cli = document.getElementById('clienteSelect').selectedOptions[0].textContent.trim();
+  const texto = encodeURIComponent(`Hola ${cli}, te comparto tu cotización por un total de ${total}. Válida hasta ${document.getElementById('validaHastaInput').value}.`);
+  window.open(`https://wa.me/?text=${texto}`, '_blank');
+}
+
+async function enviarCotizacion(convertirDespues = false) {
   const ids = Object.keys(carritoCot);
   if (!ids.length) {
     alert('Por favor agregue al menos un producto a la cotización.');
@@ -620,21 +598,20 @@ document.getElementById('formCotizacion').addEventListener('submit', async funct
 
   const btn = document.getElementById('btnEmitirCot');
   btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando Cotización...';
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
 
   const items = ids.map(id => ({
     producto_id: carritoCot[id].id,
     nombre: carritoCot[id].nombre,
     cantidad: carritoCot[id].cantidad,
     precio: carritoCot[id].precio,
-    subtotal: carritoCot[id].cantidad * carritoCot[id].precio
+    subtotal: Math.max(0, (carritoCot[id].cantidad * carritoCot[id].precio) - carritoCot[id].desc)
   }));
-
   document.getElementById('itemsInput').value = JSON.stringify(items);
 
   try {
-    const formData = new FormData(this);
-    const res = await fetch(this.action, {
+    const formData = new FormData(document.getElementById('formCotizacion'));
+    const res = await fetch(document.getElementById('formCotizacion').action, {
       method: 'POST',
       body: formData,
       headers: {
@@ -642,21 +619,29 @@ document.getElementById('formCotizacion').addEventListener('submit', async funct
         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
       }
     });
-
     const data = await res.json();
     if (data.ok) {
-      window.location.href = `/cotizaciones/${data.id}`;
+      window.location.href = convertirDespues ? `{{ route('ventas.nueva') }}` : `/cotizaciones/${data.id}`;
     } else {
-      alert(data.error || 'Ocurrió un error al registrar la cotización.');
+      alert(data.error || 'Error al guardar la cotización.');
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-file-circle-check"></i> Emitir y Guardar Cotización';
+      btn.innerHTML = '<i class="fa-regular fa-file-lines"></i> Emitir y Guardar Cotización';
     }
   } catch (err) {
     console.error(err);
-    // Fallback: regular form submit
-    this.submit();
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-regular fa-file-lines"></i> Emitir y Guardar Cotización';
   }
+}
+
+document.getElementById('formCotizacion').addEventListener('submit', function(e) {
+  e.preventDefault();
+  enviarCotizacion(false);
 });
+
+function guardarYConvertir() {
+  enviarCotizacion(true);
+}
 </script>
 @endpush
 @endsection
