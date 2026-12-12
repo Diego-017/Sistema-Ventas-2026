@@ -1,34 +1,192 @@
 @extends('layouts.main')
-@section('title','Historial de Ventas')
+@section('title','Administrar Ventas')
 @section('content')
 
-<div class="page-header" style="margin-bottom:20px">
+<style>
+.vta-filter-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+}
+html.dark-mode .vta-filter-card, body.dark-mode .vta-filter-card {
+  background: #1a1e29;
+  border-color: #2c3244;
+}
+.vta-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+@media (max-width: 980px) { .vta-filter-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .vta-filter-grid { grid-template-columns: 1fr; } }
+
+.vta-filter-lbl {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #334155;
+  margin-bottom: 5px;
+}
+html.dark-mode .vta-filter-lbl, body.dark-mode .vta-filter-lbl { color: #cbd5e1; }
+
+.vta-toggle-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.15rem;
+  cursor: pointer;
+  line-height: 1;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.vta-toggle-btn.is-closed { color: #0284c7; }
+.vta-toggle-btn.is-open { color: #dc2626; }
+
+.venta-expand-row td {
+  background: #f8fafc !important;
+  padding: 14px 20px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+html.dark-mode .venta-expand-row td, body.dark-mode .venta-expand-row td {
+  background: #151822 !important;
+  border-color: #2c3244 !important;
+}
+
+.vta-menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+.vta-menu-btn {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.vta-menu-btn:hover { background: #0369a1; }
+
+.vta-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  min-width: 175px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(15,23,42,0.18);
+  z-index: 999;
+  display: none;
+  overflow: hidden;
+}
+html.dark-mode .vta-menu-dropdown, body.dark-mode .vta-menu-dropdown {
+  background: #1a1e29;
+  border-color: #334155;
+}
+.vta-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  background: transparent;
+  color: #1e293b;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.vta-menu-item:hover { background: #f1f5f9; }
+html.dark-mode .vta-menu-item, body.dark-mode .vta-menu-item { color: #f1f5f9; }
+html.dark-mode .vta-menu-item:hover, body.dark-mode .vta-menu-item:hover { background: #242938; }
+</style>
+
+<div class="page-header" style="margin-bottom:16px">
   <div>
     <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-clipboard-list"></i> Administrar Ventas
     </h1>
     <p class="page-sub" style="color:#94a3b8; margin-top:4px">Historial de transacciones de ventas y comprobantes emitidos</p>
   </div>
-  <a href="{{ route('ventas.nueva') }}" class="btn btn-primary" style="display:flex; align-items:center; gap:6px; font-weight:800">
-    <i class="fa-solid fa-plus"></i> Nueva Venta
-  </a>
+</div>
+
+{{-- PANEL SUPERIOR DE FILTROS (IMAGEN 1) --}}
+<div class="vta-filter-card">
+  <form method="GET" action="{{ route('ventas.index') }}">
+    <input type="hidden" name="per_page" value="{{ $perPage ?? 25 }}">
+    <input type="hidden" name="q" value="{{ request('q') }}">
+    <div class="vta-filter-grid">
+      <div>
+        <label class="vta-filter-lbl">Desde</label>
+        <input type="date" name="desde" class="form-control" value="{{ request('desde') }}">
+      </div>
+      <div>
+        <label class="vta-filter-lbl">Hasta</label>
+        <input type="date" name="hasta" class="form-control" value="{{ request('hasta') }}">
+      </div>
+      <div>
+        <label class="vta-filter-lbl">Sucursal</label>
+        <select name="sucursal" class="form-control">
+          <option value="">Todas</option>
+          @foreach($sucursales ?? [] as $suc)
+            <option value="{{ $suc }}" {{ request('sucursal') === $suc ? 'selected' : '' }}>{{ $suc }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div>
+        <label class="vta-filter-lbl">Estado</label>
+        <select name="estado" class="form-control">
+          <option value="">Seleccionar</option>
+          <option value="completada" {{ request('estado') === 'completada' ? 'selected' : '' }}>Completada / Activo</option>
+          <option value="anulada" {{ request('estado') === 'anulada' ? 'selected' : '' }}>Anulada</option>
+          <option value="pendiente" {{ request('estado') === 'pendiente' ? 'selected' : '' }}>Pendiente / Preventa</option>
+          <option value="transmitido" {{ request('estado') === 'transmitido' ? 'selected' : '' }}>Transmitido</option>
+          <option value="no_transmitido" {{ request('estado') === 'no_transmitido' ? 'selected' : '' }}>No Transmitido</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end">
+        <button type="submit" class="btn btn-primary" style="font-weight:800; width:100%; display:flex; align-items:center; justify-content:center; gap:6px">
+          <i class="fa-solid fa-magnifying-glass"></i> Mostrar
+        </button>
+        <a href="{{ route('ventas.nueva') }}" class="btn btn-primary" style="font-weight:800; width:100%; display:flex; align-items:center; justify-content:center; gap:6px; background:#0284c7; border:none">
+          <i class="fa-solid fa-plus"></i> Agregar Venta
+        </a>
+      </div>
+    </div>
+  </form>
 </div>
 
 <div class="card" style="border-radius:10px;">
   <div class="card-body p-0">
-    {{-- Barra de Filtros y Selector de Registros --}}
+    {{-- Barra de Búsqueda y Selector de Registros --}}
     <div class="table-toolbar" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px">
       <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:420px">
         <form method="GET" action="{{ route('ventas.index') }}" style="display:flex; gap:8px; width:100%">
-          <input type="search" name="q" value="{{ request('q') }}" placeholder="Buscar por código, cliente..." class="form-control" style="flex:1">
+          <input type="search" name="q" value="{{ request('q') }}" placeholder="Buscar por código, número de control, cliente..." class="form-control" style="flex:1">
           <input type="hidden" name="per_page" value="{{ $perPage ?? 25 }}">
+          <input type="hidden" name="desde" value="{{ request('desde') }}">
+          <input type="hidden" name="hasta" value="{{ request('hasta') }}">
+          <input type="hidden" name="sucursal" value="{{ request('sucursal') }}">
+          <input type="hidden" name="estado" value="{{ request('estado') }}">
           <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i></button>
         </form>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px">
         <span style="font-size:0.85rem; color:#94a3b8">Mostrar:</span>
-        <select class="form-control" style="width:auto; padding:6px 12px; font-weight:700" onchange="window.location='{{ route('ventas.index') }}?q={{ urlencode(request('q','')) }}&per_page=' + this.value">
+        <select class="form-control" style="width:auto; padding:6px 12px; font-weight:700" onchange="window.location='{{ route('ventas.index') }}?q={{ urlencode(request('q','')) }}&desde={{ urlencode(request('desde','')) }}&hasta={{ urlencode(request('hasta','')) }}&sucursal={{ urlencode(request('sucursal','')) }}&estado={{ urlencode(request('estado','')) }}&per_page=' + this.value">
           <option value="10" {{ ($perPage ?? 25) == 10 ? 'selected' : '' }}>10 registros</option>
           <option value="25" {{ ($perPage ?? 25) == 25 ? 'selected' : '' }}>25 registros</option>
           <option value="50" {{ ($perPage ?? 25) == 50 ? 'selected' : '' }}>50 registros</option>
@@ -37,59 +195,124 @@
       </div>
     </div>
 
-    {{-- Tabla de Ventas --}}
+    {{-- Tabla de Ventas (Estructura 10 columnas + signo + desplegable) --}}
+    @php
+      $curSort = $sort ?? 'created_at';
+      $curDir  = $dir ?? 'desc';
+      $sortUrl = function(string $col) use ($curSort, $curDir) {
+          $nextDir = ($curSort === $col && $curDir === 'asc') ? 'desc' : 'asc';
+          return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir]);
+      };
+      $sortIcon = function(string $col) use ($curSort, $curDir) {
+          if ($curSort !== $col) return '<i class="fa-solid fa-sort" style="opacity:0.35; margin-left:4px"></i>';
+          return $curDir === 'asc'
+              ? '<i class="fa-solid fa-sort-up" style="color:#0284c7; margin-left:4px"></i>'
+              : '<i class="fa-solid fa-sort-down" style="color:#0284c7; margin-left:4px"></i>';
+      };
+    @endphp
     <div style="overflow-x:auto">
       <table class="table" id="ventasTable" style="margin:0">
         <thead>
           <tr>
-            <th>CÓDIGO</th>
-            <th>FECHA / HORA</th>
-            <th>CLIENTE</th>
-            <th>VENDEDOR</th>
-            <th>TOTAL</th>
-            <th>ITEMS / CANT.</th>
-            <th>ESTADO</th>
-            <th style="text-align:right">ACCIONES</th>
+            <th><a href="{{ $sortUrl('id') }}" style="color:inherit; text-decoration:none; white-space:nowrap">ID {!! $sortIcon('id') !!}</a></th>
+            <th><a href="{{ $sortUrl('created_at') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Fecha {!! $sortIcon('created_at') !!}</a></th>
+            <th>Hora</th>
+            <th><a href="{{ $sortUrl('numero_control') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Numero Control {!! $sortIcon('numero_control') !!}</a></th>
+            <th>Cliente</th>
+            <th>Vendedor</th>
+            <th>Cajero</th>
+            <th><a href="{{ $sortUrl('codigo') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Documento {!! $sortIcon('codigo') !!}</a></th>
+            <th><a href="{{ $sortUrl('total') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Total {!! $sortIcon('total') !!}</a></th>
+            <th><a href="{{ $sortUrl('estado_transmision') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Transmitido {!! $sortIcon('estado_transmision') !!}</a></th>
           </tr>
         </thead>
         <tbody>
           @forelse($ventas as $v)
+          @php
+            $vData = $v->load('items', 'cliente', 'usuario');
+            $numControl = $v->numero_control ?: ('DTE-01-S001P001-' . str_pad($v->id, 15, '0', STR_PAD_LEFT));
+            $esTransmitido = ($v->estado_transmision === 'transmitido') || ($v->estado === 'completada' && $v->estado_transmision !== 'no_transmitido');
+          @endphp
           <tr>
-            <td>
-              <button type="button" onclick='mostrarDetalleVenta(@json($v->load("items", "cliente", "usuario")))'
-                      style="background:none; border:none; padding:0; font-family:monospace; font-weight:700; color:#38bdf8; cursor:pointer; text-decoration:underline">
+            <td style="white-space:nowrap">
+              <button type="button" class="vta-toggle-btn is-closed" onclick="toggleVentaRow({{ $v->id }}, this)" title="Desplegar opciones">
+                <i class="fa-solid fa-circle-plus"></i>
+              </button>
+              <span style="font-family:monospace; font-weight:700">{{ $v->id }}</span>
+            </td>
+            <td style="white-space:nowrap">{{ $v->created_at->format('d-m-Y') }}</td>
+            <td style="white-space:nowrap; color:#64748b">{{ $v->created_at->format('g:i A') }}</td>
+            <td style="font-family:monospace; font-size:0.8rem">{{ $numControl }}</td>
+            <td><strong>{{ strtoupper($v->cliente->nombre ?? 'CLIENTES VARIOS') }}</strong></td>
+            <td>{{ $v->vendedor->nombre ?? $v->usuario->nombre ?? 'Sistema' }}</td>
+            <td>{{ $v->cajero->nombre ?? $v->caja?->usuario?->nombre ?? $v->usuario->nombre ?? 'Sistema' }}</td>
+            <td style="white-space:nowrap">
+              <button type="button" onclick='mostrarDetalleVenta(@json($vData))'
+                      style="background:none; border:none; padding:0; font-family:monospace; font-weight:700; color:#0284c7; cursor:pointer; text-decoration:underline">
                 {{ $v->codigo }}
               </button>
             </td>
-            <td style="color:#94a3b8">{{ $v->created_at->format('d/m/Y H:i') }}</td>
-            <td><strong>{{ $v->cliente->nombre ?? 'Clientes Varios' }}</strong></td>
-            <td><span style="color:#94a3b8">{{ $v->usuario->nombre ?? 'Sistema' }}</span></td>
-            <td><strong style="color:#10b981; font-size:0.95rem">${{ number_format($v->total, 2) }}</strong></td>
+            <td><strong style="color:#10b981; font-size:0.95rem">{{ number_format($v->total, 2) }}</strong></td>
             <td>
-              <span class="badge badge-info" style="font-size:0.75rem">
-                {{ $v->items->count() }} prod. ({{ $v->items->sum('cantidad') }} uds)
-              </span>
+              @if($esTransmitido)
+                <span class="badge badge-primary" style="background:#0284c7; color:#fff; font-weight:700; padding:4px 10px; border-radius:6px">Transmitido</span>
+              @else
+                <span class="badge badge-warning" style="font-weight:700; padding:4px 10px; border-radius:6px">No Transmitido</span>
+              @endif
             </td>
-            <td>
-              <span class="badge badge-{{ $v->estado === 'completada' ? 'success' : ($v->estado === 'anulada' ? 'danger' : 'warning') }}">
-                {{ ucfirst($v->estado) }}
-              </span>
-            </td>
-            <td style="text-align:right; white-space:nowrap">
-              <button type="button" onclick='mostrarDetalleVenta(@json($v->load("items", "cliente", "usuario")))' class="btn btn-sm btn-secondary" title="Ver detalle en pantalla">
-                <i class="fa-solid fa-eye"></i> Ver
-              </button>
-              <a href="{{ route('ventas.pdf', $v->id) }}" target="_blank" class="btn btn-sm btn-primary" title="Generar PDF (DTE)">
-                <i class="fa-solid fa-file-lines"></i> PDF
-              </a>
-              <a href="{{ route('impresoras.ticket', $v->id) }}" target="_blank" class="btn btn-sm btn-light" title="Imprimir Ticket">
-                <i class="fa-solid fa-print"></i>
-              </a>
+          </tr>
+
+          {{-- FILA DESPLEGABLE CON SIGNO MÁS (IMAGEN 2) --}}
+          <tr id="ventaExpand-{{ $v->id }}" class="venta-expand-row" style="display:none">
+            <td colspan="10">
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap">
+                  <div>
+                    <strong style="margin-right:8px">Estado</strong>
+                    <span class="badge badge-{{ $v->estado === 'completada' ? 'primary' : ($v->estado === 'anulada' ? 'danger' : 'warning') }}" style="padding:4px 10px; font-size:0.8rem">
+                      {{ $v->estado === 'completada' ? 'Activo' : ucfirst($v->estado) }}
+                    </span>
+                  </div>
+                  <div style="font-size:0.84rem; color:#64748b">
+                    <strong>Items:</strong> {{ $v->items->count() }} prod. ({{ $v->items->sum('cantidad') }} uds)
+                  </div>
+                  @if($v->caja)
+                  <div style="font-size:0.84rem; color:#64748b">
+                    <strong>Sucursal:</strong> {{ $v->caja->sucursal ?? 'Central' }} · <strong>Caja:</strong> {{ $v->caja->nombre }}
+                  </div>
+                  @endif
+                </div>
+
+                <div style="display:flex; align-items:center; gap:16px">
+                  <strong>Acciones</strong>
+                  <div class="vta-menu-wrap">
+                    <button type="button" class="vta-menu-btn" onclick="toggleVentaMenu({{ $v->id }}, event)">
+                      Menu <i class="fa-solid fa-caret-down"></i>
+                    </button>
+                    <div id="ventaMenu-{{ $v->id }}" class="vta-menu-dropdown">
+                      @if($v->estado === 'completada')
+                      <button type="button" class="vta-menu-item" onclick="anularVenta({{ $v->id }})">
+                        <i class="fa-solid fa-xmark" style="width:16px"></i> Anular
+                      </button>
+                      @endif
+                      <a href="{{ route('impresoras.ticket', $v->id) }}" target="_blank" class="vta-menu-item">
+                        <i class="fa-solid fa-print" style="width:16px"></i> Reimprimir
+                      </a>
+                      <a href="{{ route('ventas.pdf', $v->id) }}" target="_blank" class="vta-menu-item">
+                        <i class="fa-solid fa-file-pdf" style="width:16px"></i> PDF
+                      </a>
+                      <button type="button" class="vta-menu-item" onclick='closeAllVentaMenus(); mostrarDetalleVenta(@json($vData))'>
+                        <i class="fa-solid fa-eye" style="width:16px"></i> Ver
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </td>
           </tr>
           @empty
           <tr>
-            <td colspan="8" class="text-center text-muted" style="padding:2.5rem">
+            <td colspan="10" class="text-center text-muted" style="padding:2.5rem">
               <i class="fa-solid fa-receipt" style="font-size:2rem; opacity:0.3; margin-bottom:8px; display:block"></i>
               No hay ventas registradas con los filtros seleccionados.
             </td>
@@ -144,9 +367,7 @@
             <th style="text-align:right">Subtotal</th>
           </tr>
         </thead>
-        <tbody id="modalVentaItems">
-          {{-- Items dinámicos --}}
-        </tbody>
+        <tbody id="modalVentaItems"></tbody>
       </table>
 
       {{-- Totales --}}
@@ -185,6 +406,51 @@
 
 @push('scripts')
 <script>
+function toggleVentaRow(id, btn) {
+  const row = document.getElementById('ventaExpand-' + id);
+  if (!row) return;
+  const isHidden = row.style.display === 'none' || row.style.display === '';
+  row.style.display = isHidden ? 'table-row' : 'none';
+  if (isHidden) {
+    btn.classList.remove('is-closed');
+    btn.classList.add('is-open');
+    btn.innerHTML = '<i class="fa-solid fa-circle-minus"></i>';
+  } else {
+    btn.classList.remove('is-open');
+    btn.classList.add('is-closed');
+    btn.innerHTML = '<i class="fa-solid fa-circle-plus"></i>';
+    closeAllVentaMenus();
+  }
+}
+
+function closeAllVentaMenus() {
+  document.querySelectorAll('.vta-menu-dropdown').forEach(m => m.style.display = 'none');
+}
+
+function toggleVentaMenu(id, e) {
+  e.stopPropagation();
+  const menu = document.getElementById('ventaMenu-' + id);
+  const wasOpen = menu.style.display === 'block';
+  closeAllVentaMenus();
+  menu.style.display = wasOpen ? 'none' : 'block';
+}
+
+document.addEventListener('click', closeAllVentaMenus);
+
+function anularVenta(id) {
+  if (!confirm('¿Estás seguro de anular esta venta? Se restaurará el stock de los productos.')) return;
+  fetch(`/ventas/${id}/anular`, {
+    method: 'PATCH',
+    headers: {
+      'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+      'Accept': 'application/json'
+    }
+  }).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+    else alert(d.error || 'No se pudo anular la venta.');
+  }).catch(() => alert('Error de conexión al anular la venta.'));
+}
+
 function mostrarDetalleVenta(v) {
   document.getElementById('modalVentaCodigo').textContent = v.codigo;
   document.getElementById('modalVentaFecha').textContent = new Date(v.created_at).toLocaleString('es-SV');
@@ -192,6 +458,17 @@ function mostrarDetalleVenta(v) {
   document.getElementById('modalVentaUsuario').textContent = (v.usuario && v.usuario.nombre) ? v.usuario.nombre : 'Sistema';
   document.getElementById('modalVentaTipo').textContent = 'Contado (Efectivo)';
   document.getElementById('modalVentaEstado').textContent = (v.estado || 'completada').toUpperCase();
+
+  const total = parseFloat(v.total || 0);
+  const baseGravada = total / 1.13;
+  const iva = total - baseGravada;
+
+  document.getElementById('modalVentaSubtotal').textContent = '$' + baseGravada.toFixed(2);
+  document.getElementById('modalVentaIva').textContent = '$' + iva.toFixed(2);
+  document.getElementById('modalVentaTotal').textContent = '$' + total.toFixed(2);
+
+  document.getElementById('modalVentaBtnPdf').href = `/ventas/${v.id}/pdf`;
+  document.getElementById('modalVentaBtnTicket').href = `/impresoras/ticket/${v.id}`;
 
   const tbody = document.getElementById('modalVentaItems');
   tbody.innerHTML = '';
@@ -207,29 +484,15 @@ function mostrarDetalleVenta(v) {
       tbody.appendChild(tr);
     });
   } else {
-    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Sin items registrados</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Sin ítems desglosados</td></tr>';
   }
 
-  document.getElementById('modalVentaSubtotal').textContent = '$' + parseFloat(v.subtotal || 0).toFixed(2);
-  document.getElementById('modalVentaIva').textContent = '$' + parseFloat(v.impuesto || 0).toFixed(2);
-  document.getElementById('modalVentaTotal').textContent = '$' + parseFloat(v.total || 0).toFixed(2);
-
-  document.getElementById('modalVentaBtnPdf').href = `/ventas/${v.id}/pdf`;
-  document.getElementById('modalVentaBtnTicket').href = `/impresoras/ticket/${v.id}`;
-
-  const modal = document.getElementById('modalVerVenta');
-  modal.style.display = 'flex';
+  document.getElementById('modalVerVenta').style.display = 'flex';
 }
 
 function cerrarModalVerVenta() {
   document.getElementById('modalVerVenta').style.display = 'none';
 }
-
-// Cerrar con Escape o clic fuera
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModalVerVenta(); });
-document.getElementById('modalVerVenta').addEventListener('click', e => {
-  if (e.target.id === 'modalVerVenta') cerrarModalVerVenta();
-});
 </script>
 @endpush
 @endsection

@@ -12,18 +12,52 @@ class VentaController extends Controller
         $perPage = (int) $request->input('per_page', 25);
         if (!in_array($perPage, [10, 25, 50, 100])) $perPage = 25;
 
-        $query = Venta::with(['cliente','usuario','items'])->latest('created_at');
+        $query = Venta::with(['cliente','usuario','vendedor','cajero','items','caja.usuario'])->latest('created_at');
 
         if ($request->filled('q')) {
             $q = $request->input('q');
             $query->where(function($b) use ($q) {
                 $b->where('codigo', 'like', "%{$q}%")
+                  ->orWhere('numero_control', 'like', "%{$q}%")
                   ->orWhereHas('cliente', fn($c) => $c->where('nombre', 'like', "%{$q}%"));
             });
         }
 
+        if ($request->filled('desde')) {
+            $query->whereDate('created_at', '>=', $request->input('desde'));
+        }
+        if ($request->filled('hasta')) {
+            $query->whereDate('created_at', '<=', $request->input('hasta'));
+        }
+        if ($request->filled('sucursal')) {
+            $suc = $request->input('sucursal');
+            $query->whereHas('caja', fn($c) => $c->where('sucursal', $suc));
+        }
+        if ($request->filled('estado')) {
+            $est = $request->input('estado');
+            if ($est === 'transmitido') {
+                $query->where('estado_transmision', 'transmitido');
+            } elseif ($est === 'no_transmitido') {
+                $query->where(function($q) {
+                    $q->whereNull('estado_transmision')->orWhere('estado_transmision', '!=', 'transmitido');
+                });
+            } else {
+                $query->where('estado', $est);
+            }
+        }
+
+        $sucursales = Caja::whereNotNull('sucursal')->distinct()->pluck('sucursal');
+        if ($sucursales->isEmpty()) {
+            $sucursales = collect(['LAS PALMERAS', 'Sucursal Central']);
+        }
+
+        $allowedSorts = ['id', 'created_at', 'numero_control', 'codigo', 'total', 'estado_transmision'];
+        $sort = in_array($request->input('sort'), $allowedSorts) ? $request->input('sort') : 'created_at';
+        $dir  = $request->input('dir') === 'asc' ? 'asc' : 'desc';
+        $query->reorder($sort, $dir);
+
         $ventas = $query->paginate($perPage)->withQueryString();
-        return view('ventas.index', compact('ventas', 'perPage'));
+        return view('ventas.index', compact('ventas', 'perPage', 'sucursales', 'sort', 'dir'));
     }
 
     public function nueva()

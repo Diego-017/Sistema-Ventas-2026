@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class CotizacionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         // Marcar vencidas automáticamente
         Cotizacion::where('estado','vigente')
@@ -15,10 +15,40 @@ class CotizacionController extends Controller
             ->where('valida_hasta','<', today())
             ->update(['estado' => 'vencida']);
 
-        $cotizaciones = Cotizacion::with(['cliente','usuario','items.producto'])
-            ->latest('created_at')
-            ->paginate(20);
-        return view('cotizaciones.index', compact('cotizaciones'));
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100])) $perPage = 25;
+
+        $query = Cotizacion::with(['cliente','usuario','items.producto']);
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function($b) use ($q) {
+                $b->where('codigo', 'like', "%{$q}%")
+                  ->orWhereHas('cliente', fn($c) => $c->where('nombre', 'like', "%{$q}%"));
+            });
+        }
+        if ($request->filled('desde')) {
+            $query->whereDate('created_at', '>=', $request->input('desde'));
+        }
+        if ($request->filled('hasta')) {
+            $query->whereDate('created_at', '<=', $request->input('hasta'));
+        }
+        if ($request->filled('usuario_id')) {
+            $query->where('usuario_id', $request->input('usuario_id'));
+        }
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->input('estado'));
+        }
+
+        $allowedSorts = ['id', 'created_at', 'codigo', 'valida_hasta', 'total', 'estado'];
+        $sort = in_array($request->input('sort'), $allowedSorts) ? $request->input('sort') : 'created_at';
+        $dir  = $request->input('dir') === 'asc' ? 'asc' : 'desc';
+        $query->orderBy($sort, $dir);
+
+        $cotizaciones = $query->paginate($perPage)->withQueryString();
+        $vendedores   = \App\Models\Usuario::orderBy('nombre')->get(['id', 'nombre']);
+
+        return view('cotizaciones.index', compact('cotizaciones', 'perPage', 'vendedores', 'sort', 'dir'));
     }
 
     public function nueva()
@@ -76,12 +106,44 @@ class CotizacionController extends Controller
         return view('cotizaciones.show', compact('cotizacion'));
     }
 
+    public function pdf(int $id)
+    {
+        $cotizacion = Cotizacion::with(['cliente','usuario','items.producto'])->findOrFail($id);
+        $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
+        return view('cotizaciones.pdf', compact('cotizacion','config'));
+    }
+
+    public function anular(int $id)
+    {
+        $this->requireAdmin();
+        $cotizacion = Cotizacion::findOrFail($id);
+
+        if (!in_array($cotizacion->estado, ['vigente','vencida'])) {
+            return response()->json(['ok'=>false, 'error'=>'Solo se pueden anular cotizaciones vigentes o vencidas.'], 422);
+        }
+
+        $cotizacion->update(['estado' => 'cancelada']);
+
+        return response()->json(['ok'=>true]);
+    }
+
     public function convertir(int $id)
     {
-        $cotizacion = Cotizacion::with(['items'])->findOrFail($id);
+        $cotizacion = Cotizacion::with(['items.producto'])->findOrFail($id);
+
+        if ($cotizacion->valida_hasta && $cotizacion->valida_hasta->isPast() && $cotizacion->estado === 'vigente') {
+            $cotizacion->update(['estado' => 'vencida']);
+            return back()->with('error', 'La cotización está vencida y no puede convertirse a venta.');
+        }
 
         if ($cotizacion->estado !== 'vigente') {
             return back()->with('error', 'Solo se pueden convertir cotizaciones vigentes.');
+        }
+
+        foreach ($cotizacion->items as $item) {
+            if ($item->producto && $item->producto->stock < $item->cantidad) {
+                return back()->with('error', "Stock insuficiente: {$item->nombre_producto} (disponible: {$item->producto->stock}).");
+            }
         }
 
         $ventaId = null;

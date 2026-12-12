@@ -107,8 +107,10 @@ Route::middleware('auth.session')->group(function () {
     Route::get('/cotizaciones',                      [CotizacionController::class, 'index'])->name('cotizaciones.index');
     Route::get('/cotizaciones/nueva',                [CotizacionController::class, 'nueva'])->name('cotizaciones.nueva');
     Route::post('/cotizaciones',                     [CotizacionController::class, 'store'])->name('cotizaciones.store');
+    Route::get('/cotizaciones/{id}/pdf',             [CotizacionController::class, 'pdf'])->name('cotizaciones.pdf');
     Route::get('/cotizaciones/{id}',                 [CotizacionController::class, 'show'])->name('cotizaciones.show');
     Route::post('/cotizaciones/{id}/convertir',      [CotizacionController::class, 'convertir'])->name('cotizaciones.convertir');
+    Route::patch('/cotizaciones/{id}/anular',        [CotizacionController::class, 'anular'])->name('cotizaciones.anular');
 
     // ── IMPRESORAS ───────────────────────────────────────────────
     Route::get('/impresoras',            [ImpresoraController::class, 'index'])->name('impresoras.index');
