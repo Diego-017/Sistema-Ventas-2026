@@ -7,10 +7,87 @@ use Illuminate\Support\Facades\DB;
 
 class ClienteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $clientes = Cliente::orderBy('nombre')->paginate(20);
-        return view('clientes.index', compact('clientes'));
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) $perPage = 25;
+
+        $sort = $request->input('sort', 'id');
+        $dir  = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $query = Cliente::query()
+            ->withMax(['ventas as ultima_compra' => fn($q) => $q->where('estado', 'completada')], 'created_at');
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('nombre', 'like', "%{$q}%")
+                  ->orWhere('nombre_comercial', 'like', "%{$q}%")
+                  ->orWhere('email', 'like', "%{$q}%")
+                  ->orWhere('telefono', 'like', "%{$q}%")
+                  ->orWhere('nit', 'like', "%{$q}%")
+                  ->orWhere('dui', 'like', "%{$q}%")
+                  ->orWhere('nrc', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('tipo')) {
+            $query->where('tipo', $request->input('tipo'));
+        }
+
+        if ($request->filled('departamento')) {
+            $query->where('departamento', $request->input('departamento'));
+        }
+
+        if ($request->input('estado') === 'activo') {
+            $query->where('activo', 1);
+        } elseif ($request->input('estado') === 'inactivo') {
+            $query->where('activo', 0);
+        }
+
+        switch ($sort) {
+            case 'nombre':
+                $query->orderBy('nombre', $dir);
+                break;
+            case 'direccion':
+                $query->orderBy('direccion', $dir);
+                break;
+            case 'telefono':
+                $query->orderBy('telefono', $dir);
+                break;
+            case 'email':
+                $query->orderBy('email', $dir);
+                break;
+            case 'facturar_con':
+                $query->orderBy('facturar_con', $dir);
+                break;
+            case 'documento':
+                $query->orderByRaw("COALESCE(NULLIF(nit, ''), dui, '') {$dir}");
+                break;
+            case 'created_at':
+                $query->orderBy('created_at', $dir);
+                break;
+            case 'ultima_compra':
+                $query->orderByRaw(
+                    "(SELECT MAX(v.created_at) FROM ventas v " .
+                    "WHERE v.cliente_id = clientes.id AND v.estado = 'completada') {$dir}"
+                );
+                break;
+            case 'id':
+            default:
+                $sort = 'id';
+                $query->orderBy('id', $dir);
+        }
+
+        $clientes = $query->paginate($perPage)->withQueryString();
+
+        $departamentos = Cliente::whereNotNull('departamento')
+            ->where('departamento', '<>', '')
+            ->distinct()
+            ->orderBy('departamento')
+            ->pluck('departamento');
+
+        return view('clientes.index', compact('clientes', 'departamentos', 'perPage', 'sort', 'dir'));
     }
 
     public function create()

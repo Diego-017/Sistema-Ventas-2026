@@ -6,14 +6,59 @@ use Illuminate\Http\Request;
 
 class SubcategoriaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $subcategorias = Subcategoria::with('categoria')
-            ->withCount('productos')
-            ->orderBy('nombre')
-            ->get();
-        $categorias = Categoria::orderBy('nombre')->get();
-        return view('subcategorias.index', compact('subcategorias','categorias'));
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) $perPage = 25;
+
+        $sort = $request->input('sort', 'id');
+        $dir  = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $query = Subcategoria::with('categoria')->withCount('productos');
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('nombre', 'like', "%{$q}%")
+                  ->orWhere('codigo', 'like', "%{$q}%")
+                  ->orWhere('descripcion', 'like', "%{$q}%")
+                  ->orWhereHas('categoria', fn($c) => $c->where('nombre', 'like', "%{$q}%"));
+            });
+        }
+
+        if ($request->filled('categoria_id')) {
+            $query->where('categoria_id', $request->input('categoria_id'));
+        }
+
+        if ($request->input('estado') === 'activo') {
+            $query->where('activo', 1);
+        } elseif ($request->input('estado') === 'inactivo') {
+            $query->where('activo', 0);
+        }
+
+        switch ($sort) {
+            case 'nombre':
+                $query->orderBy('nombre', $dir);
+                break;
+            case 'categoria':
+                $query->orderBy(
+                    Categoria::select('nombre')->whereColumn('categorias.id', 'subcategorias.categoria_id'),
+                    $dir
+                );
+                break;
+            case 'activo':
+                $query->orderBy('activo', $dir);
+                break;
+            case 'id':
+            default:
+                $sort = 'id';
+                $query->orderBy('id', $dir);
+        }
+
+        $subcategorias = $query->paginate($perPage)->withQueryString();
+        $categorias    = Categoria::orderBy('nombre')->get();
+
+        return view('subcategorias.index', compact('subcategorias', 'categorias', 'perPage', 'sort', 'dir'));
     }
 
     public function create()

@@ -20,7 +20,7 @@ class Cliente extends Model
         'activo'            => 'boolean',
         'limite_credito'    => 'decimal:2',
     ];
-    public $timestamps  = false;
+    public $timestamps  = true;
 
     public function ventas()   { return $this->hasMany(Venta::class,   'cliente_id'); }
     public function creditos() { return $this->hasMany(Credito::class, 'cliente_id'); }

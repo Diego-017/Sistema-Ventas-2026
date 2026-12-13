@@ -1,17 +1,95 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Compra, CompraItem, Producto, Proveedor, Caja, Lote};
+use App\Models\{Compra, CompraItem, Producto, Proveedor, Caja, Lote, Usuario};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CompraController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         // Permitido para admin y empleado
-        $compras = Compra::with(['proveedor','usuario','items.producto'])->latest('created_at')->paginate(20);
-        return view('compras.index', compact('compras'));
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) $perPage = 25;
+
+        $sort = (string) $request->input('sort', 'id');
+        $dir  = strtolower((string) $request->input('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $query = Compra::with(['proveedor', 'usuario', 'items'])->select('compras.*');
+
+        if ($request->filled('desde')) {
+            $query->whereDate('compras.created_at', '>=', $request->input('desde'));
+        }
+        if ($request->filled('hasta')) {
+            $query->whereDate('compras.created_at', '<=', $request->input('hasta'));
+        }
+        if ($request->filled('sucursal')) {
+            $suc = $request->input('sucursal');
+            $query->whereHas('usuario', fn ($u) => $u->where('sucursal', $suc));
+        }
+        if (in_array($request->input('estado'), ['completada', 'pendiente', 'anulada'], true)) {
+            $query->where('compras.estado', $request->input('estado'));
+        }
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('compras.codigo', 'like', "%{$q}%")
+                  ->orWhere('compras.concepto', 'like', "%{$q}%")
+                  ->orWhere('compras.numero_documento', 'like', "%{$q}%")
+                  ->orWhere('compras.tipo_documento', 'like', "%{$q}%")
+                  ->orWhereHas('proveedor', fn ($p) => $p->where('nombre', 'like', "%{$q}%"))
+                  ->orWhereHas('usuario', fn ($u) => $u->where('nombre', 'like', "%{$q}%"));
+            });
+        }
+
+        switch ($sort) {
+            case 'created_at':
+                $query->orderBy('compras.created_at', $dir);
+                break;
+            case 'hora':
+                $query->orderByRaw("TIME(compras.created_at) {$dir}");
+                break;
+            case 'usuario':
+                $query->orderBy(
+                    Usuario::select('nombre')->whereColumn('usuarios.id', 'compras.usuario_id'),
+                    $dir
+                );
+                break;
+            case 'documento':
+                $query->orderBy('compras.numero_documento', $dir);
+                break;
+            case 'fecha_documento':
+                $query->orderBy('compras.fecha_documento', $dir);
+                break;
+            case 'concepto':
+                $query->orderBy('compras.concepto', $dir);
+                break;
+            case 'total':
+                $query->orderBy('compras.total', $dir);
+                break;
+            case 'estado':
+                $query->orderBy('compras.estado', $dir);
+                break;
+            case 'id':
+            default:
+                $sort = 'id';
+                $query->orderBy('compras.id', $dir);
+        }
+
+        $compras = $query->paginate($perPage)->withQueryString();
+
+        $sucursales = Usuario::whereNotNull('sucursal')
+            ->where('sucursal', '<>', '')
+            ->distinct()
+            ->orderBy('sucursal')
+            ->pluck('sucursal')
+            ->merge(['LAS PALMERAS', 'Sucursal Central', 'Sucursal Norte', 'Sucursal Sur', 'Bodega Principal'])
+            ->unique()
+            ->values();
+
+        return view('compras.index', compact('compras', 'sucursales', 'perPage', 'sort', 'dir'));
     }
 
     public function create()
@@ -152,5 +230,16 @@ class CompraController extends Controller
             $compra->update(['estado' => 'anulada']);
         });
         return response()->json(['ok' => true]);
+    }
+
+    public function retransmitir(int $id)
+    {
+        // En este sistema no hay envío DTE para compras: "Retransmitir"
+        // confirma una compra pendiente y la deja finalizada.
+        $compra = Compra::findOrFail($id);
+        if ($compra->estado === 'pendiente') {
+            $compra->update(['estado' => 'completada']);
+        }
+        return response()->json(['ok' => true, 'estado' => $compra->estado]);
     }
 }

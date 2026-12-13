@@ -49,12 +49,14 @@ Route::middleware('auth.session')->group(function () {
 
     // ── PRODUCTOS ───────────────────────────────────────────────
     Route::get('/productos',             [ProductoController::class, 'index'])->name('productos.index');
+    Route::get('/productos/catalogo',    [ProductoController::class, 'catalogo'])->name('productos.catalogo');
     Route::get('/productos/buscar',      [ProductoController::class, 'search'])->name('productos.buscar');
     Route::get('/productos/crear',       [ProductoController::class, 'create'])->name('productos.crear');
     Route::post('/productos',            [ProductoController::class, 'store'])->name('productos.guardar');
     Route::get('/productos/{id}/editar', [ProductoController::class, 'edit'])->name('productos.editar');
     Route::put('/productos/{id}',        [ProductoController::class, 'update'])->name('productos.actualizar');
     Route::delete('/productos/{id}',     [ProductoController::class, 'destroy'])->name('productos.eliminar');
+    Route::patch('/productos/{id}/activar', [ProductoController::class, 'activar'])->name('productos.activar');
 
     // ── CATEGORÍAS / SUBCATEGORÍAS ──────────────────────────────
     Route::get('/categorias',                  [CategoriaController::class,    'index'])->name('categorias.index');
@@ -81,8 +83,10 @@ Route::middleware('auth.session')->group(function () {
         Route::get('/inventario/compras/{id}/pdf',       [CompraController::class, 'pdf'])->name('compras.pdf');
     Route::get('/inventario/compras/{id}',           [CompraController::class,     'show'])->name('compras.ver');
     Route::patch('/inventario/compras/{id}/anular',  [CompraController::class,     'anular'])->name('compras.anular');
+Route::patch('/inventario/compras/{id}/retransmitir', [CompraController::class, 'retransmitir'])->name('compras.retransmitir');
     Route::get('/inventario/stock',                  [InventarioController::class, 'stock'])->name('inventario.stock');
     Route::get('/inventario/stock-lote',             [InventarioController::class, 'stockLote'])->name('inventario.stock_lote');
+Route::patch('/inventario/stock-lote/{id}',       [InventarioController::class, 'updateLote'])->name('inventario.stock_lote.update');
         Route::get('/inventario/traslados/{id}/pdf',     [InventarioController::class, 'trasladoPdf'])->name('inventario.traslados.pdf');
     Route::get('/inventario/traslados',              [InventarioController::class, 'traslados'])->name('inventario.traslados');
     Route::post('/inventario/traslados',             [InventarioController::class, 'storeTraslado'])->name('inventario.traslados.store');

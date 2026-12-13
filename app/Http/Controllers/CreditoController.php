@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class CreditoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         // Actualizar créditos vencidos automáticamente
         Credito::where('estado','pendiente')
@@ -15,15 +15,53 @@ class CreditoController extends Controller
             ->where('fecha_vencimiento','<', today())
             ->update(['estado' => 'vencido']);
 
-        $creditos = Credito::with(['cliente','usuario','venta'])
+        $sucursales = ['TODAS', 'LAS PALMERAS', 'Sucursal Central', 'Sucursal Norte', 'Sucursal Sur', 'Bodega Principal'];
+        $sucursal   = $request->input('sucursal', 'TODAS');
+        if (!in_array($sucursal, $sucursales, true)) $sucursal = 'TODAS';
+
+        $q   = trim((string) $request->input('q', ''));
+        $dir = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $sort = (string) $request->input('sort', 'nombre');
+
+        $base = Credito::query()
+            ->when($sucursal !== 'TODAS', function ($query) use ($sucursal) {
+                $query->whereHas('venta.caja', fn ($c) => $c->where('sucursal', $sucursal));
+            })
+            ->when($q !== '', function ($query) use ($q) {
+                $query->whereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%{$q}%"));
+            });
+
+        $totalAdeudado = (float) (clone $base)->sum('saldo');
+
+        $columnas = [
+            'nombre'        => 'clientes.nombre',
+            'monto_inicial' => 'monto_inicial',
+            'abonado'       => 'abonado',
+            'saldo'         => 'saldo',
+        ];
+        if (!array_key_exists($sort, $columnas)) $sort = 'nombre';
+
+        $clientes = $base
+            ->join('clientes', 'clientes.id', '=', 'creditos.cliente_id')
+            ->selectRaw('clientes.id as cliente_id, clientes.nombre as cliente_nombre, COUNT(*) as creditos_count, SUM(creditos.monto_total) as monto_inicial, SUM(creditos.monto_pagado) as abonado, SUM(creditos.saldo) as saldo, MAX(creditos.fecha_vencimiento) as fecha_vencimiento')
+            ->groupBy('clientes.id', 'clientes.nombre')
+            ->orderBy($columnas[$sort], $dir)
+            ->orderBy('clientes.nombre')
+            ->paginate(25)
+            ->withQueryString();
+
+        // Créditos individuales de los clientes visibles (para el menú y el modal de detalle)
+        $creditosPorCliente = Credito::with(['venta','usuario'])
+            ->whereIn('cliente_id', $clientes->pluck('cliente_id'))
             ->orderByRaw("CASE estado WHEN 'vencido' THEN 1 WHEN 'pendiente' THEN 2 WHEN 'pagado' THEN 3 ELSE 4 END")
             ->latest('created_at')
-            ->paginate(25);
+            ->get()
+            ->groupBy('cliente_id');
 
-        $totalPendiente = Credito::where('estado','pendiente')->sum('saldo');
-        $totalVencido   = Credito::where('estado','vencido')->sum('saldo');
-
-        return view('creditos.index', compact('creditos','totalPendiente','totalVencido'));
+        return view('creditos.index', compact(
+            'clientes', 'creditosPorCliente', 'totalAdeudado',
+            'sucursales', 'sucursal', 'q', 'sort', 'dir'
+        ));
     }
 
     public function show(int $id)

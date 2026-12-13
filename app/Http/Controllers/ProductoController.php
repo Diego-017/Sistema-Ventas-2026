@@ -6,12 +6,140 @@ use Illuminate\Http\Request;
 
 class ProductoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $productos = Producto::activo()
-            ->with(['categoria','subcategoria','proveedor'])
-            ->orderBy('nombre')->paginate(20);
-        return view('productos.index', compact('productos'));
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) $perPage = 25;
+
+        $sort = $request->input('sort', 'created_at');
+        $dir  = strtolower((string) $request->input('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $query = Producto::with(['categoria', 'subcategoria', 'proveedor']);
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('nombre', 'like', "%{$q}%")
+                  ->orWhere('sku', 'like', "%{$q}%")
+                  ->orWhere('codigo_barras', 'like', "%{$q}%")
+                  ->orWhere('codigo_barras2', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('proveedor_id')) {
+            $query->where('proveedor_id', $request->input('proveedor_id'));
+        }
+
+        if ($request->filled('categoria_id')) {
+            $query->where('categoria_id', $request->input('categoria_id'));
+        }
+
+        if ($request->filled('subcategoria_id')) {
+            $query->where('subcategoria_id', $request->input('subcategoria_id'));
+        }
+
+        if ($request->input('estado') === 'activo') {
+            $query->where('activo', 1);
+        } elseif ($request->input('estado') === 'inactivo') {
+            $query->where('activo', 0);
+        }
+
+        switch ($sort) {
+            case 'sku':
+                $query->orderBy('sku', $dir);
+                break;
+            case 'nombre':
+                $query->orderBy('nombre', $dir);
+                break;
+            case 'proveedor':
+                $query->orderBy(
+                    Proveedor::select('nombre')->whereColumn('proveedores.id', 'productos.proveedor_id'),
+                    $dir
+                );
+                break;
+            case 'precio_venta':
+                $query->orderBy('precio_venta', $dir);
+                break;
+            case 'precio_con_iva':
+                $query->orderByRaw("(precio_venta * IF(exento = 1, 1, 1.13)) {$dir}");
+                break;
+            case 'activo':
+                $query->orderBy('activo', $dir);
+                break;
+            case 'created_at':
+            default:
+                $sort = 'created_at';
+                $query->orderBy('created_at', $dir);
+        }
+
+        $productos   = $query->paginate($perPage)->withQueryString();
+        $proveedores = Proveedor::orderBy('nombre')->get();
+        $categorias  = Categoria::orderBy('nombre')->get();
+
+        return view('productos.index', compact('productos', 'proveedores', 'categorias', 'perPage', 'sort', 'dir'));
+    }
+
+    public function catalogo(Request $request)
+    {
+        $query = Producto::activo()->with(['categoria', 'subcategoria']);
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('nombre', 'like', "%{$q}%")
+                  ->orWhere('sku', 'like', "%{$q}%")
+                  ->orWhere('codigo_barras', 'like', "%{$q}%")
+                  ->orWhere('codigo_barras2', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('categoria_id')) {
+            $query->where('categoria_id', $request->input('categoria_id'));
+        }
+
+        switch ($request->input('estado')) {
+            case 'agotado':
+                $query->where('stock', '<=', 0);
+                break;
+            case 'bajo':
+                $query->where('stock', '>', 0)->whereColumn('stock', '<=', 'stock_minimo');
+                break;
+            case 'disponible':
+                $query->whereColumn('stock', '>', 'stock_minimo');
+                break;
+        }
+
+        switch ($request->input('orden')) {
+            case 'nombre':
+                $query->orderBy('nombre');
+                break;
+            case 'precio_asc':
+                $query->orderBy('precio_venta');
+                break;
+            case 'precio_desc':
+                $query->orderByDesc('precio_venta');
+                break;
+            case 'actualizado':
+                $query->orderByDesc('updated_at');
+                break;
+            default:
+                $query->orderByDesc('created_at');
+        }
+
+        $productos = $query->paginate(12)->withQueryString();
+
+        $base = Producto::activo();
+        $resumen = [
+            'total'       => (clone $base)->count(),
+            'disponibles' => (clone $base)->whereColumn('stock', '>', 'stock_minimo')->count(),
+            'bajos'       => (clone $base)->where('stock', '>', 0)->whereColumn('stock', '<=', 'stock_minimo')->count(),
+            'agotados'    => (clone $base)->where('stock', '<=', 0)->count(),
+            'valor'       => (float) ((clone $base)->selectRaw('COALESCE(SUM(stock * precio_compra), 0) as v')->value('v') ?? 0),
+        ];
+
+        $categorias = Categoria::orderBy('nombre')->get();
+
+        return view('productos.catalogo', compact('productos', 'resumen', 'categorias'));
     }
 
     public function create()
@@ -88,6 +216,13 @@ class ProductoController extends Controller
     {
         // Permitido para admin y vendedor
         Producto::findOrFail($id)->update(['activo' => 0]);
+        return response()->json(['ok' => true]);
+    }
+
+    public function activar(int $id)
+    {
+        $this->requireAdmin();
+        Producto::findOrFail($id)->update(['activo' => 1]);
         return response()->json(['ok' => true]);
     }
 

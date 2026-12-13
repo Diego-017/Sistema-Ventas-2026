@@ -6,10 +6,47 @@ use Illuminate\Http\Request;
 
 class CategoriaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categorias = Categoria::withCount('productos')->orderBy('nombre')->get();
-        return view('categorias.index', compact('categorias'));
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) $perPage = 25;
+
+        $sort = $request->input('sort', 'id');
+        $dir  = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $query = Categoria::withCount(['productos', 'subcategorias']);
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('nombre', 'like', "%{$q}%")
+                  ->orWhere('codigo', 'like', "%{$q}%")
+                  ->orWhere('descripcion', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->input('estado') === 'activo') {
+            $query->where('activo', 1);
+        } elseif ($request->input('estado') === 'inactivo') {
+            $query->where('activo', 0);
+        }
+
+        switch ($sort) {
+            case 'nombre':
+                $query->orderBy('nombre', $dir);
+                break;
+            case 'activo':
+                $query->orderBy('activo', $dir);
+                break;
+            case 'id':
+            default:
+                $sort = 'id';
+                $query->orderBy('id', $dir);
+        }
+
+        $categorias = $query->paginate($perPage)->withQueryString();
+
+        return view('categorias.index', compact('categorias', 'perPage', 'sort', 'dir'));
     }
 
     public function create()

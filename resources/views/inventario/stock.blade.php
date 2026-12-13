@@ -1,111 +1,241 @@
 @extends('layouts.main')
 @section('title','Consultar Stock')
 @section('content')
-<div class="page-header">
-  <div>
-    <h1><i class="fa-solid fa-chart-line"></i> Consultar Stock</h1>
-    <p class="page-sub">Inventario actual de todos los productos</p>
-  </div>
-  <div style="display:flex;gap:8px">
-    <a href="{{ route('compras.crear') }}" class="btn btn-primary">+ Compra</a>
-    <a href="{{ route('inventario.traslados') }}" class="btn btn-secondary">Ajuste</a>
-  </div>
+
+<style>
+.csk-breadcrumb {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+.csk-breadcrumb a { color: #0284c7; font-weight: 700; text-decoration: none; }
+.csk-breadcrumb a:hover { text-decoration: underline; }
+.csk-breadcrumb .sep { color: #94a3b8; }
+.csk-breadcrumb .current { color: #0f172a; font-weight: 700; }
+html.dark-mode .csk-breadcrumb .current, body.dark-mode .csk-breadcrumb .current { color: #f1f5f9; }
+
+.csk-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 26px;
+}
+html.dark-mode .csk-card, body.dark-mode .csk-card {
+  background: #1a1e29;
+  border-color: #2c3244;
+}
+
+.csk-title-bar {
+  background: #0284c7;
+  color: #fff;
+  padding: 11px 18px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.csk-filter-area { padding: 20px 20px 18px; }
+.csk-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 1000px) { .csk-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px)  { .csk-filter-grid { grid-template-columns: 1fr; } }
+
+.csk-lbl {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 6px;
+  text-transform: none;
+}
+html.dark-mode .csk-lbl, body.dark-mode .csk-lbl { color: #e2e8f0; }
+
+.csk-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  color: #0f172a;
+  background: #fff;
+  outline: none;
+  font-family: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.csk-input::placeholder { color: #94a3b8; }
+.csk-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2,132,199,.15);
+}
+html.dark-mode .csk-input, body.dark-mode .csk-input {
+  background: #0f1420;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+.csk-table { width: 100%; border-collapse: collapse; }
+.csk-table thead th {
+  background: #0284c7;
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+.csk-table thead th a { color: #fff; text-decoration: none; }
+.csk-table thead th a:hover { text-decoration: underline; }
+.csk-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+.csk-table tbody tr:last-child td { border-bottom: none; }
+.csk-table tbody tr:hover td { background: rgba(2,132,199,.045); }
+html.dark-mode .csk-table tbody td, body.dark-mode .csk-table tbody td { border-color: #2c3244; }
+
+.csk-id {
+  font-family: monospace;
+  font-weight: 800;
+  color: #0284c7;
+  white-space: nowrap;
+}
+.csk-name { font-weight: 600; color: #1e293b; }
+html.dark-mode .csk-name, body.dark-mode .csk-name { color: #e2e8f0; }
+.csk-muted { color: #64748b; }
+.csk-stock-zero { color: #dc2626; font-weight: 800; }
+.csk-empty { text-align: center; padding: 2.5rem 1rem !important; color: #94a3b8; }
+.csk-empty i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 8px; }
+</style>
+
+<div class="csk-breadcrumb">
+  <a href="{{ route('dashboard') }}">Inicio</a>
+  <span class="sep">/</span>
+  <span class="current">Consultar Stock</span>
 </div>
 
-<div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
-  <div class="stat-card stat-blue">
-    <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
-    <div class="stat-value">{{ $productos->count() }}</div>
-    <div class="stat-label">Total Productos</div>
-  </div>
-  <div class="stat-card stat-green">
-    <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
-    <div class="stat-value">{{ $productos->where('stock','>',$productos->pluck('stock_minimo'))->count() }}</div>
-    <div class="stat-label">Stock OK</div>
-  </div>
-  <div class="stat-card stat-red">
-    <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-    <div class="stat-value">{{ $productos->filter(fn($p) => $p->stock <= $p->stock_minimo)->count() }}</div>
-    <div class="stat-label">Stock Bajo</div>
-  </div>
-  <div class="stat-card stat-purple">
-    <div class="stat-icon"><i class="fa-solid fa-coins"></i></div>
-    <div class="stat-value">${{ number_format($productos->sum(fn($p) => $p->stock * $p->precio_compra),2) }}</div>
-    <div class="stat-label">Valor Inventario</div>
-  </div>
-</div>
+<div class="csk-card">
+  <div class="csk-title-bar">Consultar Stock</div>
 
-<div class="card">
-  <div class="card-body p-0">
-    <div class="table-toolbar" style="display:flex;gap:12px;align-items:center">
-      <input type="search" id="searchTable" placeholder="Buscar producto, SKU..." class="form-control" style="max-width:280px">
-      <select id="filtroStock" class="form-control" style="max-width:160px">
-        <option value="">Todos</option>
-        <option value="bajo">Stock Bajo</option>
-        <option value="ok">Stock OK</option>
-        <option value="cero">Sin Stock</option>
-      </select>
+  {{-- FILTROS --}}
+  <form method="GET" action="{{ route('inventario.stock') }}" class="csk-filter-area" id="cskForm">
+    <input type="hidden" name="sort" value="{{ $sort }}">
+    <input type="hidden" name="dir" value="{{ $dir }}">
+    <input type="hidden" name="per_page" value="{{ $perPage }}">
+
+    <div class="csk-filter-grid">
+      <div>
+        <label class="csk-lbl">Buscar Producto</label>
+        <input type="search" name="q" class="csk-input" value="{{ request('q') }}"
+               placeholder="Ingrese nombre de producto">
+      </div>
+
+      <div>
+        <label class="csk-lbl">Categoria</label>
+        <select name="categoria_id" class="csk-input" onchange="this.form.submit()">
+          <option value="">Todas Las Categoria</option>
+          @foreach($categorias as $cat)
+            <option value="{{ $cat->id }}" {{ (string) request('categoria_id') === (string) $cat->id ? 'selected' : '' }}>
+              {{ $cat->nombre }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+
+      <div>
+        <label class="csk-lbl">Proveedor</label>
+        <select name="proveedor_id" class="csk-input" onchange="this.form.submit()">
+          <option value="">Seleccione una opcion</option>
+          @foreach($proveedores as $prov)
+            <option value="{{ $prov->id }}" {{ (string) request('proveedor_id') === (string) $prov->id ? 'selected' : '' }}>
+              {{ $prov->nombre }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+
+      <div>
+        <label class="csk-lbl">Sucursal</label>
+        <select name="sucursal" class="csk-input" onchange="this.form.submit()"
+                title="El inventario actual es global (no maneja existencias por sucursal)">
+          <option value="">Todas</option>
+          @foreach($sucursales as $suc)
+            <option value="{{ $suc }}" {{ request('sucursal') === $suc ? 'selected' : '' }}>{{ $suc }}</option>
+          @endforeach
+        </select>
+      </div>
     </div>
-    <table class="table" id="stockTable">
+
+    <button type="submit" style="display:none">Buscar</button>
+  </form>
+
+  @php
+    $curSort = $sort ?? 'nombre';
+    $curDir  = $dir ?? 'asc';
+    $sortUrl = function(string $col) use ($curSort, $curDir) {
+        $nextDir = ($curSort === $col && $curDir === 'asc') ? 'desc' : 'asc';
+        return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir]);
+    };
+    $sortIcon = function(string $col) use ($curSort, $curDir) {
+        if ($curSort !== $col) return '<i class="fa-solid fa-sort" style="opacity:0.45; margin-left:5px"></i>';
+        return $curDir === 'asc'
+            ? '<i class="fa-solid fa-sort-up" style="color:#ffffff; margin-left:5px"></i>'
+            : '<i class="fa-solid fa-sort-down" style="color:#ffffff; margin-left:5px"></i>';
+    };
+    $fmtCosto = function ($valor) {
+        $s = rtrim(rtrim(number_format((float) $valor, 4, '.', ','), '0'), '.');
+        return '$' . ($s === '' ? '0' : $s);
+    };
+  @endphp
+
+  <div style="overflow-x:auto">
+    <table class="csk-table" id="stockTable">
       <thead>
-        <tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Stock</th><th>Mínimo</th><th>P. Compra</th><th>P. Venta</th><th>Margen</th><th>Valor Total</th></tr>
+        <tr>
+          <th style="width:190px">Id</th>
+          <th><a href="{{ $sortUrl('nombre') }}">Nombre {!! $sortIcon('nombre') !!}</a></th>
+          <th style="width:190px"><a href="{{ $sortUrl('categoria') }}">Categoria {!! $sortIcon('categoria') !!}</a></th>
+          <th style="width:140px"><a href="{{ $sortUrl('costo') }}">Costo {!! $sortIcon('costo') !!}</a></th>
+          <th style="width:130px"><a href="{{ $sortUrl('unidad') }}">Unidad {!! $sortIcon('unidad') !!}</a></th>
+          <th style="width:140px"><a href="{{ $sortUrl('existencia') }}">Existencia {!! $sortIcon('existencia') !!}</a></th>
+        </tr>
       </thead>
       <tbody>
         @forelse($productos as $p)
-        <tr data-stock="{{ $p->stock }}" data-minimo="{{ $p->stock_minimo }}">
-          <td><code>{{ $p->sku ?? '—' }}</code></td>
+        <tr>
+          <td><span class="csk-id">{{ $p->sku ?: ($p->codigo_barras ?: $p->id) }}</span></td>
+          <td><span class="csk-name">{{ mb_strtoupper($p->nombre, 'UTF-8') }}</span></td>
+          <td class="csk-muted">{{ $p->categoria ? mb_strtoupper($p->categoria->nombre, 'UTF-8') : '—' }}</td>
+          <td>{{ $fmtCosto($p->precio_compra) }}</td>
+          <td class="csk-muted">{{ mb_strtoupper($p->unidad ?: 'unidad', 'UTF-8') }}</td>
           <td>
-            @if($p->imagen)
-              <img src="{{ asset('storage/'.$p->imagen) }}" class="thumb" alt="">
-            @endif
-            {{ $p->nombre }}
+            <span class="{{ $p->stock <= 0 ? 'csk-stock-zero' : '' }}">{{ $p->stock }}</span>
           </td>
-          <td>{{ $p->categoria->nombre ?? '—' }}</td>
-          <td>{{ $p->unidad ?? 'unidad' }}</td>
-          <td>
-            <span class="badge {{ $p->stock == 0 ? 'badge-danger' : ($p->stock <= $p->stock_minimo ? 'badge-warning' : 'badge-success') }}">
-              {{ $p->stock }}
-            </span>
-          </td>
-          <td>{{ $p->stock_minimo }}</td>
-          <td>${{ number_format($p->precio_compra,2) }}</td>
-          <td>${{ number_format($p->precio_venta,2) }}</td>
-          <td>
-            <span class="{{ ($p->precio_venta - $p->precio_compra) > 0 ? 'text-success' : 'text-danger' }}">
-              ${{ number_format($p->precio_venta - $p->precio_compra, 2) }}
-            </span>
-          </td>
-          <td>${{ number_format($p->stock * $p->precio_compra, 2) }}</td>
         </tr>
         @empty
-        <tr><td colspan="10" class="text-center text-muted" style="padding:2rem">Sin productos.</td></tr>
+        <tr>
+          <td colspan="6" class="csk-empty">
+            <i class="fa-solid fa-box-open"></i>
+            No hay productos que coincidan con los filtros seleccionados.
+          </td>
+        </tr>
         @endforelse
       </tbody>
     </table>
   </div>
+
+  <div class="table-footer">
+    {{ $productos->links() }}
+  </div>
 </div>
-@push('scripts')
-<script>
-document.getElementById('searchTable').addEventListener('input', function(){
-  filtrar();
-});
-document.getElementById('filtroStock').addEventListener('change', function(){
-  filtrar();
-});
-function filtrar(){
-  const q = document.getElementById('searchTable').value.toLowerCase();
-  const f = document.getElementById('filtroStock').value;
-  document.querySelectorAll('#stockTable tbody tr').forEach(r => {
-    const stock   = parseInt(r.dataset.stock);
-    const minimo  = parseInt(r.dataset.minimo);
-    const textOk  = r.textContent.toLowerCase().includes(q);
-    let stockOk   = true;
-    if(f === 'bajo')  stockOk = stock <= minimo && stock > 0;
-    if(f === 'ok')    stockOk = stock > minimo;
-    if(f === 'cero')  stockOk = stock === 0;
-    r.style.display = (textOk && stockOk) ? '' : 'none';
-  });
-}
-</script>
-@endpush
+
 @endsection

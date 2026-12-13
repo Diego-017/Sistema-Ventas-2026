@@ -141,6 +141,9 @@
           <a href="{{ route('productos.index') }}" class="nav-subitem {{ request()->routeIs('productos.index') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Administrar Productos</span>
           </a>
+          <a href="{{ route('productos.catalogo') }}" class="nav-subitem {{ request()->routeIs('productos.catalogo') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Catálogo de Productos</span>
+          </a>
           <a href="{{ route('categorias.index') }}" class="nav-subitem {{ request()->routeIs('categorias.*') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Categorias</span>
           </a>
