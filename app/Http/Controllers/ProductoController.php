@@ -255,7 +255,7 @@ class ProductoController extends Controller
             'stock'           => 'nullable|integer|min:0',
             'stock_minimo'    => 'nullable|integer|min:0',
             'unidad'          => 'nullable|string|max:30',
-            'imagen'          => 'nullable|image|max:2048',
+            'imagen'          => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,bmp,svg,avif,ico|max:5120',
             'exento'          => 'nullable|boolean',
             'es_combo'        => 'nullable|boolean',
             'tipo_comision'   => 'nullable|in:ninguno,porcentaje,monto_fijo',

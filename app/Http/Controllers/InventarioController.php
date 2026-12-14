@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Producto, Categoria, Proveedor, Usuario, Lote, Traslado, TrasladoItem, AuditoriaActividad};
+use App\Models\{Producto, Categoria, Proveedor, Usuario, Lote, Traslado, TrasladoItem, AuditoriaActividad, PrecioHistorial, Configuracion};
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class InventarioController extends Controller
@@ -196,37 +197,640 @@ class InventarioController extends Controller
     }
 
     // ── Tabla de Márgenes (Rentabilidad) ─────────────────────
-    public function margenes()
+    public function margenes(Request $request)
     {
         $this->requireAdmin();
+
+        $filtros = $this->filtrosMargenes($request);
+        [$filas, $resumen] = $this->datosMargenes($filtros);
+
+        $page    = max(1, (int) $request->input('page', 1));
+        $perPage = 25;
+
+        $productos = new LengthAwarePaginator(
+            array_slice($filas, ($page - 1) * $perPage, $perPage),
+            count($filas),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        $categorias = Categoria::orderBy('nombre')->get();
+        $ivaPorc    = round($this->tasaIva() * 100, 2);
+
+        return view('inventario.margenes', compact(
+            'productos', 'resumen', 'categorias', 'filtros', 'ivaPorc'
+        ));
+    }
+
+    /** Guardar el PVP editado directamente en una fila. */
+    public function margenesActualizarPrecio(Request $request, int $id)
+    {
+        $this->requireAdmin();
+
+        $data = $request->validate([
+            'precio_venta' => 'required|numeric|min:0|max:999999.99',
+        ]);
+
+        $producto = Producto::findOrFail($id);
+        $anterior = round((float) $producto->precio_venta, 2);
+        $nuevo    = round((float) $data['precio_venta'], 2);
+
+        if (abs($anterior - $nuevo) < 0.001) {
+            return back()->with('success', 'El precio de venta no cambió.');
+        }
+
+        DB::transaction(function () use ($producto, $anterior, $nuevo) {
+            PrecioHistorial::create([
+                'producto_id'            => $producto->id,
+                'usuario_id'             => $this->userId(),
+                'precio_compra_anterior' => $producto->precio_compra,
+                'precio_compra_nuevo'    => $producto->precio_compra,
+                'precio_venta_anterior'  => $anterior,
+                'precio_venta_nuevo'     => $nuevo,
+                'motivo'                 => 'Ajuste desde Tabla de Márgenes',
+            ]);
+
+            $producto->update(['precio_venta' => $nuevo]);
+        });
+
+        AuditoriaActividad::registrar(
+            'Productos',
+            'Precio de venta actualizado',
+            $producto->nombre . ': $' . number_format($anterior, 2) . ' → $' . number_format($nuevo, 2)
+        );
+
+        return back()->with('success', 'Precio de venta de ' . $producto->nombre . ' actualizado a $' . number_format($nuevo, 2) . '.');
+    }
+
+    /** Aplicar el precio sugerido a los productos seleccionados. */
+    public function margenesFijarSugeridos(Request $request)
+    {
+        $this->requireAdmin();
+
+        $data = $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer|exists:productos,id',
+            'meta'  => 'required|integer|in:15,20,25,30',
+        ]);
+
+        $tasa     = $this->tasaIva();
+        $meta     = (int) $data['meta'];
+        $neto     = $request->has('iva') ? $request->boolean('iva') : true;
+        $productos = Producto::whereIn('id', $data['ids'])->get();
+
+        $actualizados = 0;
+        $omitidos     = 0;
+
+        DB::transaction(function () use ($productos, $meta, $tasa, $neto, &$actualizados, &$omitidos) {
+            foreach ($productos as $producto) {
+                $costo = (float) $producto->precio_compra;
+                if ($costo <= 0) continue;
+
+                $factor   = ((int) $producto->exento === 1) ? 1.0 : (1 + $tasa);
+                $anterior = round((float) $producto->precio_venta, 2);
+
+                // Venta considerada según el modo activo (neta sin IVA / bruta con IVA)
+                $venta     = $neto ? ($factor > 0 ? $anterior / $factor : 0) : $anterior;
+                $margenPct = $venta > 0 ? (($venta - $costo) / $venta) * 100 : 0;
+
+                if ($margenPct >= $meta) { $omitidos++; continue; } // Ya cumple la meta
+
+                $nuevo = $neto
+                    ? round(($costo / (1 - ($meta / 100))) * $factor, 2)
+                    : round($costo / (1 - ($meta / 100)), 2);
+
+                if (abs($anterior - $nuevo) < 0.001) { $omitidos++; continue; }
+
+                PrecioHistorial::create([
+                    'producto_id'            => $producto->id,
+                    'usuario_id'             => $this->userId(),
+                    'precio_compra_anterior' => $producto->precio_compra,
+                    'precio_compra_nuevo'    => $producto->precio_compra,
+                    'precio_venta_anterior'  => $anterior,
+                    'precio_venta_nuevo'     => $nuevo,
+                    'motivo'                 => 'Precio sugerido (meta ' . $meta . '%) desde Tabla de Márgenes',
+                ]);
+
+                $producto->update(['precio_venta' => $nuevo]);
+                $actualizados++;
+            }
+        });
+
+        if ($actualizados === 0) {
+            return back()->with('success', 'Los productos seleccionados ya cumplen la meta del ' . $meta . '%. No se modificó ningún precio.');
+        }
+
+        AuditoriaActividad::registrar(
+            'Productos',
+            'Precios sugeridos aplicados',
+            $actualizados . ' producto(s) ajustados a la meta de margen del ' . $meta . '%'
+        );
+
+        $mensaje = 'Se fijó el precio sugerido en ' . $actualizados . ' producto(s).';
+        if ($omitidos > 0) {
+            $mensaje .= ' ' . $omitidos . ' ya cumplían la meta y se mantuvieron sin cambios.';
+        }
+
+        return back()->with('success', $mensaje);
+    }
+
+    public function margenesCsv(Request $request)
+    {
+        $this->requireAdmin();
+
+        $filtros = $this->filtrosMargenes($request);
+        [$filas] = $this->datosMargenes($filtros);
+
+        $archivo = 'margenes_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($filas, $filtros) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'SKU', 'Producto', 'Categoría', 'Impuesto', 'Stock', 'Compra',
+                'PVP', 'Venta Neta', 'Margen $', 'Margen %', 'Markup %',
+                'Utilidad Stock', 'Estado',
+            ]);
+
+            $etiquetas = [
+                'sin_precio' => 'SIN PRECIO / PÉRDIDA',
+                'bajo_meta'  => 'MARGEN BAJO',
+                'rentable'   => 'RENTABLE',
+            ];
+
+            foreach ($filas as $f) {
+                $p = $f['producto'];
+                fputcsv($out, [
+                    $p->sku ?? '',
+                    $p->nombre,
+                    $p->categoria->nombre ?? '',
+                    ((int) $p->exento === 1) ? 'Exento' : 'Gravado ' . rtrim(rtrim(number_format($f['iva_porc'], 2, '.', ''), '0'), '.') . '%',
+                    (int) $p->stock,
+                    number_format($f['costo'], 2, '.', ''),
+                    number_format($f['pvp'], 2, '.', ''),
+                    number_format($f['venta_neta'], 2, '.', ''),
+                    number_format($f['margen'], 2, '.', ''),
+                    number_format($f['margen_pct'], 1, '.', ''),
+                    number_format($f['markup'], 1, '.', ''),
+                    number_format($f['utilidad'], 2, '.', ''),
+                    $etiquetas[$f['estado']] ?? '',
+                ]);
+            }
+
+            fclose($out);
+        }, $archivo, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function margenesPdf(Request $request)
+    {
+        $this->requireAdmin();
+
+        $filtros = $this->filtrosMargenes($request);
+        [$filas, $resumen] = $this->datosMargenes($filtros);
+        $ivaPorc = round($this->tasaIva() * 100, 2);
+        $config  = Configuracion::pluck('valor', 'clave')->toArray();
+
+        return view('inventario.margenes_pdf', compact('filas', 'resumen', 'filtros', 'ivaPorc', 'config'));
+    }
+
+    /** Parámetros de la Tabla de Márgenes. */
+    private function filtrosMargenes(Request $request): array
+    {
+        $meta = (int) $request->input('meta', 25);
+        if (!in_array($meta, [15, 20, 25, 30], true)) $meta = 25;
+
+        $estado = (string) $request->input('estado', 'todos');
+        if (!in_array($estado, ['todos', 'sin_precio', 'bajo_meta', 'rentables'], true)) $estado = 'todos';
+
+        $orden = (string) $request->input('orden', 'menor_margen');
+        if (!in_array($orden, ['menor_margen', 'mayor_margen', 'mayor_utilidad', 'nombre', 'stock'], true)) {
+            $orden = 'menor_margen';
+        }
+
+        return [
+            'q'           => trim((string) $request->input('q', '')),
+            'categoriaId' => $request->filled('categoria_id') ? (int) $request->input('categoria_id') : null,
+            'meta'        => $meta,
+            'estado'      => $estado,
+            'orden'       => $orden,
+            'neto'        => $request->has('iva') ? $request->boolean('iva') : true,
+        ];
+    }
+
+    /** Calcula márgenes, utilidades y estado de cada producto. */
+    private function datosMargenes(array $filtros): array
+    {
+        $tasa = $this->tasaIva();
+
         $productos = Producto::activo()
             ->with(['categoria'])
+            ->when($filtros['q'] !== '', fn ($q) => $q->search($filtros['q']))
+            ->when($filtros['categoriaId'], fn ($q) => $q->where('categoria_id', $filtros['categoriaId']))
             ->orderBy('nombre')
-            ->paginate(25);
+            ->get();
 
-        return view('inventario.margenes', compact('productos'));
+        $filas = [];
+
+        foreach ($productos as $p) {
+            $costo   = (float) $p->precio_compra;
+            $pvp     = (float) $p->precio_venta;
+            $stock   = (int) $p->stock;
+            $exento  = (int) $p->exento === 1;
+            $factor  = $exento ? 1.0 : (1 + $tasa);
+            $porc    = $exento ? 0.0 : round($tasa * 100, 2);
+
+            $ventaNeta = $filtros['neto'] ? ($factor > 0 ? $pvp / $factor : 0) : $pvp;
+            $margen    = $ventaNeta - $costo;
+            $margenPct = $ventaNeta > 0 ? ($margen / $ventaNeta) * 100 : 0;
+            $markup    = $costo > 0 ? ($margen / $costo) * 100 : 0;
+            $utilidad  = $margen * $stock;
+            $capital   = $costo * $stock;
+
+            $sugerido = $costo > 0
+                ? ($filtros['neto']
+                    ? round(($costo / (1 - ($filtros['meta'] / 100))) * $factor, 2)
+                    : round($costo / (1 - ($filtros['meta'] / 100)), 2))
+                : 0.0;
+
+            $estado = ($pvp <= 0 || $margen <= 0)
+                ? 'sin_precio'
+                : ($margenPct < $filtros['meta'] ? 'bajo_meta' : 'rentable');
+
+            $filas[] = [
+                'producto'   => $p,
+                'costo'      => $costo,
+                'pvp'        => $pvp,
+                'venta_neta' => $ventaNeta,
+                'margen'     => $margen,
+                'margen_pct' => $margenPct,
+                'markup'     => $markup,
+                'utilidad'   => $utilidad,
+                'capital'    => $capital,
+                'sugerido'   => $sugerido,
+                'estado'     => $estado,
+                'exento'     => $exento,
+                'iva_porc'   => $porc,
+            ];
+        }
+
+        $capitalTotal  = array_sum(array_column($filas, 'capital'));
+        $utilidadTotal = array_sum(array_column($filas, 'utilidad'));
+        $base          = $capitalTotal + $utilidadTotal;
+
+        $resumen = [
+            'total'       => count($filas),
+            'ponderado'   => $base > 0 ? ($utilidadTotal / $base) * 100 : 0,
+            'capital'     => $capitalTotal,
+            'utilidad'    => $utilidadTotal,
+            'sinPrecio'   => count(array_filter($filas, fn ($f) => $f['estado'] === 'sin_precio')),
+            'bajoMeta'    => count(array_filter($filas, fn ($f) => $f['estado'] === 'bajo_meta')),
+            'rentables'   => count(array_filter($filas, fn ($f) => $f['estado'] === 'rentable')),
+            'meta'        => $filtros['meta'],
+            'neto'        => $filtros['neto'],
+        ];
+        $resumen['requierenAjuste'] = $resumen['sinPrecio'] + $resumen['bajoMeta'];
+
+        $visibles = $filtros['estado'] === 'todos'
+            ? $filas
+            : array_values(array_filter($filas, fn ($f) => $f['estado'] === $filtros['estado']));
+
+        $orden = $filtros['orden'];
+        usort($visibles, function ($a, $b) use ($orden) {
+            $cmp = match ($orden) {
+                'mayor_margen'   => $b['margen_pct'] <=> $a['margen_pct'],
+                'mayor_utilidad' => $b['utilidad']   <=> $a['utilidad'],
+                'stock'          => $b['producto']->stock <=> $a['producto']->stock,
+                'nombre'         => strcasecmp($a['producto']->nombre, $b['producto']->nombre),
+                default          => $a['margen_pct'] <=> $b['margen_pct'],
+            };
+            return $cmp !== 0 ? $cmp : strcasecmp($a['producto']->nombre, $b['producto']->nombre);
+        });
+
+        return [$visibles, $resumen];
+    }
+
+    /** Tasa de IVA configurada (13% por defecto). */
+    private function tasaIva(): float
+    {
+        $iva = Configuracion::where('clave', 'iva')->value('valor');
+        $iva = ($iva === null) ? 13.0 : (float) $iva;
+
+        return $iva > 1 ? $iva / 100 : $iva;
     }
 
     // ── Control de Vencimientos ──────────────────────────────
-    public function vencimientos()
+    public function vencimientos(Request $request)
     {
-        $lotesVencidos = Lote::with(['producto.categoria'])
-            ->where('cantidad_actual', '>', 0)
-            ->whereDate('fecha_vencimiento', '<', today())
-            ->get();
+        [$query, $filtros] = $this->consultaVencimientos($request);
 
-        $lotesProximos = Lote::with(['producto.categoria'])
-            ->where('cantidad_actual', '>', 0)
-            ->whereDate('fecha_vencimiento', '>=', today())
-            ->whereDate('fecha_vencimiento', '<=', today()->addDays(30))
-            ->get();
+        $lotes      = $query->paginate($filtros['perPage'])->withQueryString();
+        $resumen    = $this->resumenVencimientos($filtros['dias']);
+        $categorias = Categoria::orderBy('nombre')->get();
 
-        $lotesVigentes = Lote::with(['producto.categoria'])
-            ->where('cantidad_actual', '>', 0)
-            ->whereDate('fecha_vencimiento', '>', today()->addDays(30))
-            ->get();
+        $bodegas = Lote::query()
+            ->whereNotNull('bodega')
+            ->where('bodega', '<>', '')
+            ->distinct()
+            ->orderBy('bodega')
+            ->pluck('bodega');
+        if ($bodegas->isEmpty()) $bodegas = collect(['Bodega Principal']);
 
-        return view('inventario.vencimientos', compact('lotesVencidos', 'lotesProximos', 'lotesVigentes'));
+        return view('inventario.vencimientos', compact(
+            'lotes', 'resumen', 'categorias', 'bodegas', 'filtros'
+        ));
+    }
+
+    // ── Registrar / corregir la fecha de caducidad de un lote ─
+    public function vencimientoFecha(Request $request, int $id)
+    {
+        $this->requireAdmin();
+
+        $data = $request->validate([
+            'fecha_vencimiento' => 'required|date',
+        ]);
+
+        $lote = Lote::with('producto')->findOrFail($id);
+        $antes = $lote->fecha_vencimiento ? $lote->fecha_vencimiento->format('d/m/Y') : 'sin fecha';
+
+        $lote->update(['fecha_vencimiento' => $data['fecha_vencimiento']]);
+
+        AuditoriaActividad::registrar(
+            'Inventario',
+            'Fecha de vencimiento actualizada',
+            'Lote ' . $lote->numero_lote . ' (' . ($lote->producto->nombre ?? 'Producto') . '): '
+                . $antes . ' → ' . $lote->fecha_vencimiento->format('d/m/Y')
+        );
+
+        return back()->with('success', 'Fecha de vencimiento actualizada correctamente.');
+    }
+
+    // ── Promoción para dar salida a un lote ──────────────────
+    public function vencimientoPromocion(Request $request, int $id)
+    {
+        $this->requireAdmin();
+
+        $data = $request->validate([
+            'descuento'       => 'required|numeric|min:1|max:90',
+            'promocion_hasta' => 'required|date|after_or_equal:today',
+        ]);
+
+        $lote = Lote::with('producto')->findOrFail($id);
+
+        $lote->update([
+            'promocion_activa'    => true,
+            'promocion_descuento' => $data['descuento'],
+            'promocion_hasta'     => $data['promocion_hasta'],
+        ]);
+
+        AuditoriaActividad::registrar(
+            'Inventario',
+            'Promoción de lote',
+            'Lote ' . $lote->numero_lote . ' (' . ($lote->producto->nombre ?? 'Producto') . '): '
+                . rtrim(rtrim(number_format((float) $data['descuento'], 2, '.', ''), '0'), '.')
+                . '% de descuento hasta ' . \Carbon\Carbon::parse($data['promocion_hasta'])->format('d/m/Y')
+        );
+
+        return back()->with('success', 'Promoción aplicada al lote ' . $lote->numero_lote . '.');
+    }
+
+    // ── Quitar la promoción del lote ─────────────────────────
+    public function vencimientoQuitarPromocion(int $id)
+    {
+        $this->requireAdmin();
+
+        $lote = Lote::findOrFail($id);
+        $lote->update([
+            'promocion_activa'    => false,
+            'promocion_descuento' => null,
+            'promocion_hasta'     => null,
+        ]);
+
+        AuditoriaActividad::registrar(
+            'Inventario',
+            'Promoción retirada',
+            'Lote ' . $lote->numero_lote . ' vuelve a su precio normal'
+        );
+
+        return back()->with('success', 'Promoción retirada del lote ' . $lote->numero_lote . '.');
+    }
+
+    // ── Retirar del inventario un lote vencido ───────────────
+    public function vencimientoRetirar(int $id)
+    {
+        $this->requireAdmin();
+
+        $lote = Lote::with('producto')->findOrFail($id);
+        $cantidad = (int) $lote->cantidad_actual;
+
+        if ($cantidad <= 0) {
+            return back()->with('error', 'El lote ya no tiene existencias por retirar.');
+        }
+
+        DB::transaction(function () use ($lote, $cantidad) {
+            if ($lote->producto) {
+                $nuevoStock = max(0, (int) $lote->producto->stock - $cantidad);
+                $lote->producto->update(['stock' => $nuevoStock]);
+            }
+
+            $lote->update([
+                'cantidad_actual'  => 0,
+                'promocion_activa' => false,
+                'retirado_at'      => now(),
+            ]);
+        });
+
+        AuditoriaActividad::registrar(
+            'Inventario',
+            'Lote retirado',
+            'Lote ' . $lote->numero_lote . ' (' . ($lote->producto->nombre ?? 'Producto') . '): '
+                . $cantidad . ' unidades retiradas del inventario',
+            round($cantidad * (float) $lote->costo_unitario, 2)
+        );
+
+        return back()->with('success', 'Lote ' . $lote->numero_lote . ' retirado: ' . $cantidad . ' unidades descontadas del stock.');
+    }
+
+    // ── Exportar el control de vencimientos ──────────────────
+    public function vencimientosCsv(Request $request)
+    {
+        [$query] = $this->consultaVencimientos($request);
+        $lotes = $query->get();
+
+        $archivo = 'vencimientos_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($lotes) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'Lote', 'Producto', 'SKU', 'Categoría', 'Bodega', 'Existencias',
+                'Costo Unitario', 'Valor Lote', 'Vence', 'Días Restantes',
+                'Estado', 'Promoción',
+            ]);
+
+            foreach ($lotes as $l) {
+                $estado = [
+                    'vencido'    => 'VENCIDO',
+                    'por_vencer' => 'POR VENCER',
+                    'vigente'    => 'VIGENTE',
+                    'sin_fecha'  => 'SIN FECHA',
+                    'retirado'   => 'RETIRADO',
+                ][$l->estado_vencimiento] ?? '—';
+
+                fputcsv($out, [
+                    $l->numero_lote,
+                    $l->producto->nombre ?? 'N/A',
+                    $l->producto->sku ?? '',
+                    $l->producto->categoria->nombre ?? '',
+                    $l->bodega ?? '',
+                    $l->cantidad_actual,
+                    number_format((float) $l->costo_unitario, 2, '.', ''),
+                    number_format($l->valor_lote, 2, '.', ''),
+                    $l->fecha_vencimiento ? $l->fecha_vencimiento->format('d/m/Y') : 'Sin fecha',
+                    $l->dias_restantes ?? '',
+                    $estado,
+                    $l->promocion_activa
+                        ? rtrim(rtrim(number_format((float) $l->promocion_descuento, 2, '.', ''), '0'), '.') . '% hasta ' . ($l->promocion_hasta ? $l->promocion_hasta->format('d/m/Y') : '')
+                        : 'No',
+                ]);
+            }
+
+            fclose($out);
+        }, $archivo, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function vencimientosPdf(Request $request)
+    {
+        [$query] = $this->consultaVencimientos($request);
+        $lotes   = $query->get();
+        $resumen = $this->resumenVencimientos((int) $request->input('dias', 30));
+        $config  = \App\Models\Configuracion::pluck('valor', 'clave')->toArray();
+
+        return view('inventario.vencimientos_pdf', compact('lotes', 'resumen', 'config'));
+    }
+
+    /** Parámetros normalizados de los filtros de vencimientos. */
+    private function parametrosVencimientos(Request $request): array
+    {
+        $dias = (int) $request->input('dias', 30);
+        if (!in_array($dias, [7, 15, 30, 60, 90], true)) $dias = 30;
+
+        $estado = (string) $request->input('estado', 'todos');
+        if (!in_array($estado, ['todos', 'vencidos', 'por_vencer', 'vigentes', 'sin_fecha', 'retirados'], true)) {
+            $estado = 'todos';
+        }
+
+        $perPage = (int) $request->input('per_page', 25);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) $perPage = 25;
+
+        return [
+            'q'           => trim((string) $request->input('q', '')),
+            'categoriaId' => $request->filled('categoria_id') ? (int) $request->input('categoria_id') : null,
+            'bodega'      => trim((string) $request->input('bodega', '')),
+            'estado'      => $estado,
+            'dias'        => $dias,
+            'perPage'     => $perPage,
+        ];
+    }
+
+    /** Consulta de lotes con los filtros de la pantalla. */
+    private function consultaVencimientos(Request $request): array
+    {
+        $f    = $this->parametrosVencimientos($request);
+        $hoy  = today();
+        $limite = $hoy->copy()->addDays($f['dias']);
+
+        $query = Lote::query()->with(['producto.categoria'])->select('lotes.*');
+
+        if ($f['estado'] === 'retirados') {
+            $query->whereNotNull('lotes.retirado_at');
+        } else {
+            $query->where('lotes.cantidad_actual', '>', 0);
+        }
+
+        switch ($f['estado']) {
+            case 'vencidos':
+                $query->whereDate('lotes.fecha_vencimiento', '<', $hoy);
+                break;
+            case 'por_vencer':
+                $query->whereDate('lotes.fecha_vencimiento', '>=', $hoy)
+                      ->whereDate('lotes.fecha_vencimiento', '<=', $limite);
+                break;
+            case 'vigentes':
+                $query->whereDate('lotes.fecha_vencimiento', '>', $limite);
+                break;
+            case 'sin_fecha':
+                $query->whereNull('lotes.fecha_vencimiento');
+                break;
+        }
+
+        if ($f['q'] !== '') {
+            $q = $f['q'];
+            $query->where(function ($w) use ($q) {
+                $w->where('lotes.numero_lote', 'like', "%{$q}%")
+                  ->orWhereHas('producto', function ($p) use ($q) {
+                      $p->where('nombre', 'like', "%{$q}%")
+                        ->orWhere('sku', 'like', "%{$q}%");
+                  });
+            });
+        }
+
+        if ($f['categoriaId']) {
+            $query->whereHas('producto', fn ($p) => $p->where('categoria_id', $f['categoriaId']));
+        }
+
+        if ($f['bodega'] !== '') {
+            $query->where('lotes.bodega', $f['bodega']);
+        }
+
+        $query->orderByRaw('lotes.fecha_vencimiento IS NULL')
+              ->orderBy('lotes.fecha_vencimiento')
+              ->orderBy('lotes.id');
+
+        return [$query, $f];
+    }
+
+    /** Indicadores del encabezado. */
+    private function resumenVencimientos(int $dias): array
+    {
+        $hoy    = today();
+        $limite = $hoy->copy()->addDays($dias);
+
+        $activos = fn () => Lote::query()->where('lotes.cantidad_actual', '>', 0);
+
+        $vencidos  = $activos()->whereDate('lotes.fecha_vencimiento', '<', $hoy)->count();
+        $porVencer = $activos()->whereDate('lotes.fecha_vencimiento', '>=', $hoy)
+            ->whereDate('lotes.fecha_vencimiento', '<=', $limite)->count();
+        $vigentes  = $activos()->whereDate('lotes.fecha_vencimiento', '>', $limite)->count();
+        $sinFecha  = $activos()->whereNull('lotes.fecha_vencimiento')->count();
+        $retirados = Lote::whereNotNull('lotes.retirado_at')->count();
+
+        $unidadesVencidas = (int) $activos()
+            ->whereDate('lotes.fecha_vencimiento', '<', $hoy)
+            ->sum('lotes.cantidad_actual');
+
+        $valorRiesgo = (float) $activos()
+            ->where(function ($w) use ($hoy, $limite) {
+                $w->whereDate('lotes.fecha_vencimiento', '<', $hoy)
+                  ->orWhere(function ($q) use ($hoy, $limite) {
+                      $q->whereDate('lotes.fecha_vencimiento', '>=', $hoy)
+                        ->whereDate('lotes.fecha_vencimiento', '<=', $limite);
+                  });
+            })
+            ->selectRaw('COALESCE(SUM(lotes.cantidad_actual * lotes.costo_unitario), 0) as total')
+            ->value('total');
+
+        return [
+            'vencidos'         => $vencidos,
+            'porVencer'        => $porVencer,
+            'vigentes'         => $vigentes,
+            'sinFecha'         => $sinFecha,
+            'retirados'        => $retirados,
+            'total'            => $vencidos + $porVencer + $vigentes + $sinFecha,
+            'unidadesVencidas' => $unidadesVencidas,
+            'valorRiesgo'      => $valorRiesgo,
+            'dias'             => $dias,
+        ];
     }
 
     // ── Traslados / Ajustes de Inventario ───────────────────

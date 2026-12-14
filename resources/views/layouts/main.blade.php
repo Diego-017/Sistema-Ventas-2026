@@ -183,6 +183,9 @@
           <a href="{{ route('inventario.traslados') }}" class="nav-subitem {{ request()->is('inventario/traslados') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Administrar Traslados</span>
           </a>
+          <a href="{{ route('inventario.hoja_conteo') }}" class="nav-subitem {{ request()->routeIs('inventario.hoja_conteo*') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Hoja de Conteo</span>
+          </a>
         </div></div>
       </div>
 
@@ -246,9 +249,6 @@
         <div class="nav-group-wrap"><div class="nav-group-body">
                     <a href="{{ route('reportes.estadisticas') }}" class="nav-subitem {{ request()->routeIs('reportes.estadisticas') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Análisis y Estadísticas</span>
-          </a>
-          <a href="{{ route('reportes.hoja_conteo') }}" class="nav-subitem {{ request()->is('reportes/hoja*') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Hoja de Conteo</span>
           </a>
           <a href="{{ route('reportes.kardex.buscar') }}" class="nav-subitem {{ request()->is('reportes/kardex*') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Reporte Kardex</span>

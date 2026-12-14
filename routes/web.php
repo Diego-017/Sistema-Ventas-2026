@@ -8,7 +8,7 @@ use App\Http\Controllers\{
     CategoriaController, ProveedorController,
     SubcategoriaController, InventarioController,
     CreditoController, CotizacionController,
-    ImpresoraController
+    ImpresoraController, HojaConteoController
 };
 
 // ── AUTH ────────────────────────────────────────────────────────
@@ -31,6 +31,9 @@ Route::middleware('auth.session')->group(function () {
     Route::get('/ventas',                [VentaController::class, 'index'])->name('ventas.index');
     Route::get('/ventas/nueva',          [VentaController::class, 'nueva'])->name('ventas.nueva');
     Route::get('/ventas/por-vendedor',   [VentaController::class, 'porVendedor'])->name('ventas.vendedor');
+    Route::get('/ventas/por-vendedor/csv', [VentaController::class, 'porVendedorCsv'])->name('ventas.vendedor.csv');
+    Route::get('/ventas/por-vendedor/pdf', [VentaController::class, 'porVendedorPdf'])->name('ventas.vendedor.pdf');
+    Route::post('/ventas/por-vendedor/liquidar', [VentaController::class, 'liquidarComisiones'])->name('ventas.vendedor.liquidar');
     Route::post('/ventas',               [VentaController::class, 'store'])->name('ventas.guardar');
         Route::get('/ventas/{id}/pdf',       [VentaController::class, 'pdf'])->name('ventas.pdf');
     Route::get('/ventas/{id}',           [VentaController::class, 'show'])->name('ventas.ver');
@@ -91,7 +94,27 @@ Route::patch('/inventario/stock-lote/{id}',       [InventarioController::class, 
     Route::get('/inventario/traslados',              [InventarioController::class, 'traslados'])->name('inventario.traslados');
     Route::post('/inventario/traslados',             [InventarioController::class, 'storeTraslado'])->name('inventario.traslados.store');
     Route::get('/inventario/margenes',               [InventarioController::class, 'margenes'])->name('inventario.margenes');
+    Route::get('/inventario/margenes/csv',           [InventarioController::class, 'margenesCsv'])->name('inventario.margenes.csv');
+    Route::get('/inventario/margenes/pdf',           [InventarioController::class, 'margenesPdf'])->name('inventario.margenes.pdf');
+    Route::patch('/inventario/margenes/{id}/precio', [InventarioController::class, 'margenesActualizarPrecio'])->name('inventario.margenes.precio');
+    Route::post('/inventario/margenes/fijar-sugeridos', [InventarioController::class, 'margenesFijarSugeridos'])->name('inventario.margenes.fijar');
     Route::get('/inventario/vencimientos',           [InventarioController::class, 'vencimientos'])->name('inventario.vencimientos');
+    Route::get('/inventario/vencimientos/csv',       [InventarioController::class, 'vencimientosCsv'])->name('inventario.vencimientos.csv');
+    Route::get('/inventario/vencimientos/pdf',       [InventarioController::class, 'vencimientosPdf'])->name('inventario.vencimientos.pdf');
+    Route::patch('/inventario/vencimientos/lotes/{id}/fecha', [InventarioController::class, 'vencimientoFecha'])->name('inventario.vencimientos.fecha');
+    Route::put('/inventario/vencimientos/lotes/{id}/promocion', [InventarioController::class, 'vencimientoPromocion'])->name('inventario.vencimientos.promocion');
+    Route::delete('/inventario/vencimientos/lotes/{id}/promocion', [InventarioController::class, 'vencimientoQuitarPromocion'])->name('inventario.vencimientos.promocion.quitar');
+    Route::post('/inventario/vencimientos/lotes/{id}/retirar', [InventarioController::class, 'vencimientoRetirar'])->name('inventario.vencimientos.retirar');
+
+    // ── HOJA DE CONTEO ──────────────────────────────────────────
+    Route::get('/inventario/hoja-conteo',            [HojaConteoController::class, 'index'])->name('inventario.hoja_conteo');
+    Route::post('/inventario/hoja-conteo/guardar',   [HojaConteoController::class, 'guardar'])->name('inventario.hoja_conteo.guardar');
+    Route::post('/inventario/hoja-conteo/config',    [HojaConteoController::class, 'config'])->name('inventario.hoja_conteo.config');
+    Route::post('/inventario/hoja-conteo/igualar',   [HojaConteoController::class, 'igualar'])->name('inventario.hoja_conteo.igualar');
+    Route::post('/inventario/hoja-conteo/reiniciar', [HojaConteoController::class, 'reiniciar'])->name('inventario.hoja_conteo.reiniciar');
+    Route::post('/inventario/hoja-conteo/aplicar',   [HojaConteoController::class, 'aplicar'])->name('inventario.hoja_conteo.aplicar');
+    Route::get('/inventario/hoja-conteo/csv',        [HojaConteoController::class, 'csv'])->name('inventario.hoja_conteo.csv');
+    Route::get('/inventario/hoja-conteo/pdf',        [HojaConteoController::class, 'pdf'])->name('inventario.hoja_conteo.pdf');
 
     // ── PROVEEDORES ─────────────────────────────────────────────
     Route::get('/proveedores',                   [ProveedorController::class, 'index'])->name('proveedores.index');
@@ -117,11 +140,18 @@ Route::patch('/inventario/stock-lote/{id}',       [InventarioController::class, 
     Route::patch('/cotizaciones/{id}/anular',        [CotizacionController::class, 'anular'])->name('cotizaciones.anular');
 
     // ── IMPRESORAS ───────────────────────────────────────────────
-    Route::get('/impresoras',            [ImpresoraController::class, 'index'])->name('impresoras.index');
-    Route::post('/impresoras',           [ImpresoraController::class, 'store'])->name('impresoras.guardar');
-    Route::put('/impresoras/{id}',       [ImpresoraController::class, 'update'])->name('impresoras.actualizar');
-    Route::delete('/impresoras/{id}',    [ImpresoraController::class, 'destroy'])->name('impresoras.eliminar');
-    Route::get('/impresoras/ticket/{id}',[ImpresoraController::class, 'ticket'])->name('impresoras.ticket');
+    Route::get('/impresoras',                   [ImpresoraController::class, 'index'])->name('impresoras.index');
+    Route::post('/impresoras',                  [ImpresoraController::class, 'store'])->name('impresoras.guardar');
+    Route::post('/impresoras/ticket-config',    [ImpresoraController::class, 'guardarTicket'])->name('impresoras.ticket_config');
+    Route::post('/impresoras/ruteo',            [ImpresoraController::class, 'guardarRuteo'])->name('impresoras.ruteo');
+    Route::post('/impresoras/cola/limpiar',     [ImpresoraController::class, 'limpiarCola'])->name('impresoras.cola.limpiar');
+    Route::get('/impresoras/cola/{id}/reintentar', [ImpresoraController::class, 'reintentarCola'])->name('impresoras.cola.reintentar');
+    Route::get('/impresoras/prueba',            [ImpresoraController::class, 'prueba'])->name('impresoras.prueba');
+    Route::post('/impresoras/{id}/predeterminada', [ImpresoraController::class, 'predeterminada'])->name('impresoras.predeterminada');
+    Route::post('/impresoras/{id}/toggle',      [ImpresoraController::class, 'toggle'])->name('impresoras.toggle');
+    Route::put('/impresoras/{id}',              [ImpresoraController::class, 'update'])->name('impresoras.actualizar');
+    Route::delete('/impresoras/{id}',           [ImpresoraController::class, 'destroy'])->name('impresoras.eliminar');
+    Route::get('/impresoras/ticket/{id}',       [ImpresoraController::class, 'ticket'])->name('impresoras.ticket');
 
     // ── CAJA Y CORTE ─────────────────────────────────────────────
     Route::get('/caja',                  [CajaController::class, 'index'])->name('caja.index');
@@ -140,8 +170,8 @@ Route::patch('/inventario/stock-lote/{id}',       [InventarioController::class, 
         Route::get('/reportes/estadisticas', [ReporteController::class, 'estadisticas'])->name('reportes.estadisticas');
     Route::get('/reportes',              [ReporteController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/exportar',     [ReporteController::class, 'exportCsv'])->name('reportes.exportar');
-        Route::get('/reportes/hoja-conteo/pdf',       [ReporteController::class, 'hojaConteoPdf'])->name('reportes.hoja_conteo.pdf');
-    Route::get('/reportes/hoja-conteo',  [ReporteController::class, 'hojaConteo'])->name('reportes.hoja_conteo');
+    Route::get('/reportes/hoja-conteo/pdf', fn() => redirect()->route('inventario.hoja_conteo.pdf'))->name('reportes.hoja_conteo.pdf');
+    Route::get('/reportes/hoja-conteo',     fn() => redirect()->route('inventario.hoja_conteo'))->name('reportes.hoja_conteo');
     Route::get('/reportes/kardex',                [ReporteController::class, 'kardexBuscar'])->name('reportes.kardex.buscar');
         Route::get('/reportes/kardex/{id}/pdf',        [ReporteController::class, 'kardexPdf'])->name('reportes.kardex.pdf');
     Route::get('/reportes/kardex/{id}/excel',      [ReporteController::class, 'kardexExcel'])->name('reportes.kardex.excel');

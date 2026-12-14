@@ -1,9 +1,10 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Venta, VentaItem, Producto, Cliente, Caja, Credito, Cotizacion};
+use App\Models\{Venta, VentaItem, Producto, Cliente, Caja, Credito, Cotizacion, Usuario, AuditoriaActividad};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class VentaController extends Controller
 {
@@ -217,16 +218,447 @@ class VentaController extends Controller
         return response()->json(['ok'=>true]);
     }
 
-    public function porVendedor()
+    // ── Ventas por Vendedor ─────────────────────────────────
+    private const META_VENDEDOR = 800.0;
+
+    private const COMISIONES = [
+        'efectivo'      => 0.025,
+        'tarjeta'       => 0.030,
+        'transferencia' => 0.015,
+    ];
+
+    private const TURNOS = [
+        'matutino'   => ['nombre' => 'Matutino',   'horario' => '06:00 – 14:00', 'icono' => 'fa-sun'],
+        'vespertino' => ['nombre' => 'Vespertino', 'horario' => '14:00 – 22:00', 'icono' => 'fa-cloud-sun'],
+        'nocturno'   => ['nombre' => 'Nocturno',   'horario' => '22:00 – 06:00', 'icono' => 'fa-moon'],
+    ];
+
+    public function porVendedor(Request $request)
     {
         $this->requireAdmin();
-        $datos = DB::table('ventas as v')
-            ->join('usuarios as u','v.usuario_id','=','u.id')
-            ->where('v.estado','completada')
-            ->whereMonth('v.created_at', now()->month)
-            ->selectRaw('u.nombre, COUNT(*) as total_ventas, SUM(v.total) as monto_total')
-            ->groupBy('u.id','u.nombre')
-            ->orderByDesc('monto_total')->get();
-        return view('ventas.por_vendedor', compact('datos'));
+
+        return view('ventas.por_vendedor', $this->datosPorVendedor($request));
+    }
+
+    public function porVendedorCsv(Request $request)
+    {
+        $this->requireAdmin();
+
+        $datos = $this->datosPorVendedor($request);
+        $archivo = 'ventas_por_vendedor_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($datos) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'Vendedor', 'Turno', 'Período', 'Ventas', 'Tickets', 'Venta Total',
+                'Promedio', 'Margen', 'Margen %', 'Comisiones', 'Anuladas',
+                'Meta', '% Meta',
+            ]);
+
+            foreach ($datos['vendedores'] as $v) {
+                fputcsv($out, [
+                    $v['nombre'],
+                    $v['turnoNombre'],
+                    $datos['rangoLabel'],
+                    $v['ventas'],
+                    $v['tickets'],
+                    number_format($v['total'], 2, '.', ''),
+                    number_format($v['promedio'], 2, '.', ''),
+                    number_format($v['margen'], 2, '.', ''),
+                    number_format($v['margenPct'], 1, '.', ''),
+                    number_format($v['comisiones'], 2, '.', ''),
+                    $v['anuladas'],
+                    number_format($v['meta'], 2, '.', ''),
+                    number_format($v['metaPct'], 1, '.', ''),
+                ]);
+            }
+
+            fputcsv($out, []);
+            fputcsv($out, ['Resumen del corte']);
+            fputcsv($out, ['Ventas netas', number_format($datos['resumen']['total'], 2, '.', '')]);
+            fputcsv($out, ['Operaciones', $datos['resumen']['tickets']]);
+            fputcsv($out, ['Ticket promedio', number_format($datos['resumen']['ticketPromedio'], 2, '.', '')]);
+            fputcsv($out, ['Comisiones', number_format($datos['resumen']['comisiones'], 2, '.', '')]);
+            fputcsv($out, ['Anulaciones', $datos['resumen']['anuladas']]);
+
+            fclose($out);
+        }, $archivo, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function porVendedorPdf(Request $request)
+    {
+        $this->requireAdmin();
+
+        $datos = $this->datosPorVendedor($request);
+        $config = \App\Models\Configuracion::pluck('valor', 'clave')->toArray();
+
+        return view('ventas.por_vendedor_pdf', array_merge($datos, compact('config')));
+    }
+
+    public function liquidarComisiones(Request $request)
+    {
+        $this->requireAdmin();
+
+        $data = $request->validate([
+            'vendedor_id' => 'required|integer|exists:usuarios,id',
+            'monto'       => 'required|numeric|min:0',
+            'periodo'     => 'nullable|string|max:150',
+        ]);
+
+        $vendedor = Usuario::findOrFail($data['vendedor_id']);
+        $monto    = round((float) $data['monto'], 2);
+
+        AuditoriaActividad::registrar(
+            'Ventas',
+            'Comisiones liquidadas',
+            $vendedor->nombre . ' · ' . ($data['periodo'] ?: 'Período actual') . ' · $' . number_format($monto, 2),
+            $monto
+        );
+
+        return back()->with('success', 'Comisiones liquidadas por $' . number_format($monto, 2) . ' a ' . $vendedor->nombre . '.');
+    }
+
+    /** Calcula todo lo que consume la pantalla de Ventas por Vendedor. */
+    private function datosPorVendedor(Request $request): array
+    {
+        $hoy = now()->toDateString();
+
+        $periodo = (string) $request->input('periodo', 'mes');
+        if (!in_array($periodo, ['turno', 'dia', 'hora', 'semanal', 'mes', 'rango'], true)) {
+            $periodo = 'mes';
+        }
+
+        $fecha = (string) $request->input('fecha', $hoy);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
+            $fecha = $hoy;
+        }
+
+        $turno = (string) $request->input('turno', 'todos');
+        if (!in_array($turno, ['todos', 'matutino', 'vespertino', 'nocturno'], true)) {
+            $turno = 'todos';
+        }
+
+        $hora = (int) $request->input('hora', now()->format('G'));
+        $hora = max(0, min(23, $hora));
+
+        $horaDesde = (string) $request->input('hora_desde', '00:00');
+        $horaHasta = (string) $request->input('hora_hasta', '23:59');
+        if (!preg_match('/^\d{2}:\d{2}$/', $horaDesde)) $horaDesde = '00:00';
+        if (!preg_match('/^\d{2}:\d{2}$/', $horaHasta)) $horaHasta = '23:59';
+
+        $desdeInput = (string) $request->input('desde', '');
+        $hastaInput = (string) $request->input('hasta', '');
+
+        try {
+            $base = Carbon::parse($fecha)->startOfDay();
+
+            switch ($periodo) {
+                case 'turno':
+                    $inicio = Carbon::parse($fecha . ' ' . $horaDesde);
+                    $fin    = Carbon::parse($fecha . ' ' . $horaHasta);
+                    if ($fin->lessThanOrEqualTo($inicio)) $fin->addDay();
+                    break;
+
+                case 'dia':
+                    $inicio = $base->copy()->startOfDay();
+                    $fin    = $base->copy()->endOfDay();
+                    break;
+
+                case 'hora':
+                    $inicio = $base->copy()->setTime($hora, 0, 0);
+                    $fin    = $inicio->copy()->addHour()->subSecond();
+                    break;
+
+                case 'semanal':
+                    $inicio = $base->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+                    $fin    = $inicio->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+                    break;
+
+                case 'rango':
+                    $inicio = $desdeInput !== '' ? Carbon::parse($desdeInput) : $base->copy()->startOfDay();
+                    $fin    = $hastaInput !== '' ? Carbon::parse($hastaInput) : $base->copy()->endOfDay();
+                    if ($fin->lessThan($inicio)) {
+                        [$inicio, $fin] = [$fin, $inicio];
+                    }
+                    break;
+
+                case 'mes':
+                default:
+                    $inicio = $base->copy()->startOfMonth();
+                    $fin    = $base->copy()->endOfMonth();
+                    break;
+            }
+        } catch (\Throwable $e) {
+            $inicio = now()->startOfMonth();
+            $fin    = now()->endOfMonth();
+        }
+
+        $ventas = Venta::with(['cliente', 'usuario', 'vendedor', 'items.producto'])
+            ->whereBetween('created_at', [$inicio, $fin])
+            ->orderBy('created_at')
+            ->get();
+
+        if ($turno !== 'todos') {
+            $ventas = $ventas->filter(
+                fn ($v) => $this->turnoDeHora((int) $v->created_at->format('G')) === $turno
+            )->values();
+        }
+
+        $completadas = $ventas->where('estado', 'completada')->values();
+        $anuladas    = $ventas->where('estado', 'anulada')->values();
+
+        // Roster de vendedores activos + cualquier usuario con ventas en el período.
+        $roster = Usuario::where('activo', 1)
+            ->whereIn('rol', ['admin', 'vendedor'])
+            ->orderBy('nombre')
+            ->get()
+            ->keyBy('id');
+
+        foreach ($completadas as $v) {
+            $sid = (int) ($v->vendedor_id ?: $v->usuario_id);
+            if ($sid && !$roster->has($sid)) {
+                $u = Usuario::find($sid);
+                if ($u) $roster->put($sid, $u);
+            }
+        }
+
+        $filas = [];
+        foreach ($roster as $id => $u) {
+            $filas[$id] = [
+                'id'                => (int) $id,
+                'nombre'            => $u->nombre,
+                'email'             => $u->email ?? '',
+                'ventas'            => 0,
+                'tickets'           => 0,
+                'total'             => 0.0,
+                'promedio'          => 0.0,
+                'margen'            => 0.0,
+                'margenPct'         => 0.0,
+                'comisiones'        => 0.0,
+                'comisionPorMetodo' => [
+                    'efectivo'      => ['monto' => 0.0, 'count' => 0],
+                    'tarjeta'       => ['monto' => 0.0, 'count' => 0],
+                    'transferencia' => ['monto' => 0.0, 'count' => 0],
+                ],
+                'descuentos'        => 0.0,
+                'tasaDescuento'     => 0.0,
+                'anuladas'          => 0,
+                'anuladasMonto'     => 0.0,
+                'meta'              => self::META_VENDEDOR,
+                'metaPct'           => 0.0,
+                'turnos'            => [],
+                'turnoClave'        => null,
+                'turnoNombre'       => 'Sin turno',
+                'horario'           => '—',
+            ];
+        }
+
+        foreach ($completadas as $v) {
+            $sid = (int) ($v->vendedor_id ?: $v->usuario_id);
+            if (!isset($filas[$sid])) continue;
+
+            $metodo = (string) ($v->metodo_pago ?: 'efectivo');
+            if (!isset($filas[$sid]['comisionPorMetodo'][$metodo])) $metodo = 'efectivo';
+
+            $comision = (float) $v->total * (self::COMISIONES[$metodo] ?? 0.0);
+
+            $filas[$sid]['ventas']++;
+            $filas[$sid]['tickets']++;
+            $filas[$sid]['total']      += (float) $v->total;
+            $filas[$sid]['descuentos'] += (float) $v->descuento;
+            $filas[$sid]['comisiones'] += $comision;
+            $filas[$sid]['comisionPorMetodo'][$metodo]['monto'] += $comision;
+            $filas[$sid]['comisionPorMetodo'][$metodo]['count']++;
+
+            foreach ($v->items as $item) {
+                $costo = (float) ($item->producto->precio_compra ?? 0);
+                $filas[$sid]['margen'] += (float) $item->subtotal - ($costo * (int) $item->cantidad);
+            }
+
+            $tk = $this->turnoDeHora((int) $v->created_at->format('G'));
+            $filas[$sid]['turnos'][$tk] = ($filas[$sid]['turnos'][$tk] ?? 0) + 1;
+        }
+
+        foreach ($anuladas as $v) {
+            $sid = (int) ($v->vendedor_id ?: $v->usuario_id);
+            if (!isset($filas[$sid])) continue;
+            $filas[$sid]['anuladas']++;
+            $filas[$sid]['anuladasMonto'] += (float) $v->total;
+        }
+
+        foreach ($filas as &$f) {
+            $f['promedio']   = $f['ventas'] > 0 ? $f['total'] / $f['ventas'] : 0.0;
+            $f['margenPct']  = $f['total'] > 0 ? ($f['margen'] / $f['total']) * 100 : 0.0;
+            $f['tasaDescuento'] = ($f['total'] + $f['descuentos']) > 0
+                ? ($f['descuentos'] / ($f['total'] + $f['descuentos'])) * 100
+                : 0.0;
+            $f['metaPct']    = $f['meta'] > 0 ? ($f['total'] / $f['meta']) * 100 : 0.0;
+
+            if (!empty($f['turnos'])) {
+                arsort($f['turnos']);
+                $clave = array_key_first($f['turnos']);
+                $f['turnoClave']  = $clave;
+                $f['turnoNombre'] = self::TURNOS[$clave]['nombre'];
+                $f['horario']     = self::TURNOS[$clave]['horario'];
+            }
+        }
+        unset($f);
+
+        // KPIs globales del corte (sin filtro de búsqueda de la tabla).
+        $resumen = [
+            'total'          => (float) $completadas->sum('total'),
+            'tickets'        => $completadas->count(),
+            'ticketPromedio' => 0.0,
+            'comisiones'     => (float) collect($filas)->sum('comisiones'),
+            'margen'         => (float) collect($filas)->sum('margen'),
+            'margenPct'      => 0.0,
+            'descuentos'     => (float) collect($filas)->sum('descuentos'),
+            'tasaDescuento'  => 0.0,
+            'anuladas'       => $anuladas->count(),
+            'anuladasMonto'  => (float) $anuladas->sum('total'),
+            'meta'           => self::META_VENDEDOR * max(1, count($filas)),
+            'metaPct'        => 0.0,
+            'vendedores'     => count($filas),
+        ];
+
+        $resumen['ticketPromedio'] = $resumen['tickets'] > 0 ? $resumen['total'] / $resumen['tickets'] : 0.0;
+        $resumen['margenPct']      = $resumen['total'] > 0 ? ($resumen['margen'] / $resumen['total']) * 100 : 0.0;
+        $resumen['tasaDescuento']  = ($resumen['total'] + $resumen['descuentos']) > 0
+            ? ($resumen['descuentos'] / ($resumen['total'] + $resumen['descuentos'])) * 100
+            : 0.0;
+        $resumen['metaPct']        = $resumen['meta'] > 0 ? ($resumen['total'] / $resumen['meta']) * 100 : 0.0;
+
+        // Búsqueda y orden de la tabla.
+        $q = trim((string) $request->input('q', ''));
+        $orden = (string) $request->input('orden', 'total');
+        if (!in_array($orden, ['total', 'ventas', 'comisiones', 'nombre'], true)) {
+            $orden = 'total';
+        }
+
+        $vendedores = collect($filas);
+
+        if ($q !== '') {
+            $vendedores = $vendedores->filter(
+                fn ($v) => stripos($v['nombre'] . ' ' . $v['email'], $q) !== false
+            );
+        }
+
+        $vendedores = $vendedores->sort(function ($a, $b) use ($orden) {
+            return match ($orden) {
+                'ventas'      => [$b['ventas'], $b['total']] <=> [$a['ventas'], $a['total']],
+                'comisiones'  => $b['comisiones'] <=> $a['comisiones'],
+                'nombre'      => strcasecmp($a['nombre'], $b['nombre']),
+                default       => [$b['total'], $b['ventas']] <=> [$a['total'], $a['ventas']],
+            };
+        })->values()->all();
+
+        // Vendedor seleccionado para la ficha lateral y los comprobantes.
+        $seleccionadoId = (int) $request->input('vendedor', 0);
+        $seleccionado = null;
+        foreach ($vendedores as $v) {
+            if ($v['id'] === $seleccionadoId) { $seleccionado = $v; break; }
+        }
+        if (!$seleccionado) {
+            foreach ($vendedores as $v) {
+                if ($v['ventas'] > 0) { $seleccionado = $v; break; }
+            }
+        }
+        if (!$seleccionado && !empty($vendedores)) {
+            $seleccionado = $vendedores[0];
+        }
+
+        $comprobantes = collect();
+        if ($seleccionado) {
+            $comprobantes = $completadas
+                ->filter(fn ($v) => (int) ($v->vendedor_id ?: $v->usuario_id) === $seleccionado['id'])
+                ->sortByDesc('created_at')
+                ->take(6)
+                ->values();
+        }
+
+        // Distribución por franjas de 3 horas.
+        $franjas = [];
+        for ($i = 0; $i < 8; $i++) {
+            $desdeH = $i * 3;
+            $hastaH = $desdeH + 3;
+            $franjas[] = [
+                'label' => str_pad((string) $desdeH, 2, '0', STR_PAD_LEFT) . '–' . str_pad((string) $hastaH, 2, '0', STR_PAD_LEFT),
+                'desde' => $desdeH,
+                'hasta' => $hastaH,
+                'count' => 0,
+                'total' => 0.0,
+            ];
+        }
+
+        foreach ($completadas as $v) {
+            $idx = intdiv((int) $v->created_at->format('G'), 3);
+            if (!isset($franjas[$idx])) continue;
+            $franjas[$idx]['count']++;
+            $franjas[$idx]['total'] += (float) $v->total;
+        }
+
+        $maxFranja = max(1.0, max(array_column($franjas, 'total')));
+
+        $vpBase = array_filter([
+            'periodo'    => $periodo !== 'mes' ? $periodo : null,
+            'fecha'      => $fecha !== $hoy ? $fecha : null,
+            'turno'      => $turno !== 'todos' ? $turno : null,
+            'hora'       => $periodo === 'hora' ? $hora : null,
+            'desde'      => $periodo === 'rango' ? $desdeInput : null,
+            'hasta'      => $periodo === 'rango' ? $hastaInput : null,
+            'hora_desde' => $periodo === 'turno' && $horaDesde !== '00:00' ? $horaDesde : null,
+            'hora_hasta' => $periodo === 'turno' && $horaHasta !== '23:59' ? $horaHasta : null,
+            'vendedor'   => $seleccionado['id'] ?? null,
+            'q'          => $q !== '' ? $q : null,
+            'orden'      => $orden !== 'total' ? $orden : null,
+        ], fn ($v) => $v !== null && $v !== '');
+
+        $meses = [1 => 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        $periodoTitulo = match ($periodo) {
+            'turno'    => ($turno !== 'todos' ? 'Turno ' . self::TURNOS[$turno]['nombre'] : 'Todos los turnos') . ' · ' . $inicio->format('d/m/Y'),
+            'dia'      => 'Día ' . $inicio->format('d/m/Y'),
+            'hora'     => 'Hora ' . $inicio->format('H:00') . ' – ' . $inicio->copy()->addHour()->format('H:00'),
+            'semanal'  => 'Semana del ' . $inicio->format('d/m') . ' al ' . $fin->format('d/m/Y'),
+            'rango'    => 'Rango personalizado',
+            default    => $meses[(int) $inicio->format('n')] . ' ' . $inicio->format('Y'),
+        };
+
+        return [
+            'filtros' => [
+                'periodo'    => $periodo,
+                'fecha'      => $fecha,
+                'turno'      => $turno,
+                'hora'       => $hora,
+                'desde'      => $periodo === 'rango' ? ($desdeInput ?: $inicio->format('Y-m-d\TH:i')) : '',
+                'hasta'      => $periodo === 'rango' ? ($hastaInput ?: $fin->format('Y-m-d\TH:i')) : '',
+                'hora_desde' => $horaDesde,
+                'hora_hasta' => $horaHasta,
+                'q'          => $q,
+                'orden'      => $orden,
+                'vendedor'   => $seleccionado['id'] ?? null,
+            ],
+            'vendedores'     => $vendedores,
+            'resumen'        => $resumen,
+            'seleccionado'   => $seleccionado,
+            'comprobantes'   => $comprobantes,
+            'franjas'        => $franjas,
+            'maxFranja'      => $maxFranja,
+            'turnos'         => self::TURNOS,
+            'rangoLabel'     => $inicio->format('d/m/Y H:i') . ' – ' . $fin->format('d/m/Y H:i'),
+            'periodoTitulo'  => $periodoTitulo,
+            'vpBase'         => $vpBase,
+            'metaVendedor'   => self::META_VENDEDOR,
+            'comisionesTasa' => self::COMISIONES,
+        ];
+    }
+
+    /** Turno al que pertenece una hora del día. */
+    private function turnoDeHora(int $hora): string
+    {
+        if ($hora >= 6 && $hora < 14) return 'matutino';
+        if ($hora >= 14 && $hora < 22) return 'vespertino';
+        return 'nocturno';
     }
 }

@@ -174,9 +174,14 @@ html.dark-mode .pres-empty-box, body.dark-mode .pres-empty-box { border-color: #
   transition: .2s;
 }
 .upload-zone:hover { border-color: #2563eb; background: #eff6ff; }
+.upload-zone.dragover { border-color:#0284c7; background:#e0f2fe; }
 html.dark-mode .upload-zone, body.dark-mode .upload-zone {
   background: #141822;
   border-color: #334155;
+}
+html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
+  background: #0c2433;
+  border-color: #0284c7;
 }
 
 .ficha-row {
@@ -507,21 +512,26 @@ html.dark-mode .upload-zone, body.dark-mode .upload-zone {
             <h3 class="prod-card-title">Imagen del Producto</h3>
           </div>
 
-          <input type="file" name="imagen" id="imagenInput" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewImagen(this)">
-          <div class="upload-zone" onclick="document.getElementById('imagenInput').click()">
+          <input type="file" name="imagen" id="imagenInput" accept="image/*" style="display:none" onchange="previewImagen(this)">
+          <div class="upload-zone" id="imagenDropZone" onclick="document.getElementById('imagenInput').click()"
+               ondragover="event.preventDefault(); this.classList.add('dragover')"
+               ondragleave="this.classList.remove('dragover')"
+               ondrop="dropImagen(event)">
             <div id="imagenPreviewWrap" style="margin-bottom:10px; display:{{ !empty($producto->imagen) ? 'block' : 'none' }}">
               <img id="imagenPreviewImg" src="{{ !empty($producto->imagen) ? asset('storage/'.$producto->imagen) : '' }}"
-                   style="max-height:130px; border-radius:8px; max-width:100%; object-fit:contain">
+                   alt="Vista previa del producto"
+                   style="max-height:150px; border-radius:8px; max-width:100%; object-fit:contain">
             </div>
             <div id="imagenPlaceholder" style="display:{{ !empty($producto->imagen) ? 'none' : 'block' }}">
               <i class="fa-regular fa-image" style="font-size:2rem; color:#94a3b8; margin-bottom:8px; display:block"></i>
               <strong style="font-size:0.86rem; display:block">Arrastra una imagen aquí o haz clic</strong>
-              <span style="font-size:0.75rem; color:#64748b; display:block; margin:4px 0 12px">PNG, JPG o WEBP · Se mostrará en el POS</span>
+              <span style="font-size:0.75rem; color:#64748b; display:block; margin:4px 0 12px">JPG, PNG, WEBP, GIF, BMP, SVG, AVIF o ICO · Máx. 5 MB</span>
             </div>
             <span class="btn btn-sm btn-light" style="font-weight:700; border:1px solid #cbd5e1">
               <i class="fa-solid fa-upload"></i> Seleccionar archivo
             </span>
           </div>
+          <div id="imagenNombre" style="font-size:0.75rem; color:#0284c7; font-weight:700; margin-top:8px; display:none"></div>
           @error('imagen')<span class="text-danger" style="font-size:0.78rem">{{ $message }}</span>@enderror
         </div>
 
@@ -615,13 +625,32 @@ function generarEan() {
 
 function previewImagen(input) {
   if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
   const reader = new FileReader();
   reader.onload = function(e) {
     document.getElementById('imagenPreviewImg').src = e.target.result;
     document.getElementById('imagenPreviewWrap').style.display = 'block';
     document.getElementById('imagenPlaceholder').style.display = 'none';
+    const nombre = document.getElementById('imagenNombre');
+    if (nombre) {
+      nombre.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+      nombre.style.display = 'block';
+    }
   };
-  reader.readAsDataURL(input.files[0]);
+  reader.readAsDataURL(file);
+}
+
+function dropImagen(event) {
+  event.preventDefault();
+  const zone = document.getElementById('imagenDropZone');
+  zone.classList.remove('dragover');
+  const files = event.dataTransfer && event.dataTransfer.files;
+  if (!files || !files.length) return;
+  const input = document.getElementById('imagenInput');
+  const dt = new DataTransfer();
+  dt.items.add(files[0]);
+  input.files = dt.files;
+  previewImagen(input);
 }
 
 function setExento(esExento) {
