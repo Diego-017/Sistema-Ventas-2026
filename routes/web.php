@@ -220,7 +220,9 @@ Route::middleware('auth.session')->group(function () {
     });
 
     Route::middleware('permiso:configuracion,sistema')->group(function () {
-        Route::get('/configuracion',          [ConfiguracionController::class, 'index'])->name('configuracion.index');
-        Route::post('/configuracion',         [ConfiguracionController::class, 'update'])->name('configuracion.update');
+        Route::get('/configuracion',           [ConfiguracionController::class, 'index'])->name('configuracion.index');
+        Route::post('/configuracion',          [ConfiguracionController::class, 'update'])->name('configuracion.update');
+        Route::get('/configuracion/respaldo',  [ConfiguracionController::class, 'respaldo'])->name('configuracion.respaldo');
+        Route::post('/configuracion/restaurar',[ConfiguracionController::class, 'restaurar'])->name('configuracion.restaurar');
     });
 });

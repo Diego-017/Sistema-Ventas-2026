@@ -62,35 +62,61 @@
 </head>
 <body>
 
+@php
+  $cfgColor = $config['color_primario'] ?? '#0f172a';
+  $cfgSimbolo = $config['simbolo_moneda'] ?? '$';
+  $cfgIva = $config['iva'] ?? '13';
+  $cfgLogoPath = $config['logo_path'] ?? '';
+  $cfgLogoTam = $config['logo_tamano'] ?? 'md';
+  $cfgLogoMaxH = $cfgLogoTam === 'sm' ? '36px' : ($cfgLogoTam === 'lg' ? '64px' : '48px');
+  $cfgEst = $config['dte_cod_establecimiento'] ?? 'S002';
+  $cfgPto = $config['dte_punto_venta'] ?? 'P001';
+  $cfgEmail = $config['email_negocio'] ?? ($config['email'] ?? 'facturacion@apextech.sv');
+@endphp
+
 <div class="no-print-bar">
   <a href="{{ url()->previous() ?: route('ventas.index') }}" class="btn-back">← Volver</a>
-  <button onclick="window.print()" class="btn-print"><i class="fa-solid fa-print"></i> Imprimir / Guardar DTE Factura</button>
+  <button onclick="window.print()" class="btn-print" style="background:{{ $cfgColor }}"><i class="fa-solid fa-print"></i> Imprimir / Guardar DTE Factura</button>
 </div>
 
-<div class="dte-sheet">
+<div class="dte-sheet" style="position:relative">
+  @if(($config['pdf_marca_agua'] ?? '0') === '1' && ($venta->estado ?? '') === 'anulada')
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:900;color:rgba(220,38,38,0.14);transform:rotate(-28deg);z-index:2">ANULADA</div>
+  @endif
   <div class="page-top-num">Página 1 de 1</div>
 
   {{-- 1. Encabezado Emisor + Caja DTE --}}
   <div class="header-grid">
     <div class="emisor-info">
-      <div class="emisor-title">{{ $config['nombre_negocio'] ?? 'DIGITALSPOS ENTERPRISE S.A. DE C.V.' }}</div>
-      <div><strong>Actividad Económica:</strong> {{ $config['giro'] ?? '85301 - Enseñanza superior y servicios informáticos' }}</div>
-      <div><strong>Dirección:</strong> {{ $config['direccion'] ?? 'KM. 113 Carretera El Litoral, Usulután, El Salvador, C.A.' }}</div>
-      <div><strong>NIT:</strong> {{ $config['nit'] ?? '0614-110682-101-6' }} &nbsp;|&nbsp; <strong>NRC:</strong> {{ $config['nrc'] ?? '757470' }}</div>
-      <div><strong>Teléfono:</strong> {{ $config['telefono'] ?? '2645-6500' }} &nbsp;|&nbsp; <strong>Correo:</strong> {{ $config['email'] ?? 'consultas@digitalspos.com' }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px">
+        <div>
+          <div class="emisor-title" style="color:{{ $cfgColor }}">{{ $config['nombre_negocio'] ?? 'Apex Technology' }}</div>
+          @if(!empty($config['razon_social']))
+            <div style="font-size:9px;color:#334155;font-weight:bold">{{ $config['razon_social'] }}</div>
+          @endif
+        </div>
+        @if($cfgLogoPath && file_exists(public_path($cfgLogoPath)))
+          <img src="{{ asset($cfgLogoPath) }}" alt="Logo" style="max-height:{{ $cfgLogoMaxH }};max-width:140px;object-fit:contain">
+        @endif
+      </div>
+      <div><strong>Actividad Económica:</strong> {{ $config['giro'] ?? 'Venta al por menor y mayor de equipo informático' }}</div>
+      <div><strong>Dirección:</strong> {{ $config['direccion'] ?? 'Blvd. Los Próceres #218, Col. San Mateo' }}</div>
+      <div><strong>NIT:</strong> {{ $config['nit'] ?? '0614-210522-104-8' }} &nbsp;|&nbsp; <strong>NRC:</strong> {{ $config['nrc'] ?? '318492-5' }}</div>
+      <div><strong>Teléfono:</strong> {{ $config['telefono'] ?? '2222-3333' }} &nbsp;|&nbsp; <strong>Correo:</strong> {{ $cfgEmail }}</div>
+      @if(!empty($config['sitio_web']))<div><strong>Web:</strong> {{ $config['sitio_web'] }}</div>@endif
       <div><strong>Tipo Establecimiento:</strong> Sucursal / Agencia (Central)</div>
     </div>
 
-    <div class="dte-official-box">
-      <div class="dte-box-header">
-        <h2>DOCUMENTO TRIBUTARIO ELECTRÓNICO</h2>
+    <div class="dte-official-box" style="border-color:{{ $cfgColor }}">
+      <div class="dte-box-header" style="border-bottom-color:{{ $cfgColor }}">
+        <h2 style="color:{{ $cfgColor }}">DOCUMENTO TRIBUTARIO ELECTRÓNICO</h2>
         <h3>Factura</h3>
       </div>
       <div class="dte-box-body">
         <div>
           <div><strong>Código generación:</strong> <span style="font-family:monospace">{{ strtoupper($venta->codigo_generacion ?? md5($venta->codigo)) }}</span></div>
           <div><strong>Sello de recepción:</strong> <span style="font-family:monospace">{{ strtoupper(substr(hash('sha256', $venta->codigo), 0, 40)) }}</span></div>
-          <div><strong>Número de control:</strong> DTE-01-S002P001-{{ str_pad($venta->id, 15, '0', STR_PAD_LEFT) }}</div>
+          <div><strong>Número de control:</strong> DTE-01-{{ $cfgEst }}{{ $cfgPto }}-{{ str_pad($venta->id, 15, '0', STR_PAD_LEFT) }}</div>
           <div><strong>Modelo de Facturación:</strong> Previo &nbsp;|&nbsp; <strong>Versión:</strong> 1</div>
           <div><strong>Fecha y Hora Emisión:</strong> {{ $venta->created_at->format('Y-m-d, H:i:s') }}</div>
           <div><strong>Tipo Transmisión:</strong> Transmisión normal</div>
@@ -374,14 +400,26 @@
     </div>
   </div>
 
-  {{-- 8. Observaciones y Pie de Firma --}}
+  {{-- 8. Observaciones, Cuentas Bancarias y Pie Legal --}}
+  @if(($config['pdf_mostrar_bancos'] ?? '1') === '1' && (!empty($config['banco1_numero']) || !empty($config['banco2_numero'])))
+    <div class="obs-box" style="background:#f8fafc">
+      <strong>Cuentas para transferencia:</strong>
+      @if(!empty($config['banco1_numero']))
+        {{ $config['banco1_nombre'] ?? 'Banco 1' }} ({{ $config['banco1_tipo'] ?? 'Corriente' }}): <strong>{{ $config['banco1_numero'] }}</strong>
+      @endif
+      @if(!empty($config['banco1_numero']) && !empty($config['banco2_numero'])) &nbsp;|&nbsp; @endif
+      @if(!empty($config['banco2_numero']))
+        {{ $config['banco2_nombre'] ?? 'Banco 2' }} ({{ $config['banco2_tipo'] ?? 'Ahorros' }}): <strong>{{ $config['banco2_numero'] }}</strong>
+      @endif
+    </div>
+  @endif
+
   <div class="obs-box">
     <strong>- OBSERVACIONES -</strong><br>
-    Cajero: <strong>{{ $venta->usuario->nombre ?? 'gamador' }}</strong> &nbsp;|&nbsp;
-    Sucursal: <strong>{{ $venta->caja->sucursal ?? 'Sucursal Central' }}</strong> &nbsp;|&nbsp;
+    Cajero: <strong>{{ $venta->usuario->nombre ?? 'Sistema' }}</strong> &nbsp;|&nbsp;
+    Sucursal: <strong>{{ $venta->caja->sucursal ?? 'Casa Matriz' }}</strong> &nbsp;|&nbsp;
     Turno: <strong>{{ $venta->caja->turno ?? 'Turno 1' }}</strong> &nbsp;|&nbsp;
-    Ciclo: Ciclo I - 2026 &nbsp;|&nbsp;
-    Comprobante emitido según disposiciones del Ministerio de Hacienda de El Salvador.
+    {{ $config['pie_documento'] ?? 'Comprobante emitido según disposiciones del Ministerio de Hacienda de El Salvador.' }}
   </div>
 </div>
 

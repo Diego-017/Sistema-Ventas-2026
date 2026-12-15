@@ -19,6 +19,8 @@
   $mostrarIva = ($config['ticket_mostrar_iva'] ?? '1') === '1';
   $incluirNit = ($config['ticket_incluir_nit'] ?? '0') === '1';
   $mostrarQr = ($config['ticket_qr'] ?? '0') === '1';
+  $simb = (string) ($config['simbolo_moneda'] ?? '$');
+  $logoPath = (string) ($config['logo_path'] ?? '');
   $qrData = trim(implode(' | ', array_filter([
     (string) ($venta->codigo ?? ''),
     'Total: ' . number_format((float) ($venta->total ?? 0), 2),
@@ -109,11 +111,19 @@
   <div class="ticket-wrap">
     @php
       $ticketEncabezado = trim((string) ($config['ticket_encabezado'] ?? ''));
-      $nombreNegocio    = trim((string) ($config['nombre_negocio'] ?? 'DigitalsPos'));
+      $nombreNegocio    = trim((string) ($config['nombre_negocio'] ?? 'Apex Technology'));
     @endphp
+    @if($logoPath !== '' && file_exists(public_path($logoPath)))
+      <div class="center" style="margin-bottom:4px">
+        <img src="{{ asset($logoPath) }}" alt="Logo" style="max-height:36px;max-width:120px;object-fit:contain">
+      </div>
+    @endif
     <div class="center brand">{{ $ticketEncabezado !== '' ? $ticketEncabezado : $nombreNegocio }}</div>
     @if($ticketEncabezado !== '' && $ticketEncabezado !== $nombreNegocio)
       <div class="center small muted">{{ $nombreNegocio }}</div>
+    @endif
+    @if(!empty($config['razon_social']))
+      <div class="center small muted">{{ $config['razon_social'] }}</div>
     @endif
     @if($mostrarDir && !empty($config['direccion']))
       <div class="center small">{{ $config['direccion'] }}</div>
@@ -132,9 +142,6 @@
         @if(!empty($config['nit']) && !empty($config['nrc'])) · @endif
         @if(!empty($config['nrc']))NRC: {{ $config['nrc'] }}@endif
       </div>
-    @endif
-    @if(!empty($config['nit']))
-      <div class="center small">NIT: {{ $config['nit'] }}</div>
     @endif
 
     <div class="sep"></div>
@@ -164,8 +171,8 @@
             <td colspan="2">{{ $item->nombre_producto }}</td>
           </tr>
           <tr>
-            <td class="muted">{{ $item->cantidad }} x ${{ number_format((float) $item->precio_unitario, 2) }}</td>
-            <td class="right">${{ number_format((float) $item->subtotal, 2) }}</td>
+            <td class="muted">{{ $item->cantidad }} x {{ $simb }}{{ number_format((float) $item->precio_unitario, 2) }}</td>
+            <td class="right">{{ $simb }}{{ number_format((float) $item->subtotal, 2) }}</td>
           </tr>
         @endforeach
       </tbody>
@@ -176,35 +183,35 @@
     <table>
       <tr class="total-row">
         <td>Subtotal</td>
-        <td class="right">${{ number_format((float) ($venta->subtotal ?? 0), 2) }}</td>
+        <td class="right">{{ $simb }}{{ number_format((float) ($venta->subtotal ?? 0), 2) }}</td>
       </tr>
       @if(($venta->descuento ?? 0) > 0)
         <tr class="total-row">
           <td>Descuento</td>
-          <td class="right">-${{ number_format((float) $venta->descuento, 2) }}</td>
+          <td class="right">-{{ $simb }}{{ number_format((float) $venta->descuento, 2) }}</td>
         </tr>
       @endif
       @if($mostrarIva)
         <tr class="total-row">
           <td>IVA</td>
-          <td class="right">${{ number_format((float) ($venta->impuesto ?? 0), 2) }}</td>
+          <td class="right">{{ $simb }}{{ number_format((float) ($venta->impuesto ?? 0), 2) }}</td>
         </tr>
       @endif
       @if(($venta->percepcion ?? 0) > 0)
         <tr class="total-row">
           <td>Percepción</td>
-          <td class="right">${{ number_format((float) $venta->percepcion, 2) }}</td>
+          <td class="right">{{ $simb }}{{ number_format((float) $venta->percepcion, 2) }}</td>
         </tr>
       @endif
       @if(($venta->retencion ?? 0) > 0)
         <tr class="total-row">
           <td>Retención</td>
-          <td class="right">-${{ number_format((float) $venta->retencion, 2) }}</td>
+          <td class="right">-{{ $simb }}{{ number_format((float) $venta->retencion, 2) }}</td>
         </tr>
       @endif
       <tr class="total-row grand">
         <td>TOTAL</td>
-        <td class="right">${{ number_format((float) ($venta->total ?? 0), 2) }}</td>
+        <td class="right">{{ $simb }}{{ number_format((float) ($venta->total ?? 0), 2) }}</td>
       </tr>
     </table>
 

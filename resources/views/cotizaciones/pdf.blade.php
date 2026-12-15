@@ -69,22 +69,33 @@
 @php
   $total = (float) $cotizacion->total;
   $descuento = (float) $cotizacion->descuento;
-  $base = $total > 0 ? round($total / 1.13, 2) : 0;
+  $ivaPct = (float) ($config['iva'] ?? 13);
+  $base = $total > 0 ? round($total / (1 + ($ivaPct / 100)), 2) : 0;
   $iva = round($total - $base, 2);
   $estadoClase = 'st-' . $cotizacion->estado;
   $estadoTexto = $cotizacion->estado === 'cancelada' ? 'Anulada' : ucfirst($cotizacion->estado);
+  $cfgColor = $config['color_primario'] ?? '#0ea5e9';
+  $cfgSimbolo = $config['simbolo_moneda'] ?? '$';
+  $cfgLogoPath = $config['logo_path'] ?? '';
+  $cfgLogoTam = $config['logo_tamano'] ?? 'md';
+  $cfgLogoMaxH = $cfgLogoTam === 'sm' ? '36px' : ($cfgLogoTam === 'lg' ? '64px' : '48px');
+  $cfgEmail = $config['email_negocio'] ?? ($config['email'] ?? '');
 @endphp
 
 <div class="no-print-bar">
   <a href="{{ url()->previous() ?: route('cotizaciones.index') }}" class="btn-back">← Volver</a>
-  <button onclick="window.print()" class="btn-print">Imprimir / Guardar PDF</button>
+  <button onclick="window.print()" class="btn-print" style="background:{{ $cfgColor }}">Imprimir / Guardar PDF</button>
 </div>
 
-<div class="sheet">
+<div class="sheet" style="position:relative">
+  @if(($config['pdf_marca_agua'] ?? '0') === '1' && ($cotizacion->estado ?? '') === 'cancelada')
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:900;color:rgba(220,38,38,0.14);transform:rotate(-28deg);z-index:2">ANULADA</div>
+  @endif
   {{-- Encabezado --}}
-  <div class="doc-header">
+  <div class="doc-header" style="border-bottom-color:{{ $cfgColor }}">
     <div>
-      <div class="brand-name">{{ $config['nombre_negocio'] ?? 'DigitalsPos' }}</div>
+      <div class="brand-name" style="color:{{ $cfgColor }}">{{ $config['nombre_negocio'] ?? 'Apex Technology' }}</div>
+      @if(!empty($config['razon_social']))<div style="font-size:10px;font-weight:700;color:#334155">{{ $config['razon_social'] }}</div>@endif
       <div class="brand-info">
         @if(!empty($config['giro']))<div><strong>Giro:</strong> {{ $config['giro'] }}</div>@endif
         @if(!empty($config['direccion']))<div><strong>Dirección:</strong> {{ $config['direccion'] }}</div>@endif
@@ -95,17 +106,22 @@
             @if(!empty($config['nrc']))<strong>NRC:</strong> {{ $config['nrc'] }}@endif
           </div>
         @endif
-        @if(!empty($config['telefono']) || !empty($config['email']))
+        @if(!empty($config['telefono']) || !empty($cfgEmail))
           <div>
             @if(!empty($config['telefono']))<strong>Tel.:</strong> {{ $config['telefono'] }}@endif
-            @if(!empty($config['telefono']) && !empty($config['email'])) &nbsp;|&nbsp; @endif
-            @if(!empty($config['email']))<strong>Correo:</strong> {{ $config['email'] }}@endif
+            @if(!empty($config['telefono']) && !empty($cfgEmail)) &nbsp;|&nbsp; @endif
+            @if(!empty($cfgEmail))<strong>Correo:</strong> {{ $cfgEmail }}@endif
           </div>
         @endif
       </div>
     </div>
     <div class="doc-box">
-      <div class="doc-type">COTIZACIÓN</div>
+      @if($cfgLogoPath && file_exists(public_path($cfgLogoPath)))
+        <div style="margin-bottom:8px">
+          <img src="{{ asset($cfgLogoPath) }}" alt="Logo" style="max-height:{{ $cfgLogoMaxH }};max-width:160px;object-fit:contain">
+        </div>
+      @endif
+      <div class="doc-type" style="color:{{ $cfgColor }}">COTIZACIÓN</div>
       <div class="doc-code">{{ $cotizacion->codigo }}</div>
       <div class="doc-meta">
         <div><strong>Emisión:</strong> {{ $cotizacion->created_at->format('d/m/Y H:i') }}</div>
@@ -153,8 +169,8 @@
         <td class="text-center">{{ $i + 1 }}</td>
         <td>{{ $item->nombre_producto }}</td>
         <td class="text-center">{{ $item->cantidad }}</td>
-        <td class="text-right">${{ number_format($item->precio_unitario, 2) }}</td>
-        <td class="text-right">${{ number_format($item->subtotal, 2) }}</td>
+        <td class="text-right">{{ $cfgSimbolo }}{{ number_format($item->precio_unitario, 2) }}</td>
+        <td class="text-right">{{ $cfgSimbolo }}{{ number_format($item->subtotal, 2) }}</td>
       </tr>
       @endforeach
     </tbody>
@@ -163,15 +179,27 @@
   {{-- Totales --}}
   <div class="totals-wrap">
     <div class="totals">
-      <div class="row"><span>Subtotal:</span><span>${{ number_format($cotizacion->subtotal, 2) }}</span></div>
+      <div class="row"><span>Subtotal:</span><span>{{ $cfgSimbolo }}{{ number_format($cotizacion->subtotal, 2) }}</span></div>
       @if($descuento > 0)
-      <div class="row"><span>Descuento:</span><span style="color:#c0392b">-${{ number_format($descuento, 2) }}</span></div>
+      <div class="row"><span>Descuento:</span><span style="color:#c0392b">-{{ $cfgSimbolo }}{{ number_format($descuento, 2) }}</span></div>
       @endif
-      <div class="row"><span>Base gravada (sin IVA):</span><span>${{ number_format($base, 2) }}</span></div>
-      <div class="row"><span>IVA 13% (incluido):</span><span>${{ number_format($iva, 2) }}</span></div>
-      <div class="row total"><span>TOTAL:</span><span>${{ number_format($total, 2) }}</span></div>
+      <div class="row"><span>Base gravada (sin IVA):</span><span>{{ $cfgSimbolo }}{{ number_format($base, 2) }}</span></div>
+      <div class="row"><span>IVA {{ $ivaPct }}% (incluido):</span><span>{{ $cfgSimbolo }}{{ number_format($iva, 2) }}</span></div>
+      <div class="row total" style="border-top-color:{{ $cfgColor }}"><span>TOTAL:</span><span>{{ $cfgSimbolo }}{{ number_format($total, 2) }}</span></div>
     </div>
   </div>
+
+  @if(($config['pdf_mostrar_bancos'] ?? '1') === '1' && (!empty($config['banco1_numero']) || !empty($config['banco2_numero'])))
+    <div class="notes-box" style="border-left-color:{{ $cfgColor }};background:#f8fafc">
+      <strong>Cuentas para transferencia:</strong><br>
+      @if(!empty($config['banco1_numero']))
+        {{ $config['banco1_nombre'] ?? 'Banco 1' }} ({{ $config['banco1_tipo'] ?? 'Corriente' }}): <strong>{{ $config['banco1_numero'] }}</strong><br>
+      @endif
+      @if(!empty($config['banco2_numero']))
+        {{ $config['banco2_nombre'] ?? 'Banco 2' }} ({{ $config['banco2_tipo'] ?? 'Ahorros' }}): <strong>{{ $config['banco2_numero'] }}</strong>
+      @endif
+    </div>
+  @endif
 
   @if($cotizacion->notas)
   <div class="notes-box">
@@ -191,7 +219,7 @@
   </div>
 
   <div class="doc-footer">
-    {{ $config['nombre_negocio'] ?? 'DigitalsPos' }} · Cotización generada por el sistema el {{ now()->format('d/m/Y H:i') }}
+    {{ $config['nombre_negocio'] ?? 'Apex Technology' }} &middot; {{ $config['pie_documento'] ?? ('Cotización generada por el sistema el ' . now()->format('d/m/Y H:i')) }}
   </div>
 </div>
 
