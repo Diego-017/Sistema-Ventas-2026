@@ -20,6 +20,13 @@ class AuthController extends Controller
 
         if ($user && password_verify($request->password, $user->password)) {
             $request->session()->regenerate();
+
+            // Trazabilidad del acceso para el directorio de personal.
+            $user->forceFill([
+                'ultima_conexion' => now(),
+                'ultima_ip'       => $request->ip(),
+            ])->save();
+
             session(['user_id' => $user->id, 'user' => $user->toArray()]);
             return redirect()->route('dashboard');
         }

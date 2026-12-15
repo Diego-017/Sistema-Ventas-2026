@@ -47,7 +47,9 @@
         $stockBajoCount   = \App\Models\Producto::activo()->lowStock()->count();
         $creditosVencidos = \App\Models\Credito::where('estado','vencido')->count();
         $cajaAbiertaNav   = \App\Models\Caja::abierta();
-        $esAdmin          = session('user.rol') === 'admin';
+        $authU            = request()->attributes->get('authUser') ?: \App\Models\Usuario::find(session('user_id'));
+        $esAdmin          = $authU ? $authU->rol === 'admin' : ((session('user')['rol'] ?? session('user.rol')) === 'admin');
+        $can              = fn (...$perms) => $authU ? $authU->tieneAlgunPermiso($perms) : false;
 
         // Determina qué grupo debe abrirse automáticamente según la ruta activa
         $openVentas      = request()->routeIs(['ventas.*']);
@@ -239,7 +241,7 @@
         </div></div>
       </div>
 
-      @if($esAdmin)
+      @if($can('reportes','reportes_exportar','costos','inventario'))
       {{-- REPORTES --}}
       <div class="nav-group {{ $openReportes ? 'open':'' }}" data-group="reportes">
         <button type="button" class="nav-group-header {{ $openReportes ? 'active':'' }}" onclick="toggleNavGroup(this)">
