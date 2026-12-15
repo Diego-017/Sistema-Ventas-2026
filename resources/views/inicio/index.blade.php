@@ -273,8 +273,8 @@ html.dark-mode .caja-live-item, body.dark-mode .caja-live-item {
         <i class="fa-solid fa-folder-open" style="color:#eab308"></i> Contenido del Sistema
       </a>
 
-      <a href="{{ route('reportes.estadisticas') }}" class="btn btn-primary" style="display:flex; align-items:center; gap:6px; font-weight:700">
-        <i class="fa-solid fa-chart-pie"></i> Ver Gráficas y Estadísticas
+      <a href="{{ route('reportes.index') }}" class="btn btn-primary" style="display:flex; align-items:center; gap:6px; font-weight:700">
+        <i class="fa-solid fa-chart-pie"></i> Ver Reportes y Estadísticas
       </a>
     @endif
 
@@ -401,7 +401,7 @@ html.dark-mode .caja-live-item, body.dark-mode .caja-live-item {
           <button type="button" class="dash-tab-btn active" onclick="switchChartMode('comparativa', this)">Ventas vs. Compras</button>
           <button type="button" class="dash-tab-btn" onclick="switchChartMode('margen', this)">Margen Neto</button>
         </div>
-        <a href="{{ route('reportes.estadisticas') }}" style="font-size:0.8rem; font-weight:700; color:#2563eb; text-decoration:none">
+        <a href="{{ route('reportes.index') }}" style="font-size:0.8rem; font-weight:700; color:#2563eb; text-decoration:none">
           Analítica <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.7rem"></i>
         </a>
       </div>

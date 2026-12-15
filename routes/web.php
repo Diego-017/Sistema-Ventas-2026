@@ -169,13 +169,17 @@ Route::patch('/inventario/stock-lote/{id}',       [InventarioController::class, 
     // ── REPORTES ─────────────────────────────────────────────────
         Route::get('/reportes/estadisticas', [ReporteController::class, 'estadisticas'])->name('reportes.estadisticas');
     Route::get('/reportes',              [ReporteController::class, 'index'])->name('reportes.index');
+    Route::get('/reportes/imprimir',     [ReporteController::class, 'imprimir'])->name('reportes.imprimir');
     Route::get('/reportes/exportar',     [ReporteController::class, 'exportCsv'])->name('reportes.exportar');
+    Route::get('/reportes/resumen-mensual/csv', [ReporteController::class, 'exportResumenCsv'])->name('reportes.resumen.csv');
     Route::get('/reportes/hoja-conteo/pdf', fn() => redirect()->route('inventario.hoja_conteo.pdf'))->name('reportes.hoja_conteo.pdf');
     Route::get('/reportes/hoja-conteo',     fn() => redirect()->route('inventario.hoja_conteo'))->name('reportes.hoja_conteo');
     Route::get('/reportes/kardex',                [ReporteController::class, 'kardexBuscar'])->name('reportes.kardex.buscar');
-        Route::get('/reportes/kardex/{id}/pdf',        [ReporteController::class, 'kardexPdf'])->name('reportes.kardex.pdf');
-    Route::get('/reportes/kardex/{id}/excel',      [ReporteController::class, 'kardexExcel'])->name('reportes.kardex.excel');
-    Route::get('/reportes/kardex/{id}',            [ReporteController::class, 'kardex'])->name('reportes.kardex');
+    Route::get('/reportes/kardex/export/csv',     [ReporteController::class, 'kardexCsv'])->name('reportes.kardex.csv');
+    Route::get('/reportes/kardex/export/pdf',     [ReporteController::class, 'kardexPdf'])->name('reportes.kardex.pdf');
+    Route::get('/reportes/kardex/{id}/pdf',       [ReporteController::class, 'kardexDetallePdf'])->name('reportes.kardex.detalle_pdf');
+    Route::get('/reportes/kardex/{id}/excel',     [ReporteController::class, 'kardexExcel'])->name('reportes.kardex.excel');
+    Route::get('/reportes/kardex/{id}',           [ReporteController::class, 'kardex'])->name('reportes.kardex');
 
     // ── ADMIN ─────────────────────────────────────────────────────
     Route::get('/usuarios',               [UsuarioController::class, 'index'])->name('usuarios.index');
