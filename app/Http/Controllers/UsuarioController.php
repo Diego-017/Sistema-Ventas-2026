@@ -89,7 +89,7 @@ class UsuarioController extends Controller
         $request->validate([
             'nombre'         => 'required|string|max:100',
             'email'          => 'required|email|max:150|unique:usuarios,email',
-            'rol'            => ['required', Rule::in(array_keys(Permisos::ROLES))],
+            'rol'            => ['nullable', Rule::in(array_keys(Permisos::ROLES))],
             'telefono'       => 'nullable|string|max:50',
             'cargo'          => 'nullable|string|max:120',
             'direccion'      => 'nullable|string|max:255',
@@ -104,6 +104,8 @@ class UsuarioController extends Controller
             'permisos.*'     => ['string', Rule::in(array_keys(Permisos::LISTA))],
         ]);
 
+        $rol = $request->filled('rol') ? (string) $request->rol : 'vendedor';
+
         $passwordPlano = $request->filled('password')
             ? (string) $request->password
             : Str::password(10, symbols: true);
@@ -112,10 +114,10 @@ class UsuarioController extends Controller
             'nombre'         => $request->nombre,
             'email'          => $request->email,
             'password'       => bcrypt($passwordPlano),
-            'rol'            => $request->rol,
+            'rol'            => $rol,
             'activo'         => 1,
             'telefono'       => $request->telefono,
-            'cargo'          => $request->cargo ?: Permisos::etiquetaRol((string) $request->rol),
+            'cargo'          => $request->cargo ?: Permisos::etiquetaRol($rol),
             'direccion'      => $request->direccion,
             'notas'          => $request->notas,
             'sucursal'       => $request->sucursal ?: 'Apex Technology · Matriz',
@@ -150,7 +152,7 @@ class UsuarioController extends Controller
         $request->validate([
             'nombre'         => 'required|string|max:100',
             'email'          => ['required', 'email', 'max:150', Rule::unique('usuarios', 'email')->ignore($id)],
-            'rol'            => ['required', Rule::in(array_keys(Permisos::ROLES))],
+            'rol'            => ['nullable', Rule::in(array_keys(Permisos::ROLES))],
             'telefono'       => 'nullable|string|max:50',
             'cargo'          => 'nullable|string|max:120',
             'direccion'      => 'nullable|string|max:255',
@@ -165,12 +167,14 @@ class UsuarioController extends Controller
             'permisos.*'     => ['string', Rule::in(array_keys(Permisos::LISTA))],
         ]);
 
+        $rol = $request->filled('rol') ? (string) $request->rol : (string) $user->rol;
+
         $data = [
             'nombre'         => $request->nombre,
             'email'          => $request->email,
-            'rol'            => $request->rol,
+            'rol'            => $rol,
             'telefono'       => $request->telefono,
-            'cargo'          => $request->cargo ?: Permisos::etiquetaRol((string) $request->rol),
+            'cargo'          => $request->cargo ?: Permisos::etiquetaRol($rol),
             'direccion'      => $request->direccion,
             'notas'          => $request->notas,
             'sucursal'       => $request->sucursal,
@@ -243,14 +247,6 @@ class UsuarioController extends Controller
 
         $rol     = (string) $request->rol;
         $permiso = (string) $request->permiso;
-
-        if ($rol === 'admin') {
-            return response()->json([
-                'ok'      => true,
-                'activo'  => true,
-                'mensaje' => 'El rol Administrador mantiene control completo.',
-            ]);
-        }
 
         $fila = \App\Models\RolPermiso::firstOrNew(['rol' => $rol, 'permiso' => $permiso]);
         $fila->activo = $fila->exists ? !$fila->activo : !in_array($permiso, Permisos::plantilla($rol), true);

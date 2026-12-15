@@ -485,7 +485,7 @@ html.dark-mode .um-perm{background:#101c2f}
     <div class="um-tab-pane" id="umPaneMatriz" hidden>
       <div class="um-matriz-head">
         <h3>Matriz Operativa por Rol</h3>
-        <p>Haz clic en cualquier permiso para ajustar la plantilla base de nuevos usuarios (el rol Administrador mantiene control completo).</p>
+        <p>Haz clic en cualquier permiso para activarlo o quitarlo. El cambio se guarda automáticamente para la plantilla del rol.</p>
       </div>
       <div class="um-table-wrap">
         <table class="um-table um-matriz" id="umMatriz">
@@ -511,14 +511,13 @@ html.dark-mode .um-perm{background:#101c2f}
                 @foreach($rolesMatriz as $rol)
                   @php
                     $activo = (bool) ($matriz[$rol][$clave] ?? false);
-                    $bloqueado = $rol === 'admin';
                   @endphp
                   <td>
                     <button type="button"
-                            class="um-check {{ $activo ? '' : 'off' }} {{ $bloqueado ? 'locked' : '' }}"
+                            class="um-check {{ $activo ? '' : 'off' }}"
                             data-rol="{{ $rol }}" data-permiso="{{ $clave }}"
                             data-activo="{{ $activo ? 1 : 0 }}"
-                            @if($bloqueado) title="El rol Administrador mantiene control completo" @else title="Alternar permiso" @endif>
+                            title="Clic para activar o quitar este permiso">
                       <i class="fa-solid fa-{{ $activo ? 'check' : 'xmark' }}"></i>
                     </button>
                   </td>
@@ -551,9 +550,9 @@ html.dark-mode .um-perm{background:#101c2f}
       </div>
     @endif
 
-    <form id="umForm" method="POST" action="{{ route('usuarios.guardar') }}">
+    <form id="umForm" method="POST" action="{{ route('usuarios.guardar') }}" novalidate>
       @csrf
-      <input type="hidden" name="_method" value="POST" id="umFormMethod" disabled>
+      <input type="hidden" name="_method" value="PUT" id="umFormMethod" disabled>
       <input type="hidden" name="_modal" value="{{ old('_modal', 'crear') }}" id="umFormModal">
       <input type="hidden" name="permisos_present" value="1">
 
@@ -664,7 +663,7 @@ html.dark-mode .um-perm{background:#101c2f}
           </div>
         </div>
         @php
-          $permisosPorModulo = collect($permisos)->groupBy('modulo');
+          $permisosPorModulo = collect($permisos)->groupBy('modulo', true);
         @endphp
         @foreach($permisosPorModulo as $modulo => $items)
           <div class="um-perm-group">
@@ -700,13 +699,13 @@ html.dark-mode .um-perm{background:#101c2f}
       <button type="button" class="um-modal-x" onclick="umCerrar('umModalSeguridad')" aria-label="Cerrar">&times;</button>
     </div>
 
-    <form id="umSegForm" method="POST" action="">
+    <form id="umSegForm" method="POST" action="" novalidate>
       @csrf
       <div class="um-modal-body">
         <div class="um-field">
           <label>Nuevo PIN rápido POS (4–6 dígitos)</label>
           <div class="um-input-group">
-            <input type="text" name="pin" id="umSegPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" required>
+            <input type="text" name="pin" id="umSegPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
             <button type="button" class="um-mini" onclick="umGenerarPin('umSegPin')"><i class="fa-solid fa-rotate"></i> Aleatorio</button>
           </div>
         </div>
@@ -954,10 +953,6 @@ html.dark-mode .um-perm{background:#101c2f}
   /* ── Matriz de permisos por rol ──────────────────────── */
   document.querySelectorAll('#umMatriz .um-check').forEach(btn => {
     btn.addEventListener('click', async () => {
-      if (btn.classList.contains('locked')) {
-        umToast('El rol Administrador mantiene control completo.', true);
-        return;
-      }
       btn.disabled = true;
       try {
         const res = await fetch('{{ route('usuarios.permisos_rol') }}', {
@@ -1006,7 +1001,23 @@ html.dark-mode .um-perm{background:#101c2f}
     }).catch(() => umToast('Error al comunicar con el servidor.', true));
   }
 
+  function validarForm() {
+    const nombre = document.getElementById('umNombre').value.trim();
+    const email = document.getElementById('umEmail').value.trim();
+    if (!nombre) { umToast('Escribe al menos el nombre del usuario.', true); document.getElementById('umNombre').focus(); return false; }
+    if (!email) { umToast('Escribe el correo de acceso del usuario.', true); document.getElementById('umEmail').focus(); return false; }
+    const pin = document.getElementById('umPin').value.trim();
+    if (pin && !/^\d{4,6}$/.test(pin)) { umToast('El PIN debe tener entre 4 y 6 dígitos (o déjalo vacío).', true); document.getElementById('umPin').focus(); return false; }
+    const pass = document.getElementById('umPassword').value;
+    if (pass && pass.length < 6) { umToast('La contraseña debe tener al menos 6 caracteres (o déjala vacía).', true); document.getElementById('umPassword').focus(); return false; }
+    return true;
+  }
+
   form.addEventListener('submit', function (e) {
+    if (!validarForm()) {
+      e.preventDefault();
+      return;
+    }
     if (!editando) return; // El alta se envía de forma tradicional para mostrar la clave temporal.
     e.preventDefault();
     enviarFormulario(form, () => {
@@ -1018,6 +1029,12 @@ html.dark-mode .um-perm{background:#101c2f}
 
   segForm.addEventListener('submit', function (e) {
     e.preventDefault();
+    const pin = document.getElementById('umSegPin').value.trim();
+    if (!/^\d{4,6}$/.test(pin)) {
+      umToast('El PIN debe tener entre 4 y 6 dígitos.', true);
+      document.getElementById('umSegPin').focus();
+      return;
+    }
     enviarFormulario(segForm, () => {
       umCerrar('umModalSeguridad');
       umToast('PIN rápido y clave de acceso actualizados.');
