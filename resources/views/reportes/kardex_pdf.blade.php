@@ -78,20 +78,11 @@
 </div>
 
 <div class="pdf-container">
-  <div class="pdf-header">
-    <div>
-      <div class="brand-title">{{ $config['nombre_negocio'] ?? 'DIGITALSPOS' }}</div>
-      <div class="brand-sub">
-        {{ $config['direccion'] ?? 'Sistema de inventario y ventas' }}
-        @if(!empty($config['telefono'])) · Tel. {{ $config['telefono'] }} @endif
-      </div>
-    </div>
-    <div class="doc-box">
-      <div class="doc-title">Reporte de Kardex</div>
-      <div class="doc-period">PERÍODO: {{ $desde->format('d/m/Y') }} AL {{ $hasta->format('d/m/Y') }}</div>
-      <div class="doc-code">Emitido: {{ now()->format('d/m/Y H:i') }} · {{ $periodoLabel }}</div>
-    </div>
-  </div>
+  @include('partials.pdf_header', [
+    'titulo' => 'REPORTE DE KARDEX',
+    'subtituloDoc' => 'PERÍODO: ' . $desde->format('d/m/Y') . ' AL ' . $hasta->format('d/m/Y'),
+    'extraDoc' => 'Emitido: ' . now()->format('d/m/Y H:i') . ' · ' . $periodoLabel,
+  ])
 
   <div class="meta-bar">
     <span><b>{{ $esGlobal ? 'ALCANCE:' : 'PRODUCTO:' }}</b> {{ strtoupper($titulo) }}</span>

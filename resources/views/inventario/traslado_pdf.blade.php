@@ -44,16 +44,11 @@
 </div>
 
 <div class="pdf-container">
-  <div class="pdf-header">
-    <div>
-      <div class="brand-title">{{ $config['nombre_negocio'] ?? 'DIGITALSPOS' }}</div>
-      <div style="font-size:10px; color:#64748b">{{ $config['eslogan'] ?? 'Control de Inventario y Mercadería' }}</div>
-    </div>
-    <div class="doc-info">
-      <div class="doc-title">TRASLADO No {{ $traslado->id }}</div>
-      <div class="doc-date">Fecha de impresión {{ now()->format('d/m/Y H:i') }}</div>
-    </div>
-  </div>
+  @include('partials.pdf_header', [
+    'subtitulo' => 'Control de Inventario y Mercadería',
+    'titulo' => 'TRASLADO No ' . $traslado->id,
+    'extraDoc' => 'Fecha de impresión ' . now()->format('d/m/Y H:i'),
+  ])
 
   <div class="meta-grid">
     <div class="meta-card">

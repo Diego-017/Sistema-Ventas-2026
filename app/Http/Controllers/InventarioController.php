@@ -76,6 +76,51 @@ class InventarioController extends Controller
         ));
     }
 
+    public function stockPdf(Request $request)
+    {
+        $sort = (string) $request->input('sort', 'nombre');
+        $dir  = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $query = Producto::activo()
+            ->with(['categoria', 'proveedor'])
+            ->select('productos.*');
+
+        if ($request->filled('q')) {
+            $query->search($request->input('q'));
+        }
+        if ($request->filled('categoria_id')) {
+            $query->where('categoria_id', $request->input('categoria_id'));
+        }
+        if ($request->filled('proveedor_id')) {
+            $query->where('proveedor_id', $request->input('proveedor_id'));
+        }
+
+        switch ($sort) {
+            case 'categoria':
+                $query->orderBy(Categoria::select('nombre')->whereColumn('categorias.id', 'productos.categoria_id'), $dir);
+                break;
+            case 'costo':
+                $query->orderBy('precio_compra', $dir);
+                break;
+            case 'unidad':
+                $query->orderBy('unidad', $dir);
+                break;
+            case 'existencia':
+                $query->orderBy('stock', $dir);
+                break;
+            case 'id':
+                $query->orderBy('id', $dir);
+                break;
+            default:
+                $query->orderBy('nombre', $dir);
+        }
+
+        $productos = $query->get();
+        $config    = Configuracion::all_config();
+
+        return view('inventario.stock_pdf', compact('productos', 'config'));
+    }
+
     // ── Consulta de Stock por Lote ───────────────────────────
     public function stockLote(Request $request)
     {
@@ -159,6 +204,62 @@ class InventarioController extends Controller
         return view('inventario.stock_lote', compact(
             'lotes', 'categorias', 'subcategorias', 'sucursales', 'perPage', 'sort', 'dir'
         ));
+    }
+
+    public function stockLotePdf(Request $request)
+    {
+        $sort = (string) $request->input('sort', 'id');
+        $dir  = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $query = Lote::with(['producto.categoria', 'producto.subcategoria'])
+            ->where('cantidad_actual', '>', 0)
+            ->select('lotes.*');
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('lotes.numero_lote', 'like', "%{$q}%")
+                  ->orWhereHas('producto', function ($p) use ($q) {
+                      $p->where('nombre', 'like', "%{$q}%")
+                        ->orWhere('sku', 'like', "%{$q}%")
+                        ->orWhere('codigo_barras', 'like', "%{$q}%")
+                        ->orWhere('codigo_barras2', 'like', "%{$q}%");
+                  });
+            });
+        }
+        if ($request->filled('categoria_id')) {
+            $cat = $request->input('categoria_id');
+            $query->whereHas('producto', fn ($p) => $p->where('categoria_id', $cat));
+        }
+        if ($request->filled('subcategoria_id')) {
+            $sub = $request->input('subcategoria_id');
+            $query->whereHas('producto', fn ($p) => $p->where('subcategoria_id', $sub));
+        }
+
+        switch ($sort) {
+            case 'nombre':
+                $query->orderBy(Producto::select('nombre')->whereColumn('productos.id', 'lotes.producto_id'), $dir);
+                break;
+            case 'categoria':
+                $query->orderByRaw("(SELECT c.nombre FROM categorias c INNER JOIN productos p ON p.categoria_id = c.id WHERE p.id = lotes.producto_id LIMIT 1) {$dir}");
+                break;
+            case 'costo':
+                $query->orderBy('lotes.costo_unitario', $dir);
+                break;
+            case 'unidad':
+                $query->orderBy(Producto::select('unidad')->whereColumn('productos.id', 'lotes.producto_id'), $dir);
+                break;
+            case 'existencia':
+                $query->orderBy('lotes.cantidad_actual', $dir);
+                break;
+            default:
+                $query->orderBy('lotes.id', $dir);
+        }
+
+        $lotes  = $query->get();
+        $config = Configuracion::all_config();
+
+        return view('inventario.stock_lote_pdf', compact('lotes', 'config'));
     }
 
     // ── Modificar existencia / costo de un lote ──────────────

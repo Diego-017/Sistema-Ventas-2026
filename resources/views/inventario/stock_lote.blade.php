@@ -235,7 +235,13 @@ html.dark-mode .slt-btn-cancel, body.dark-mode .slt-btn-cancel { background: #33
 </div>
 
 <div class="slt-card">
-  <div class="slt-title-bar">Consultar Stock</div>
+  <div class="slt-title-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <span>Consultar Stock</span>
+    <a href="{{ route('inventario.stock_lote.pdf', request()->query()) }}" target="_blank"
+       style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:5px 12px;border-radius:6px;font-size:0.82rem;font-weight:700;text-decoration:none">
+      <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+    </a>
+  </div>
 
   {{-- FILTROS --}}
   <form method="GET" action="{{ route('inventario.stock_lote') }}" class="slt-filter-area" id="sltForm">

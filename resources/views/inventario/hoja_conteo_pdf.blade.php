@@ -53,16 +53,11 @@
 </div>
 
 <div class="pdf-container">
-  <div class="pdf-header">
-    <div>
-      <div class="brand-title">{{ $config['nombre_negocio'] ?? 'DIGITALSPOS' }}</div>
-      <div style="font-size:9.5px; color:#64748b">{{ $config['eslogan'] ?? 'Control y Auditoría de Stock' }}</div>
-    </div>
-    <div class="doc-title">
-      <div>REPORTE DE INVENTARIO</div>
-      <div class="doc-sub">HOJA DE CONTEO FÍSICO</div>
-    </div>
-  </div>
+  @include('partials.pdf_header', [
+    'subtitulo' => 'Control y Auditoría de Stock',
+    'titulo' => 'REPORTE DE INVENTARIO',
+    'subtituloDoc' => 'HOJA DE CONTEO FÍSICO',
+  ])
 
   <div class="meta-bar">
     <div><strong>Bodega:</strong> {{ $bodega }}</div>

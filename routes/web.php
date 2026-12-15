@@ -98,7 +98,9 @@ Route::middleware('auth.session')->group(function () {
         Route::patch('/inventario/compras/{id}/retransmitir', [CompraController::class, 'retransmitir'])->name('compras.retransmitir')->middleware('permiso:compras');
 
         Route::get('/inventario/stock',                  [InventarioController::class, 'stock'])->name('inventario.stock')->middleware('permiso:inventario,productos_ver');
+        Route::get('/inventario/stock/pdf',              [InventarioController::class, 'stockPdf'])->name('inventario.stock.pdf')->middleware('permiso:inventario,productos_ver');
         Route::get('/inventario/stock-lote',             [InventarioController::class, 'stockLote'])->name('inventario.stock_lote')->middleware('permiso:inventario,inventario_ajustar');
+        Route::get('/inventario/stock-lote/pdf',         [InventarioController::class, 'stockLotePdf'])->name('inventario.stock_lote.pdf')->middleware('permiso:inventario,inventario_ajustar');
         Route::patch('/inventario/stock-lote/{id}',       [InventarioController::class, 'updateLote'])->name('inventario.stock_lote.update')->middleware('permiso:inventario_ajustar');
         Route::get('/inventario/traslados/{id}/pdf',     [InventarioController::class, 'trasladoPdf'])->name('inventario.traslados.pdf')->middleware('permiso:inventario,inventario_ajustar');
         Route::get('/inventario/traslados',              [InventarioController::class, 'traslados'])->name('inventario.traslados')->middleware('permiso:inventario,inventario_ajustar');
