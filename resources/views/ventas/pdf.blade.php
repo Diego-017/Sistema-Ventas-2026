@@ -311,6 +311,12 @@
           {{ $letras }}
         </div>
 
+        @php
+          $opId = $venta->usuario_id ?? session('user_id') ?? 0;
+          $opMeta = json_decode((string) \App\Models\Configuracion::get('perfil_u' . $opId . '_meta', '{}'), true) ?: [];
+          $opDui = !empty($opMeta['dui']) ? $opMeta['dui'] : '0614-110682-101-6';
+          $opFirma = $opMeta['firma_data'] ?? '';
+        @endphp
         <table class="extension-table">
           <thead>
             <tr><th colspan="2" style="text-align:center; font-weight:bold">EXTENSIÓN</th></tr>
@@ -322,8 +328,14 @@
             </tr>
             <tr>
               <td><strong>No. Documento:</strong></td>
-              <td>0614-110682-101-6</td>
+              <td>{{ $opDui }}</td>
             </tr>
+            @if(!empty($opFirma) && str_starts_with($opFirma, 'data:image/'))
+            <tr>
+              <td><strong>Firma Entrega:</strong></td>
+              <td><img src="{{ $opFirma }}" alt="Firma operador" style="max-height:36px;max-width:150px;object-fit:contain;display:block"></td>
+            </tr>
+            @endif
             <tr>
               <td><strong>Nombre Recibe:</strong></td>
               <td>{{ $venta->cliente->nombre ?? 'Clientes Varios' }}</td>

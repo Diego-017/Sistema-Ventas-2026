@@ -8,6 +8,9 @@
     <p class="page-sub" style="color: #94a3b8; margin-top:4px">Visualización gráfica avanzada, métricas de rendimiento y tendencias comerciales</p>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+    <a href="{{ route('reportes.imprimir') }}" target="_blank" class="btn btn-primary" style="font-size:0.82rem; font-weight:700; padding:6px 12px; border-radius:8px; text-decoration:none">
+      <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+    </a>
     <div style="background:#1e2433; border:1px solid #334155; border-radius:8px; padding:4px; display:inline-flex; gap:4px">
       @foreach([7 => '7 Días', 15 => '15 Días', 30 => '30 Días', 90 => '3 Meses', 365 => '1 Año'] as $val => $lbl)
       <a href="{{ route('reportes.estadisticas', ['dias' => $val]) }}"

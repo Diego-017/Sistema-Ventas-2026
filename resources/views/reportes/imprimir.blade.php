@@ -193,22 +193,12 @@
 <div class="pdf-container">
 
   {{-- ══════════ PÁGINA 1: RESUMEN EJECUTIVO ══════════ --}}
-  <div class="pdf-header">
-    <div>
-      <div class="brand-title">{{ $brand }}</div>
-      <div class="brand-sub">
-        Sistema de inventario y ventas
-        @if(!empty($config['direccion'])) · {{ $config['direccion'] }} @endif
-        @if(!empty($config['telefono'])) · Tel. {{ $config['telefono'] }} @endif
-        @if(!empty($config['email_negocio'])) · {{ $config['email_negocio'] }} @endif
-      </div>
-    </div>
-    <div class="doc-box">
-      <div class="doc-title">Reporte de Gestión Comercial</div>
-      <div class="doc-period">PERÍODO: {{ $desde->format('d/m/Y') }} AL {{ $hasta->format('d/m/Y') }}</div>
-      <div class="doc-code">Emitido: {{ now()->format('d/m/Y H:i') }} · Código: {{ $docCode }}</div>
-    </div>
-  </div>
+  @include('partials.pdf_header', [
+    'subtitulo' => 'Sistema de inventario y ventas',
+    'titulo' => 'REPORTE DE GESTIÓN COMERCIAL',
+    'subtituloDoc' => 'PERÍODO: ' . $desde->format('d/m/Y') . ' AL ' . $hasta->format('d/m/Y'),
+    'extraDoc' => 'Emitido: ' . now()->format('d/m/Y H:i') . ' · Código: ' . $docCode,
+  ])
 
   <div class="meta-bar">
     <span><b>PERÍODO:</b> {{ $periodoLabel }}</span>
@@ -629,16 +619,13 @@
     <b>Trazabilidad:</b> el detalle de existencias y movimientos de cada producto puede consultarse en el módulo Kardex. Los enlaces directos a productos, categorías y vendedores están disponibles en la versión interactiva del reporte.
   </div>
 
-  <div class="firmas">
-    <div><div class="line">Elaborado por: {{ session('user.nombre', 'Administrador') }}</div></div>
+  <div class="firmas" style="align-items:end">
+    <div>@include('partials.pdf_op_sig', ['label' => 'Elaborado por: ' . session('user.nombre', 'Administrador')])</div>
     <div><div class="line">Revisado por: Auditoría Comercial</div></div>
     <div><div class="line">Autorizado por: Gerencia General</div></div>
   </div>
 
-  <div class="doc-footer">
-    <span>Reporte de Gestión Comercial · {{ $desde->format('d/m/Y') }} al {{ $hasta->format('d/m/Y') }} · {{ $bodega === 'todas' ? 'Todas las bodegas' : $bodega }}</span>
-    <span>Documento generado automáticamente por {{ $brand }}</span>
-  </div>
+  @include('partials.pdf_footer')
 
 </div>
 

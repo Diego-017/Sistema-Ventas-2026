@@ -24,8 +24,9 @@ Route::middleware('auth.session')->group(function () {
     Route::get('/contenido-sistema', [DashboardController::class, 'contenidoSistema'])->name('dashboard.contenido');
 
     // Perfil (cualquier usuario autenticado y activo)
-    Route::get('/perfil',  [AuthController::class, 'perfil'])->name('perfil');
-    Route::post('/perfil', [AuthController::class, 'actualizarPerfil'])->name('perfil.update');
+    Route::get('/perfil',                  [AuthController::class, 'perfil'])->name('perfil');
+    Route::post('/perfil',                 [AuthController::class, 'actualizarPerfil'])->name('perfil.update');
+    Route::get('/perfil/exportar-ventas',  [AuthController::class, 'exportarMisVentas'])->name('perfil.exportar_ventas');
 
     // ── VENTAS / POS ────────────────────────────────────────────
     Route::middleware('permiso:facturar,ventas_ver,anulaciones,descuentos,reportes')->group(function () {
@@ -58,6 +59,7 @@ Route::middleware('auth.session')->group(function () {
     Route::middleware('permiso:productos_ver,productos,productos_eliminar,inventario')->group(function () {
         Route::get('/productos',             [ProductoController::class, 'index'])->name('productos.index')->middleware('permiso:productos_ver,productos,inventario');
         Route::get('/productos/catalogo',    [ProductoController::class, 'catalogo'])->name('productos.catalogo')->middleware('permiso:productos_ver,productos,inventario');
+        Route::get('/productos/catalogo/pdf',[ProductoController::class, 'catalogoPdf'])->name('productos.catalogo.pdf')->middleware('permiso:productos_ver,productos,inventario');
         Route::get('/productos/buscar',      [ProductoController::class, 'search'])->name('productos.buscar')->middleware('permiso:productos_ver,productos,facturar,compras,inventario,cotizaciones');
         Route::get('/productos/crear',       [ProductoController::class, 'create'])->name('productos.crear')->middleware('permiso:productos');
         Route::post('/productos',            [ProductoController::class, 'store'])->name('productos.guardar')->middleware('permiso:productos');

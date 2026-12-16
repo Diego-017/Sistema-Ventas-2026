@@ -202,11 +202,12 @@
     </tfoot>
   </table>
 
-  <div class="firmas">
-    <div><div class="line">Elaborado por: {{ session('user.nombre', 'Administrador') }}</div></div>
+  <div class="firmas" style="align-items:end">
+    <div>@include('partials.pdf_op_sig', ['label' => 'Elaborado por: ' . session('user.nombre', 'Administrador')])</div>
     <div><div class="line">Revisado por: Auditor de Inventario</div></div>
     <div><div class="line">Autorizado por: Gerencia General</div></div>
   </div>
+  @include('partials.pdf_footer')
 </div>
 
 </body>

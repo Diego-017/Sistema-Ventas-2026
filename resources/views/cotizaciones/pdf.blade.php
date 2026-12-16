@@ -213,9 +213,20 @@
     La conversión a venta está sujeta a disponibilidad de inventario y confirmación del cliente.
   </div>
 
-  <div class="signatures">
+  @php
+    $cotOpId = $cotizacion->usuario_id ?? session('user_id') ?? 0;
+    $cotOpMeta = json_decode((string) \App\Models\Configuracion::get('perfil_u' . $cotOpId . '_meta', '{}'), true) ?: [];
+    $cotOpFirma = $cotOpMeta['firma_data'] ?? '';
+    $cotOpDui = $cotOpMeta['dui'] ?? '';
+  @endphp
+  <div class="signatures" style="align-items:end">
     <div class="sig-line">Firma del Cliente</div>
-    <div class="sig-line">{{ $cotizacion->usuario->nombre ?? 'Vendedor' }} — Vendedor</div>
+    <div style="text-align:center">
+      @if(!empty($cotOpFirma) && str_starts_with($cotOpFirma, 'data:image/'))
+        <img src="{{ $cotOpFirma }}" alt="Firma vendedor" style="max-height:46px;max-width:170px;object-fit:contain;margin-bottom:4px">
+      @endif
+      <div class="sig-line">{{ $cotizacion->usuario->nombre ?? 'Vendedor' }} — Vendedor @if($cotOpDui) &middot; Doc: {{ $cotOpDui }} @endif</div>
+    </div>
   </div>
 
   <div class="doc-footer">

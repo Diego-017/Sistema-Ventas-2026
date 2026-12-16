@@ -232,6 +232,20 @@
       </div>
     @endif
 
+    @php
+      $tkOpId = $venta->usuario_id ?? ($venta->usuario->id ?? session('user_id') ?? 0);
+      $tkOpMeta = json_decode((string) \App\Models\Configuracion::get('perfil_u' . $tkOpId . '_meta', '{}'), true) ?: [];
+      $tkOpFirma = $tkOpMeta['firma_data'] ?? '';
+      $tkOpDui = $tkOpMeta['dui'] ?? '';
+    @endphp
+    @if(!empty($tkOpFirma) && str_starts_with($tkOpFirma, 'data:image/'))
+      <div class="sep"></div>
+      <div class="center">
+        <img src="{{ $tkOpFirma }}" alt="Firma" style="max-height:34px;max-width:130px;object-fit:contain;filter:grayscale(100%) contrast(140%)">
+        <div class="small muted">Entrega: {{ $venta->usuario->nombre ?? 'Operador' }}@if($tkOpDui) · Doc: {{ $tkOpDui }}@endif</div>
+      </div>
+    @endif
+
     <div class="sep"></div>
     <div class="center bold">{{ $config['ticket_pie'] ?? '¡Gracias por su compra!' }}</div>
     <div class="center small muted" style="margin-top:4px">{{ $config['nombre_negocio'] ?? 'DigitalsPos' }}</div>

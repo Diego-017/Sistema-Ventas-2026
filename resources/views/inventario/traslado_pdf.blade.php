@@ -105,11 +105,9 @@
     </tbody>
   </table>
 
-  <div style="margin-top:50px; display:grid; grid-template-columns:1fr 1fr; gap:50px; text-align:center; font-size:10px; color:#475569">
+  <div style="margin-top:50px; display:grid; grid-template-columns:1fr 1fr; gap:50px; text-align:center; font-size:10px; color:#475569; align-items:end">
     <div>
-      <div style="border-top:1px solid #94a3b8; padding-top:6px; margin:0 30px">
-        Firma Responsable Sucursal Origen
-      </div>
+      @include('partials.pdf_op_sig', ['uid' => $traslado->usuario_id ?? session('user_id'), 'label' => 'Firma Responsable Sucursal Origen'])
     </div>
     <div>
       <div style="border-top:1px solid #94a3b8; padding-top:6px; margin:0 30px">
@@ -117,6 +115,7 @@
       </div>
     </div>
   </div>
+  @include('partials.pdf_footer')
 </div>
 
 </body>

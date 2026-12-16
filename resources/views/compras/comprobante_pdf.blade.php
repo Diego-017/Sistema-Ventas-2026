@@ -140,8 +140,19 @@
     </div>
   @endif
 
-  <div class="signatures">
-    <div class="sig-line">Firma Responsable de Almacén / Compras</div>
+  @php
+    $cmpOpId = $compra->usuario_id ?? session('user_id') ?? 0;
+    $cmpOpMeta = json_decode((string) \App\Models\Configuracion::get('perfil_u' . $cmpOpId . '_meta', '{}'), true) ?: [];
+    $cmpOpFirma = $cmpOpMeta['firma_data'] ?? '';
+    $cmpOpDui = $cmpOpMeta['dui'] ?? '';
+  @endphp
+  <div class="signatures" style="align-items:end">
+    <div style="text-align:center">
+      @if(!empty($cmpOpFirma) && str_starts_with($cmpOpFirma, 'data:image/'))
+        <img src="{{ $cmpOpFirma }}" alt="Firma responsable" style="max-height:46px;max-width:170px;object-fit:contain;margin-bottom:4px">
+      @endif
+      <div class="sig-line">Firma Responsable de Almacén / Compras @if($cmpOpDui) &middot; Doc: {{ $cmpOpDui }} @endif</div>
+    </div>
     <div class="sig-line">Firma del Proveedor / Entregado por</div>
   </div>
 

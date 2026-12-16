@@ -142,6 +142,47 @@ class ProductoController extends Controller
         return view('productos.catalogo', compact('productos', 'resumen', 'categorias'));
     }
 
+    public function catalogoPdf(Request $request)
+    {
+        $query = Producto::activo()->with(['categoria', 'subcategoria']);
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($b) use ($q) {
+                $b->where('nombre', 'like', "%{$q}%")
+                  ->orWhere('sku', 'like', "%{$q}%")
+                  ->orWhere('codigo_barras', 'like', "%{$q}%")
+                  ->orWhere('codigo_barras2', 'like', "%{$q}%");
+            });
+        }
+        if ($request->filled('categoria_id')) {
+            $query->where('categoria_id', $request->input('categoria_id'));
+        }
+        switch ($request->input('estado')) {
+            case 'agotado':
+                $query->where('stock', '<=', 0);
+                break;
+            case 'bajo':
+                $query->where('stock', '>', 0)->whereColumn('stock', '<=', 'stock_minimo');
+                break;
+            case 'disponible':
+                $query->whereColumn('stock', '>', 'stock_minimo');
+                break;
+        }
+        switch ($request->input('orden')) {
+            case 'nombre':      $query->orderBy('nombre'); break;
+            case 'precio_asc':  $query->orderBy('precio_venta'); break;
+            case 'precio_desc': $query->orderByDesc('precio_venta'); break;
+            case 'actualizado': $query->orderByDesc('updated_at'); break;
+            default:            $query->orderByDesc('created_at');
+        }
+
+        $productos = $query->get();
+        $config    = \App\Models\Configuracion::all_config();
+
+        return view('productos.catalogo_pdf', compact('productos', 'config'));
+    }
+
     public function create()
     {
         // Permitido para admin y vendedor
