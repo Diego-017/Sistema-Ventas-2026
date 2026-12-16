@@ -182,6 +182,10 @@ Route::middleware('auth.session')->group(function () {
         Route::get('/caja/corte-admin',      [CajaController::class, 'administrarCorte'])->name('caja.administrar_corte')->middleware('permiso:caja_cortes,caja_historial');
         Route::get('/caja/apertura',         [CajaController::class, 'formApertura'])->name('caja.form_apertura')->middleware('permiso:caja_abrir');
         Route::get('/caja/corte-x/{id}',     [CajaController::class, 'corteX'])->name('caja.corte_x')->middleware('permiso:caja_cortes');
+        Route::get('/caja/realizar-corte',   [CajaController::class, 'formCorte'])->name('caja.realizar_corte_form')->middleware('permiso:caja_cortes,caja_abrir');
+        Route::post('/caja/realizar-corte',  [CajaController::class, 'guardarCorte'])->name('caja.guardar_corte')->middleware('permiso:caja_cortes,caja_abrir');
+        Route::get('/caja/exportar-cortes',  [CajaController::class, 'exportarCortes'])->name('caja.exportar_cortes')->middleware('permiso:caja_cortes,caja_historial');
+        Route::get('/caja/ticket/{corte}',   [CajaController::class, 'ticket'])->name('caja.ticket')->middleware('permiso:caja_cortes,caja_historial');
         Route::post('/caja/abrir',           [CajaController::class, 'abrir'])->name('caja.abrir')->middleware('permiso:caja_abrir');
         Route::post('/caja/cerrar',          [CajaController::class, 'cerrar'])->name('caja.cerrar')->middleware('permiso:caja_abrir,caja_cortes');
         Route::post('/caja/gasto',           [CajaController::class, 'registrarGasto'])->name('caja.gasto')->middleware('permiso:caja_movimientos');
