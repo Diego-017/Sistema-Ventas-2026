@@ -54,10 +54,13 @@
         // Determina qué grupo debe abrirse automáticamente según la ruta activa
         $openVentas      = request()->routeIs(['ventas.*']);
         $openCotizaciones= request()->routeIs('cotizaciones.*');
-        $openClientes    = request()->routeIs('clientes.*');
+        $openClientes    = request()->routeIs(['clientes.*','rutas.*']);
         $openCreditos    = request()->routeIs('creditos.*');
-        $openProductos   = request()->routeIs(['productos.*','categorias.*','subcategorias.*']);
-        $openInventario  = request()->routeIs(['compras.*','inventario.*']);
+        $openProductos   = request()->routeIs(['productos.*']);
+        $openCategorias  = request()->routeIs(['categorias.*','subcategorias.*']);
+        $openCompras     = request()->routeIs('compras.*');
+        $openStock       = request()->is('inventario/stock', 'inventario/stock-lote', 'inventario/traslados*', 'inventario/cargas*');
+        $openControl     = request()->is('inventario/margenes*', 'inventario/vencimientos*', 'inventario/hoja-conteo*');
         $openProveedores = request()->routeIs('proveedores.*');
         $openImpresoras  = request()->routeIs('impresoras.*');
         $openCajas       = request()->is('caja*');
@@ -112,6 +115,9 @@
           <a href="{{ route('clientes.index') }}" class="nav-subitem {{ request()->routeIs('clientes.*') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Administrar Cliente</span>
           </a>
+          <a href="{{ route('rutas.index') }}" class="nav-subitem {{ request()->routeIs('rutas.*') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Administrar Rutas</span>
+          </a>
         </div></div>
       </div>
 
@@ -137,59 +143,110 @@
           <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
         <div class="nav-group-wrap"><div class="nav-group-body">
+          @if($can('productos'))
           <a href="{{ route('productos.crear') }}" class="nav-subitem {{ request()->routeIs('productos.crear') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Nuevo Producto</span>
           </a>
+          @endif
           <a href="{{ route('productos.index') }}" class="nav-subitem {{ request()->routeIs('productos.index') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Administrar Productos</span>
           </a>
           <a href="{{ route('productos.catalogo') }}" class="nav-subitem {{ request()->routeIs('productos.catalogo') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Catálogo de Productos</span>
           </a>
+        </div></div>
+      </div>
+
+      {{-- CATEGORÍAS --}}
+      <div class="nav-group {{ $openCategorias ? 'open':'' }}" data-group="categorias">
+        <button type="button" class="nav-group-header {{ $openCategorias ? 'active':'' }}" onclick="toggleNavGroup(this)">
+          <span class="nav-icon"><i class="fa-solid fa-tags"></i></span><span class="nav-label">Categorías</span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="nav-group-wrap"><div class="nav-group-body">
           <a href="{{ route('categorias.index') }}" class="nav-subitem {{ request()->routeIs('categorias.*') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Categorias</span>
+            <span class="nav-dot"></span><span>Administrar Categorías</span>
           </a>
           <a href="{{ route('subcategorias.index') }}" class="nav-subitem {{ request()->routeIs('subcategorias.*') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Subcategorias</span>
+            <span class="nav-dot"></span><span>Administrar Subcategorías</span>
           </a>
         </div></div>
       </div>
 
+      {{-- COMPRAS --}}
+      @if($can('compras','compras_ver'))
+      <div class="nav-group {{ $openCompras ? 'open':'' }}" data-group="compras">
+        <button type="button" class="nav-group-header {{ $openCompras ? 'active':'' }}" onclick="toggleNavGroup(this)">
+          <span class="nav-icon"><i class="fa-solid fa-truck-ramp-box"></i></span><span class="nav-label">Compras</span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="nav-group-wrap"><div class="nav-group-body">
+          @if($can('compras'))
+          <a href="{{ route('compras.crear') }}" class="nav-subitem {{ request()->routeIs('compras.crear') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Nueva Compra</span>
+          </a>
+          @endif
+          <a href="{{ route('compras.index') }}" class="nav-subitem {{ request()->routeIs(['compras.index','compras.ver']) ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Administrar Compras</span>
+          </a>
+        </div></div>
+      </div>
+      @endif
+
       {{-- INVENTARIO --}}
-      <div class="nav-group {{ $openInventario ? 'open':'' }}" data-group="inventario">
-        <button type="button" class="nav-group-header {{ $openInventario ? 'active':'' }}" onclick="toggleNavGroup(this)">
+      @if($can('inventario','inventario_ajustar','productos_ver'))
+      <div class="nav-group {{ $openStock ? 'open':'' }}" data-group="inventario">
+        <button type="button" class="nav-group-header {{ $openStock ? 'active':'' }}" onclick="toggleNavGroup(this)">
           <span class="nav-icon"><i class="fa-solid fa-warehouse"></i></span><span class="nav-label">Inventario</span>
           <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
         <div class="nav-group-wrap"><div class="nav-group-body">
-          <a href="{{ route('compras.crear') }}" class="nav-subitem {{ request()->routeIs('compras.crear') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Nueva Compra</span>
-          </a>
-          <a href="{{ route('compras.index') }}" class="nav-subitem {{ request()->routeIs('compras.index') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Administrar Compras</span>
-          </a>
+          @if($can('inventario','productos_ver'))
           <a href="{{ route('inventario.stock') }}" class="nav-subitem {{ request()->is('inventario/stock') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Consultar Stock</span>
           </a>
+          @endif
+          @if($can('inventario','inventario_ajustar'))
           <a href="{{ route('inventario.stock_lote') }}" class="nav-subitem {{ request()->is('inventario/stock-lote') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Consulta de Stock Lote</span>
           </a>
+          <a href="{{ route('inventario.cargas.index') }}" class="nav-subitem {{ request()->is('inventario/cargas*') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Administrar Cargas</span>
+          </a>
+          <a href="{{ route('inventario.traslados') }}" class="nav-subitem {{ request()->is('inventario/traslados') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Administrar Traslados</span>
+          </a>
+          @endif
+        </div></div>
+      </div>
+      @endif
+
+      {{-- CONTROL DE INVENTARIO --}}
+      @if($can('conteos','inventario','inventario_ajustar','costos','productos_ver'))
+      <div class="nav-group {{ $openControl ? 'open':'' }}" data-group="control-inventario">
+        <button type="button" class="nav-group-header {{ $openControl ? 'active':'' }}" onclick="toggleNavGroup(this)">
+          <span class="nav-icon"><i class="fa-solid fa-clipboard-check"></i></span><span class="nav-label">Control de Inventario</span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="nav-group-wrap"><div class="nav-group-body">
+          @if($can('conteos','inventario'))
+          <a href="{{ route('inventario.hoja_conteo') }}" class="nav-subitem {{ request()->routeIs('inventario.hoja_conteo*') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Hoja de Conteo</span>
+          </a>
+          @endif
+          @if($can('inventario','productos_ver'))
+          <a href="{{ route('inventario.vencimientos') }}" class="nav-subitem {{ request()->is('inventario/vencimientos') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Vencimientos</span>
+          </a>
+          @endif
           @if($esAdmin)
           <a href="{{ route('inventario.margenes') }}" class="nav-subitem {{ request()->is('inventario/margenes') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Tabla de Márgenes</span>
           </a>
           @endif
-          <a href="{{ route('inventario.vencimientos') }}" class="nav-subitem {{ request()->is('inventario/vencimientos') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Vencimientos</span>
-          </a>
-          <a href="{{ route('inventario.traslados') }}" class="nav-subitem {{ request()->is('inventario/traslados') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Administrar Traslados</span>
-          </a>
-          <a href="{{ route('inventario.hoja_conteo') }}" class="nav-subitem {{ request()->routeIs('inventario.hoja_conteo*') ? 'active':'' }}">
-            <span class="nav-dot"></span><span>Hoja de Conteo</span>
-          </a>
         </div></div>
       </div>
+      @endif
 
       {{-- PROVEEDORES --}}
       <div class="nav-group {{ $openProveedores ? 'open':'' }}" data-group="proveedores">
@@ -232,6 +289,9 @@
           </a>
           <a href="{{ route('caja.movimientos') }}" class="nav-subitem {{ request()->is('caja/movimientos*') ? 'active':'' }}">
             <span class="nav-dot"></span><span>Administrar Movimientos</span>
+          </a>
+          <a href="{{ route('caja.reporte_movimientos') }}" class="nav-subitem {{ request()->routeIs('caja.reporte_movimientos') ? 'active':'' }}">
+            <span class="nav-dot"></span><span>Reporte de Movimientos</span>
           </a>
           @if($esAdmin)
           <a href="{{ route('caja.historial') }}" class="nav-subitem {{ request()->is('caja/historial*') ? 'active':'' }}">

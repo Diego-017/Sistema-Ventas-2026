@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Cliente, Venta, Credito};
+use App\Models\{Cliente, Venta, Credito, Ruta};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -94,14 +94,16 @@ class ClienteController extends Controller
     {
         $cliente = null;
         $totalClientes = Cliente::count();
-        return view('clientes.form', compact('cliente', 'totalClientes'));
+        $rutas = Ruta::orderBy('nombre')->get();
+        return view('clientes.form', compact('cliente', 'totalClientes', 'rutas'));
     }
 
     public function edit(int $id)
     {
         $cliente = Cliente::findOrFail($id);
         $totalClientes = Cliente::count();
-        return view('clientes.form', compact('cliente', 'totalClientes'));
+        $rutas = Ruta::orderBy('nombre')->get();
+        return view('clientes.form', compact('cliente', 'totalClientes', 'rutas'));
     }
 
     public function confirmDelete(int $id)
@@ -134,7 +136,7 @@ class ClienteController extends Controller
         $c = Cliente::create($request->only([
             'nombre','nombre_comercial','email','telefono','nit','dui','nrc','tipo_documento',
             'direccion','departamento','municipio','giro','tipo','limite_credito','dias_credito',
-            'retiene_iva','retiene_renta','aplica_percepcion','comisiona',
+            'retiene_iva','retiene_renta','aplica_percepcion','comisiona','ruta',
         ]));
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -153,7 +155,7 @@ class ClienteController extends Controller
         $c->update($request->only([
             'nombre','nombre_comercial','email','telefono','nit','dui','nrc','tipo_documento',
             'direccion','departamento','municipio','giro','tipo','limite_credito','dias_credito',
-            'retiene_iva','retiene_renta','aplica_percepcion','comisiona',
+            'retiene_iva','retiene_renta','aplica_percepcion','comisiona','ruta',
         ]));
 
         if ($request->wantsJson() || $request->ajax()) {

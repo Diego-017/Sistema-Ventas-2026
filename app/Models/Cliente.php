@@ -10,7 +10,7 @@ class Cliente extends Model
         'departamento','municipio','giro',
         'tipo_documento','nit','dui','nrc',
         'tipo','limite_credito','dias_credito',
-        'retiene_iva','retiene_renta','aplica_percepcion','comisiona','activo',
+        'retiene_iva','retiene_renta','aplica_percepcion','comisiona','activo','ruta',
     ];
     protected $casts = [
         'retiene_iva'       => 'boolean',

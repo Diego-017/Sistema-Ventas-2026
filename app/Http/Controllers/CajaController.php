@@ -511,6 +511,66 @@ class CajaController extends Controller
     }
 
     /**
+     * Reporte de movimientos de caja (detalle) por rango de fechas y sucursal.
+     */
+    public function reporteMovimientos(Request $request)
+    {
+        $sucursales = $this->sucursales();
+        $sucursalSeleccionada = $request->input('sucursal', $sucursales[0] ?? 'LAS PALMERAS');
+        $fechaInicio = $request->input('fecha_inicio');
+        $fechaFin    = $request->input('fecha_fin');
+
+        $generado = false;
+        $movimientos = collect();
+        $totales = [
+            'ingresos' => 0.0,
+            'salidas'  => 0.0,
+            'neto'     => 0.0,
+            'cantidad' => 0,
+        ];
+
+        if ($request->filled('fecha_inicio') && $request->filled('fecha_fin') && $request->filled('sucursal')) {
+            $request->validate([
+                'fecha_inicio' => 'required|date',
+                'fecha_fin'    => 'required|date|after_or_equal:fecha_inicio',
+                'sucursal'     => 'required|string',
+            ], [
+                'fecha_inicio.required' => 'La fecha de inicio es obligatoria.',
+                'fecha_fin.required'    => 'La fecha final es obligatoria.',
+                'fecha_fin.after_or_equal' => 'La fecha final debe ser igual o posterior a la fecha de inicio.',
+                'sucursal.required'     => 'Selecciona una sucursal.',
+            ]);
+
+            $generado = true;
+            $movimientos = Gasto::with(['usuario', 'caja'])
+                ->whereHas('caja', fn ($q) => $q->where('sucursal', $request->sucursal))
+                ->whereDate('created_at', '>=', $request->fecha_inicio)
+                ->whereDate('created_at', '<=', $request->fecha_fin)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get();
+
+            foreach ($movimientos as $mv) {
+                $monto = (float) $mv->monto;
+                if ($mv->tipo === 'ingreso') {
+                    $totales['ingresos'] += $monto;
+                } else {
+                    $totales['salidas'] += $monto;
+                }
+                $totales['cantidad']++;
+            }
+            $totales['neto'] = round($totales['ingresos'] - $totales['salidas'], 2);
+            $totales['ingresos'] = round($totales['ingresos'], 2);
+            $totales['salidas']  = round($totales['salidas'], 2);
+        }
+
+        return view('caja.reporte_movimientos', compact(
+            'sucursales', 'sucursalSeleccionada', 'fechaInicio', 'fechaFin',
+            'generado', 'movimientos', 'totales'
+        ));
+    }
+
+    /**
      * Ticket de corte en pestaña independiente (con impresión automática).
      */
     public function ticket(int $id)

@@ -261,7 +261,7 @@ html.dark-mode .cli-check-tile strong, body.dark-mode .cli-check-tile strong { c
                    value="{{ old('direccion', $cliente->direccion ?? '') }}" placeholder="Calle, Barrio, Avenida, Edificio #...">
           </div>
 
-          <div class="cli-grid-2" style="margin-bottom:0">
+          <div class="cli-grid-3" style="margin-bottom:0">
             <div>
               <label class="cli-lbl">Departamento</label>
               <input type="text" name="departamento" class="form-control"
@@ -271,6 +271,19 @@ html.dark-mode .cli-check-tile strong, body.dark-mode .cli-check-tile strong { c
               <label class="cli-lbl">Municipio / Distrito</label>
               <input type="text" name="municipio" class="form-control"
                      value="{{ old('municipio', $cliente->municipio ?? 'San Salvador Centro') }}" placeholder="San Salvador Centro">
+            </div>
+            <div>
+              <label class="cli-lbl">Ruta</label>
+              <select name="ruta" class="form-control">
+                @php $rutaSel = old('ruta', $cliente->ruta ?? ''); @endphp
+                <option value="">Sin ruta asignada</option>
+                @foreach(($rutas ?? collect()) as $r)
+                  <option value="{{ $r->nombre }}" {{ $rutaSel === $r->nombre ? 'selected' : '' }}>{{ $r->nombre }}</option>
+                @endforeach
+                @if($rutaSel && !collect($rutas ?? [])->pluck('nombre')->contains($rutaSel))
+                  <option value="{{ $rutaSel }}" selected>{{ $rutaSel }} (actual)</option>
+                @endif
+              </select>
             </div>
           </div>
         </div>

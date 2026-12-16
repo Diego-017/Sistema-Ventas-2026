@@ -328,7 +328,7 @@ html.dark-mode .cot-menu-item:hover, body.dark-mode .cot-menu-item:hover { backg
 </div>
 
 {{-- MODAL INLINE: VER DETALLE DE COTIZACIÓN EN LA MISMA PANTALLA --}}
-<div id="modalDetalleCotizacion" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:15px">
+<div id="modalDetalleCotizacion" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCotizacion()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:15px">
   <div class="dp-modal-box" style="max-width:750px; width:100%">
     <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
       <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
@@ -455,11 +455,11 @@ function mostrarDetalleCotizacion(cot) {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem" class="dp-muted">Sin ítems</td></tr>';
   }
 
-  document.getElementById('modalDetalleCotizacion').style.display = 'flex';
+  abrirModalAnimado('modalDetalleCotizacion');
 }
 
 function cerrarDetalleCotizacion() {
-  document.getElementById('modalDetalleCotizacion').style.display = 'none';
+  cerrarModalAnimado('modalDetalleCotizacion');
 }
 
 function anularCotizacion(id) {

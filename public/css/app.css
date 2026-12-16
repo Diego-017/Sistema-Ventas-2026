@@ -729,6 +729,31 @@ body {
   from { transform: translateY(-20px) scale(.97); opacity: 0; }
   to   { transform: translateY(0) scale(1); opacity: 1; }
 }
+
+/* ── Modales "Ver detalle": aparecen deslizándose desde abajo y quedan centrados ── */
+.modal-overlay.modal-slide-up {
+  background: rgba(0,0,0,0) !important;
+  transition: background .28s ease;
+}
+.modal-overlay.modal-slide-up.visible {
+  background: rgba(0,0,0,.65) !important;
+}
+.modal-overlay.modal-slide-up > .dp-modal-box,
+.modal-overlay.modal-slide-up > .modal {
+  transform: translateY(110vh);
+  animation: none !important;
+  transition: transform .36s cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+.modal-overlay.modal-slide-up.visible > .dp-modal-box,
+.modal-overlay.modal-slide-up.visible > .modal {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay.modal-slide-up,
+  .modal-overlay.modal-slide-up > .dp-modal-box,
+  .modal-overlay.modal-slide-up > .modal { transition: none !important; }
+}
 .modal-header {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
@@ -1789,6 +1814,48 @@ body {
   color: #94a3b8;
   text-align: center;
 }
+
+/* ── Flyout lateral de submenú (sidebar colapsado) ───────────── */
+.sidebar-flyout {
+  position: fixed;
+  z-index: 2500;
+  min-width: 230px;
+  max-width: 280px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #1a1c23;
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 14px 34px rgba(0,0,0,.45);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: sidebarFlyoutIn .16s ease-out;
+}
+@keyframes sidebarFlyoutIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.sidebar-flyout-title {
+  padding: 7px 12px 6px;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.sidebar-flyout .nav-subitem {
+  padding: 9px 12px;
+  color: rgba(255,255,255,.72);
+  font-size: .82rem;
+  font-weight: 600;
+  gap: 9px;
+}
+.sidebar-flyout .nav-subitem::before { display: none; }
+.sidebar-flyout .nav-subitem:hover { background: rgba(255,255,255,.08); color: #fff; }
+.sidebar-flyout .nav-subitem.active { background: rgba(78,115,223,.28); color: #fff; }
 
 /* ── Modo Sidebar Colapsado (Desktop) ────────────────────────── */
 @media (min-width: 769px) {

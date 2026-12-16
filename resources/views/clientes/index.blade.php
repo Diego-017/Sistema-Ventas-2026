@@ -302,7 +302,7 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
 </div>
 
 {{-- MODAL INLINE: VER PERFIL DE CLIENTE EN LA MISMA PANTALLA --}}
-<div id="modalDetalleCliente" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:15px">
+<div id="modalDetalleCliente" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCliente()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:15px">
   <div class="dp-modal-box" style="max-width:680px; width:100%">
     <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
       <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
@@ -389,12 +389,11 @@ function mostrarDetalleCliente(c) {
   document.getElementById('modalClienteBtnFicha').href = `/clientes/${c.id}`;
   document.getElementById('modalClienteBtnEditar').href = `/clientes/${c.id}/editar`;
 
-  const modal = document.getElementById('modalDetalleCliente');
-  modal.style.display = 'flex';
+  abrirModalAnimado('modalDetalleCliente');
 }
 
 function cerrarDetalleCliente() {
-  document.getElementById('modalDetalleCliente').style.display = 'none';
+  cerrarModalAnimado('modalDetalleCliente');
 }
 </script>
 @endpush

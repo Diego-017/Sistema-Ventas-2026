@@ -322,7 +322,7 @@ html.dark-mode .trl-menu-item:hover, body.dark-mode .trl-menu-item:hover { backg
 </div>
 
 {{-- MODAL: VER DETALLE DEL TRASLADO --}}
-<div id="modalDetalleTraslado" class="modal-overlay" style="display:none" onclick="if(event.target===this)cerrarDetalleTraslado()">
+<div id="modalDetalleTraslado" class="modal-overlay modal-slide-up" style="display:none" onclick="if(event.target===this)cerrarDetalleTraslado()">
   <div class="modal" style="max-width:760px">
     <div class="modal-header">
       <h3><i class="fa-solid fa-cart-flatbed"></i> Detalle de Traslado #<span id="detTrasladoId"></span></h3>
@@ -509,11 +509,11 @@ function mostrarDetalleTraslado(btn) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1rem; color:#94a3b8">Sin ítems desglosados</td></tr>';
   }
 
-  document.getElementById('modalDetalleTraslado').style.display = 'flex';
+  abrirModalAnimado('modalDetalleTraslado');
 }
 
 function cerrarDetalleTraslado() {
-  document.getElementById('modalDetalleTraslado').style.display = 'none';
+  cerrarModalAnimado('modalDetalleTraslado');
 }
 
 /* ── Nuevo traslado ───────────────────────────────────── */

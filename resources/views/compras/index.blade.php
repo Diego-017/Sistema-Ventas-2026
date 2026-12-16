@@ -322,7 +322,7 @@ html.dark-mode .cmp-menu-item:hover, body.dark-mode .cmp-menu-item:hover { backg
 </div>
 
 {{-- MODAL: VER DETALLE DE COMPRA --}}
-<div id="modalDetalleCompra" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:9999; align-items:center; justify-content:center; padding:15px">
+<div id="modalDetalleCompra" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCompra()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:9999; align-items:center; justify-content:center; padding:15px">
   <div class="dp-modal-box" style="max-width:760px; width:100%">
     <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
       <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
@@ -487,11 +487,11 @@ function mostrarDetalleCompra(compra) {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem; color:#94a3b8">Sin ítems desglosados</td></tr>';
   }
 
-  document.getElementById('modalDetalleCompra').style.display = 'flex';
+  abrirModalAnimado('modalDetalleCompra');
 }
 
 function cerrarDetalleCompra() {
-  document.getElementById('modalDetalleCompra').style.display = 'none';
+  cerrarModalAnimado('modalDetalleCompra');
 }
 </script>
 @endpush

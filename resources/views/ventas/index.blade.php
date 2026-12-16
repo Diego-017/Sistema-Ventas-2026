@@ -111,6 +111,31 @@ html.dark-mode .vta-menu-dropdown, body.dark-mode .vta-menu-dropdown {
 .vta-menu-item:hover { background: #f1f5f9; }
 html.dark-mode .vta-menu-item, body.dark-mode .vta-menu-item { color: #f1f5f9; }
 html.dark-mode .vta-menu-item:hover, body.dark-mode .vta-menu-item:hover { background: #242938; }
+
+/* ── Modal Ver Venta: aparece deslizándose desde abajo y queda centrado ── */
+#modalVerVenta {
+  align-items: center !important;
+  justify-content: center;
+  padding: 16px !important;
+  background: rgba(0,0,0,0) !important;
+  transition: background .28s ease;
+}
+#modalVerVenta.visible { background: rgba(0,0,0,0.65) !important; }
+#modalVerVenta .dp-modal-box {
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  margin: 0;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  transform: translateY(110vh);
+  transition: transform .36s cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+#modalVerVenta.visible .dp-modal-box { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  #modalVerVenta, #modalVerVenta .dp-modal-box { transition: none !important; }
+}
 </style>
 
 <div class="page-header" style="margin-bottom:16px">
@@ -330,7 +355,7 @@ html.dark-mode .vta-menu-item:hover, body.dark-mode .vta-menu-item:hover { backg
 </div>
 
 {{-- MODAL EN LA MISMA PANTALLA: VER DETALLE DE VENTA --}}
-<div id="modalVerVenta" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+<div id="modalVerVenta" onclick="if(event.target===this) cerrarModalVerVenta()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:16px;">
   <div class="dp-modal-box" style="width:100%; max-width:760px; max-height:90vh; display:flex; flex-direction:column;">
     {{-- Header Modal --}}
     <div class="dp-modal-header" style="padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
@@ -487,11 +512,23 @@ function mostrarDetalleVenta(v) {
     tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Sin ítems desglosados</td></tr>';
   }
 
-  document.getElementById('modalVerVenta').style.display = 'flex';
+  const modal = document.getElementById('modalVerVenta');
+  modal.classList.remove('visible');
+  modal.style.display = 'flex';
+  // Forzar reflow para que la transición desde abajo siempre se reproduzca
+  void modal.offsetHeight;
+  requestAnimationFrame(() => modal.classList.add('visible'));
 }
 
+let _ventaModalCloseTimer = null;
 function cerrarModalVerVenta() {
-  document.getElementById('modalVerVenta').style.display = 'none';
+  const modal = document.getElementById('modalVerVenta');
+  if (!modal || modal.style.display === 'none') return;
+  modal.classList.remove('visible');
+  clearTimeout(_ventaModalCloseTimer);
+  _ventaModalCloseTimer = setTimeout(() => {
+    modal.style.display = 'none';
+  }, 340);
 }
 </script>
 @endpush

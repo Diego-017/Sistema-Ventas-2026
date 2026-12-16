@@ -8,7 +8,8 @@ use App\Http\Controllers\{
     CategoriaController, ProveedorController,
     SubcategoriaController, InventarioController,
     CreditoController, CotizacionController,
-    ImpresoraController, HojaConteoController
+    ImpresoraController, HojaConteoController,
+    RutaController, CargaInventarioController
 };
 
 // ── AUTH ────────────────────────────────────────────────────────
@@ -47,6 +48,10 @@ Route::middleware('auth.session')->group(function () {
         Route::get('/clientes',              [ClienteController::class, 'index'])->name('clientes.index')->middleware('permiso:clientes,creditos');
         Route::get('/clientes/crear',        [ClienteController::class, 'create'])->name('clientes.crear')->middleware('permiso:clientes');
         Route::get('/clientes/buscar',       [ClienteController::class, 'search'])->name('clientes.buscar');
+        Route::get('/clientes/rutas',        [RutaController::class, 'index'])->name('rutas.index')->middleware('permiso:clientes,creditos');
+        Route::post('/clientes/rutas',       [RutaController::class, 'store'])->name('rutas.guardar')->middleware('permiso:clientes');
+        Route::put('/clientes/rutas/{id}',   [RutaController::class, 'update'])->name('rutas.actualizar')->middleware('permiso:clientes');
+        Route::delete('/clientes/rutas/{id}',[RutaController::class, 'destroy'])->name('rutas.eliminar')->middleware('permiso:clientes');
         Route::get('/clientes/{id}',         [ClienteController::class, 'show'])->name('clientes.show')->middleware('permiso:clientes,creditos');
         Route::get('/clientes/{id}/editar',  [ClienteController::class, 'edit'])->name('clientes.editar')->middleware('permiso:clientes');
         Route::get('/clientes/{id}/eliminar',[ClienteController::class, 'confirmDelete'])->name('clientes.confirmar_eliminar')->middleware('permiso:clientes');
@@ -120,6 +125,13 @@ Route::middleware('auth.session')->group(function () {
         Route::delete('/inventario/vencimientos/lotes/{id}/promocion', [InventarioController::class, 'vencimientoQuitarPromocion'])->name('inventario.vencimientos.promocion.quitar')->middleware('permiso:inventario_ajustar,inventario');
         Route::post('/inventario/vencimientos/lotes/{id}/retirar', [InventarioController::class, 'vencimientoRetirar'])->name('inventario.vencimientos.retirar')->middleware('permiso:inventario_ajustar,inventario');
 
+        // Cargas de inventario
+        Route::get('/inventario/cargas',                  [CargaInventarioController::class, 'index'])->name('inventario.cargas.index')->middleware('permiso:inventario,inventario_ajustar');
+        Route::get('/inventario/cargas/crear',            [CargaInventarioController::class, 'create'])->name('inventario.cargas.create')->middleware('permiso:inventario_ajustar,inventario');
+        Route::post('/inventario/cargas',                 [CargaInventarioController::class, 'store'])->name('inventario.cargas.store')->middleware('permiso:inventario_ajustar,inventario');
+        Route::get('/inventario/cargas/{id}',             [CargaInventarioController::class, 'show'])->name('inventario.cargas.show')->middleware('permiso:inventario,inventario_ajustar');
+        Route::patch('/inventario/cargas/{id}/anular',    [CargaInventarioController::class, 'anular'])->name('inventario.cargas.anular')->middleware('permiso:inventario_ajustar,inventario');
+
         // Hoja de conteo
         Route::get('/inventario/hoja-conteo',            [HojaConteoController::class, 'index'])->name('inventario.hoja_conteo')->middleware('permiso:conteos,inventario');
         Route::post('/inventario/hoja-conteo/guardar',   [HojaConteoController::class, 'guardar'])->name('inventario.hoja_conteo.guardar')->middleware('permiso:conteos,inventario');
@@ -192,6 +204,7 @@ Route::middleware('auth.session')->group(function () {
         Route::post('/caja/gasto',           [CajaController::class, 'registrarGasto'])->name('caja.gasto')->middleware('permiso:caja_movimientos');
         Route::delete('/caja/movimientos/{id}', [CajaController::class, 'eliminarMovimiento'])->name('caja.movimientos.eliminar')->middleware('permiso:caja_movimientos');
         Route::get('/caja/movimientos',      [CajaController::class, 'movimientos'])->name('caja.movimientos')->middleware('permiso:caja_movimientos,caja_historial');
+        Route::get('/caja/reporte-movimientos', [CajaController::class, 'reporteMovimientos'])->name('caja.reporte_movimientos')->middleware('permiso:caja_movimientos,caja_historial,caja_cortes');
         Route::get('/caja/corte/{id}',       [CajaController::class, 'corte'])->name('caja.corte')->middleware('permiso:caja_cortes,caja_historial');
         Route::get('/caja/historial',        [CajaController::class, 'historial'])->name('caja.historial')->middleware('permiso:caja_historial,caja_cortes');
     });

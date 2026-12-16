@@ -28,6 +28,7 @@ const toggleMonochromeMode = toggleDarkMode;
 function toggleSidebar() {
   const wrapper = document.querySelector('.app-wrapper');
   const sidebar = document.getElementById('sidebar');
+  closeSidebarFlyout();
 
   if (window.innerWidth <= 768) {
     if (sidebar) sidebar.classList.toggle('open');
@@ -64,6 +65,15 @@ function toggleNotifDropdown() {
 function toggleNavGroup(headerEl) {
   const group = headerEl.closest('.nav-group');
   if (!group) return;
+
+  // En modo colapsado (solo iconos) desplegamos un flyout lateral con las opciones
+  const wrapper = document.querySelector('.app-wrapper');
+  if (wrapper && wrapper.classList.contains('sidebar-collapsed') && window.innerWidth > 768) {
+    openSidebarFlyout(group, headerEl);
+    return;
+  }
+
+  closeSidebarFlyout();
   const wasOpen = group.classList.contains('open');
 
   // En modo acordeón inteligente: cerramos los otros grupos para mantener el menú despejado
@@ -84,6 +94,92 @@ function toggleNavGroup(headerEl) {
     localStorage.removeItem(ACTIVE_GROUP_KEY);
   }
 }
+
+// ── Apertura / cierre animado de modales de detalle (desde abajo) ──
+function abrirModalAnimado(id) {
+  const modal = typeof id === 'string' ? document.getElementById(id) : id;
+  if (!modal) return;
+  clearTimeout(modal._animCloseTimer);
+  modal.classList.remove('visible');
+  modal.style.display = 'flex';
+  // Forzar reflow para que la transición desde abajo siempre se reproduzca
+  void modal.offsetHeight;
+  requestAnimationFrame(() => modal.classList.add('visible'));
+}
+
+function cerrarModalAnimado(id, callback) {
+  const modal = typeof id === 'string' ? document.getElementById(id) : id;
+  if (!modal || modal.style.display === 'none') return;
+  modal.classList.remove('visible');
+  clearTimeout(modal._animCloseTimer);
+  modal._animCloseTimer = setTimeout(() => {
+    modal.style.display = 'none';
+    if (typeof callback === 'function') callback();
+  }, 370);
+}
+
+// ── Flyout de submenú cuando el sidebar está colapsado ─────────────
+let _sidebarFlyoutGroup = null;
+
+function closeSidebarFlyout() {
+  const existing = document.getElementById('sidebarFlyout');
+  if (existing) existing.remove();
+  _sidebarFlyoutGroup = null;
+}
+
+function openSidebarFlyout(group, headerEl) {
+  const existing = document.getElementById('sidebarFlyout');
+  const sameGroup = _sidebarFlyoutGroup === group;
+  closeSidebarFlyout();
+  if (sameGroup) return;
+
+  const links = Array.from(group.querySelectorAll('.nav-group-wrap .nav-subitem'));
+  if (!links.length) return;
+
+  const sidebar = document.getElementById('sidebar');
+  const flyout = document.createElement('div');
+  flyout.id = 'sidebarFlyout';
+  flyout.className = 'sidebar-flyout';
+
+  const title = document.createElement('div');
+  title.className = 'sidebar-flyout-title';
+  title.textContent = (group.querySelector('.nav-label')?.textContent || '').trim();
+  flyout.appendChild(title);
+
+  links.forEach(link => {
+    const clone = link.cloneNode(true);
+    clone.classList.remove('active');
+    if (link.classList.contains('active')) clone.classList.add('active');
+    flyout.appendChild(clone);
+  });
+
+  document.body.appendChild(flyout);
+  _sidebarFlyoutGroup = group;
+
+  const sideRect = sidebar ? sidebar.getBoundingClientRect() : { right: 68 };
+  const headRect = headerEl.getBoundingClientRect();
+  const flyRect = flyout.getBoundingClientRect();
+  const left = Math.round(sideRect.right + 10);
+  let top = Math.round(headRect.top);
+  const maxTop = window.innerHeight - flyRect.height - 12;
+  if (top > maxTop) top = Math.max(12, maxTop);
+
+  flyout.style.left = left + 'px';
+  flyout.style.top = top + 'px';
+}
+
+document.addEventListener('click', (e) => {
+  const flyout = document.getElementById('sidebarFlyout');
+  if (!flyout) return;
+  if (flyout.contains(e.target)) return;
+  if (e.target.closest('.nav-group-header')) return;
+  closeSidebarFlyout();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSidebarFlyout();
+});
+window.addEventListener('resize', closeSidebarFlyout);
 
 document.addEventListener('DOMContentLoaded', () => {
   const wrapper = document.querySelector('.app-wrapper');
