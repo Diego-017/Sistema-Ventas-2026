@@ -185,7 +185,11 @@ class VentaController extends Controller
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['ok'=>true,'id'=>$ventaId]);
         }
-        return redirect()->route('ventas.ver', $ventaId)->with('success', 'Venta registrada correctamente.');
+        $redirect = redirect()->route('ventas.ver', $ventaId)->with('success', 'Venta registrada correctamente.');
+        if ($request->input('estado') !== 'pendiente') {
+            $redirect->with('auto_print_venta', $ventaId);
+        }
+        return $redirect;
     }
 
     

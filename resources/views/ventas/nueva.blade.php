@@ -2836,6 +2836,25 @@ document.addEventListener('keydown', function(e){
 
     }
 
+    else if(
+        e.key === 'Enter' &&
+        !e.isComposing &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey
+    ){
+
+        const modalF2 = document.getElementById('modalPagoF2');
+        const enModal = modalF2 && modalF2.style.display === 'flex';
+
+        if(enModal && e.target && e.target.tagName !== 'TEXTAREA'){
+            e.preventDefault();
+            confirmarYGuardarVenta();
+        }
+
+    }
+
 });
 
 
@@ -3951,76 +3970,9 @@ function confirmarYGuardarVenta(){
 
 
     /*
-     * Si estamos en contado,
-     * verificamos el pago.
+     * El monto recibido es opcional: no se bloquea la venta
+     * si se deja vacío o es menor al total.
      */
-
-    const tipoVenta =
-        document.getElementById(
-            'tipoVentaInput'
-        ).value;
-
-
-    const total =
-        parseFloat(
-            document.getElementById(
-                'mAPagar'
-            ).textContent
-        ) || 0;
-
-
-    const efectivo =
-        parseFloat(
-            document.getElementById(
-                'mEfectivo'
-            ).value
-        ) || 0;
-
-
-    /*
-     * No bloqueamos crédito.
-     */
-
-    if(
-        tipoVenta === 'contado' &&
-        efectivo > 0 &&
-        efectivo < total
-    ){
-
-        const tarjeta =
-            parseFloat(
-                document.getElementById(
-                    'mTarjeta'
-                ).value
-            ) || 0;
-
-
-        const transferencia =
-            parseFloat(
-                document.getElementById(
-                    'mTransferencia'
-                ).value
-            ) || 0;
-
-
-        const pagado =
-            efectivo +
-            tarjeta +
-            transferencia;
-
-
-        if(pagado < total){
-
-            alert(
-                'El monto recibido es menor que el total de la venta.'
-            );
-
-            return;
-
-        }
-
-    }
-
 
     /* ITEMS */
 
@@ -4129,6 +4081,13 @@ function confirmarYGuardarVenta(){
             btn.style.opacity = '.65';
 
         });
+
+
+    /*
+     * Pre-abrir la ventana de impresión dentro del gesto del usuario;
+     * tras guardar la venta se navegará al ticket con la pregunta de impresión.
+     */
+    try { window.open('about:blank', 'ticketVenta'); } catch (err) {}
 
 
     form.submit();

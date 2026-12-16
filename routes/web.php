@@ -173,8 +173,9 @@ Route::middleware('auth.session')->group(function () {
         Route::post('/impresoras/{id}/toggle',      [ImpresoraController::class, 'toggle'])->name('impresoras.toggle');
         Route::put('/impresoras/{id}',              [ImpresoraController::class, 'update'])->name('impresoras.actualizar');
         Route::delete('/impresoras/{id}',           [ImpresoraController::class, 'destroy'])->name('impresoras.eliminar');
-        Route::get('/impresoras/ticket/{id}',       [ImpresoraController::class, 'ticket'])->name('impresoras.ticket');
     });
+    Route::get('/impresoras/ticket/{id}', [ImpresoraController::class, 'ticket'])->name('impresoras.ticket')
+        ->middleware('permiso:impresoras,configuracion,sistema,ventas_ver,facturar');
 
     // ── CAJA Y CORTE ─────────────────────────────────────────────
     Route::middleware('permiso:caja_abrir,caja_movimientos,caja_cortes,caja_historial')->group(function () {

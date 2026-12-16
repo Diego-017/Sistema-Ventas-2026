@@ -197,6 +197,7 @@ class ImpresoraController extends Controller
         $impresora = $this->resolverImpresora($request->integer('impresora_id'), $tipoDoc);
         $config    = \App\Models\Configuracion::all_config();
         $preview   = false;
+        $preguntar = $request->boolean('preguntar');
 
         \App\Models\ImpresionCola::registrar([
             'documento'        => $esFiscal ? 'Factura / Crédito Fiscal' : 'Ticket POS',
@@ -210,7 +211,7 @@ class ImpresoraController extends Controller
                 : 'No hay impresora configurada para este documento.',
         ]);
 
-        return view('impresoras.ticket', compact('venta', 'impresora', 'config', 'preview'));
+        return view('impresoras.ticket', compact('venta', 'impresora', 'config', 'preview', 'preguntar'));
     }
 
     public function prueba(Request $request)

@@ -21,6 +21,8 @@
   $mostrarQr = ($config['ticket_qr'] ?? '0') === '1';
   $simb = (string) ($config['simbolo_moneda'] ?? '$');
   $logoPath = (string) ($config['logo_path'] ?? '');
+  $modoPregunta = !empty($preguntar);
+  $mostrarMarco = !empty($preview) || $modoPregunta;
   $qrData = trim(implode(' | ', array_filter([
     (string) ($venta->codigo ?? ''),
     'Total: ' . number_format((float) ($venta->total ?? 0), 2),
@@ -30,19 +32,19 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
   body {
-    background: {{ !empty($preview) ? '#eef2f7' : '#fff' }};
+    background: {{ $mostrarMarco ? '#eef2f7' : '#fff' }};
     color: #111;
-    padding: {{ !empty($preview) ? '18px' : '0' }};
+    padding: {{ $mostrarMarco ? '18px' : '0' }};
   }
   .ticket-wrap {
     width: {{ $ancho }}mm;
     max-width: 100%;
-    margin: {{ !empty($preview) ? '0 auto' : '0' }};
+    margin: {{ $mostrarMarco ? '0 auto' : '0' }};
     background: #fff;
     padding: {{ $margen }}px {{ max(4, $margen - 2) }}px;
     font-size: {{ $fontBase }}px;
     line-height: 1.35;
-    box-shadow: {{ !empty($preview) ? '0 8px 28px rgba(15,23,42,.18)' : 'none' }};
+    box-shadow: {{ $mostrarMarco ? '0 8px 28px rgba(15,23,42,.18)' : 'none' }};
   }
   .center { text-align: center; }
   .right { text-align: right; }
@@ -85,15 +87,83 @@
     cursor: pointer;
   }
   .preview-bar .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+
+  /* Pregunta automática al finalizar una venta */
+  .tk-ask-overlay, .tk-ask-overlay *, .tk-ask-toolbar, .tk-ask-toolbar * {
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .tk-ask-overlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: rgba(15, 23, 42, .55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .tk-ask-card {
+    width: 100%; max-width: 390px;
+    background: #ffffff; color: #0f172a;
+    border: 1px solid #e5e9f2; border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .35);
+    padding: 24px 22px 20px; text-align: center;
+    animation: tkAskPop .18s ease-out;
+  }
+  @keyframes tkAskPop { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  .tk-ask-ico {
+    width: 54px; height: 54px; margin: 0 auto 12px;
+    border-radius: 14px; background: #eff6ff; color: #2563eb;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tk-ask-ico svg { width: 26px; height: 26px; }
+  .tk-ask-title { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 0 0 5px; color: #0f172a; letter-spacing: -.01em; }
+  .tk-ask-sub { font-size: 12.5px; color: #64748b; font-weight: 600; margin: 0 0 14px; line-height: 1.4; }
+  .tk-ask-timer {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #f8fafc; border: 1px solid #e5e9f2; border-radius: 999px;
+    padding: 6px 13px; font-size: 12px; font-weight: 700; color: #475569;
+    margin-bottom: 18px;
+  }
+  .tk-ask-timer.is-urgent { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .tk-ask-timer strong { font-size: 14px; font-weight: 800; min-width: 14px; display: inline-block; text-align: center; }
+  .tk-ask-btns { display: flex; gap: 9px; }
+  .tk-ask-btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border-radius: 9px; padding: 11px 14px; font-size: 13px; font-weight: 800;
+    font-family: inherit; cursor: pointer; border: 1px solid transparent; line-height: 1.1;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .tk-ask-btn svg { width: 15px; height: 15px; }
+  .tk-ask-btn-yes { background: #2563eb; color: #fff; box-shadow: 0 1px 2px rgba(37, 99, 235, .35); }
+  .tk-ask-btn-yes:hover { background: #1d4ed8; }
+  .tk-ask-btn-no { background: #ffffff; color: #475569; border-color: #e5e9f2; }
+  .tk-ask-btn-no:hover { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+  .tk-ask-toolbar {
+    display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 1000; gap: 8px; align-items: center;
+    background: #ffffff; border: 1px solid #e5e9f2; border-radius: 10px;
+    padding: 7px 8px; box-shadow: 0 10px 26px rgba(15, 23, 42, .16);
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .tk-ask-toolbar.is-visible { display: flex; }
+  body.tk-ask-printed { padding-top: 66px; }
+  .tk-ask-toolbar .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 7px;
+    border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+    font-size: 12.5px; font-weight: 700; line-height: 1.1; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .tk-ask-toolbar .btn:hover { background: #f8fafc; border-color: #94a3b8; color: #0f172a; }
+  .tk-ask-toolbar .btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff !important; box-shadow: 0 1px 2px rgba(37, 99, 235, .35); }
+  .tk-ask-toolbar .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff !important; }
+
   @media print {
-    body { background: #fff; padding: 0; }
+    body { background: #fff !important; padding: 0 !important; }
     .ticket-wrap { box-shadow: none; margin: 0; width: {{ (int) ($impresora->ancho_papel ?? 80) }}mm; }
-    .preview-bar { display: none !important; }
+    .preview-bar, .tk-ask-overlay, .tk-ask-toolbar { display: none !important; }
     @page { margin: 0; }
   }
 </style>
 </head>
-<body @if(empty($preview) && (($config['ticket_auto_imprimir'] ?? '1') === '1')) onload="window.print()" @endif>
+<body @if(empty($preview) && empty($preguntar) && (($config['ticket_auto_imprimir'] ?? '1') === '1')) onload="window.print()" @endif>
 
   @if(!empty($preview))
     <div class="preview-bar">
@@ -253,6 +323,89 @@
       <div class="center small muted" style="margin-top:6px">*** DOCUMENTO DE PRUEBA ***</div>
     @endif
   </div>
+
+  @if($modoPregunta)
+    <div id="tkAskOverlay" class="tk-ask-overlay" role="dialog" aria-modal="true" aria-labelledby="tkAskTitle">
+      <div class="tk-ask-card">
+        <div class="tk-ask-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        </div>
+        <h2 class="tk-ask-title" id="tkAskTitle">¿Deseas imprimir el ticket?</h2>
+        <p class="tk-ask-sub">Venta {{ $venta->codigo }} · {{ $simb }}{{ number_format((float) $venta->total, 2) }}</p>
+        <div class="tk-ask-timer" id="tkAskTimer">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+          <span>Se cerrará automáticamente en <strong id="tkAskCount">10</strong> s</span>
+        </div>
+        <div class="tk-ask-btns">
+          <button type="button" class="tk-ask-btn tk-ask-btn-no" id="tkAskNo">No, cerrar</button>
+          <button type="button" class="tk-ask-btn tk-ask-btn-yes" id="tkAskYes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Sí, imprimir
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tkAskToolbar" class="tk-ask-toolbar">
+      <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir de nuevo</button>
+      <button type="button" class="btn" onclick="window.close()">Cerrar pestaña</button>
+    </div>
+
+    <script>
+      (function () {
+        var overlay = document.getElementById('tkAskOverlay');
+        var countEl = document.getElementById('tkAskCount');
+        var timerBox = document.getElementById('tkAskTimer');
+        var toolbar = document.getElementById('tkAskToolbar');
+        var deadline = Date.now() + 10000;
+        var interval = null;
+        var respondido = false;
+        var volverUrl = @json(route('ventas.ver', $venta->id));
+
+        function cerrarVentana() {
+          clearInterval(interval);
+          try { window.close(); } catch (e) {}
+          setTimeout(function () {
+            if (!window.closed) { window.location.href = volverUrl; }
+          }, 300);
+        }
+
+        function imprimir() {
+          if (respondido) return;
+          respondido = true;
+          clearInterval(interval);
+          overlay.style.display = 'none';
+          toolbar.classList.add('is-visible');
+          document.body.classList.add('tk-ask-printed');
+          setTimeout(function () {
+            try { window.focus(); window.print(); } catch (e) {}
+          }, 120);
+        }
+
+        function actualizar() {
+          var s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          if (countEl) countEl.textContent = s;
+          if (timerBox) timerBox.classList.toggle('is-urgent', s <= 3);
+          if (s <= 0 && !respondido) { cerrarVentana(); }
+        }
+
+        document.getElementById('tkAskYes').addEventListener('click', imprimir);
+        document.getElementById('tkAskNo').addEventListener('click', function () {
+          respondido = true;
+          cerrarVentana();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !respondido) {
+            respondido = true;
+            cerrarVentana();
+          }
+        });
+
+        actualizar();
+        interval = setInterval(actualizar, 200);
+      })();
+    </script>
+  @endif
 
 </body>
 </html>

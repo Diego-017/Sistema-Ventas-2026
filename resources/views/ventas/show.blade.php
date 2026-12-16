@@ -71,6 +71,18 @@
   </div>
 </div>
 @push('scripts')
+@if(session('auto_print_venta'))
+<script>
+  // Tras registrar una venta: abrir la ventana que pregunta si desea imprimir el ticket.
+  (function () {
+    var url = @json(route('impresoras.ticket', ['id' => $venta->id, 'preguntar' => 1]));
+    var win = null;
+    try { win = window.open(url, 'ticketVenta'); } catch (e) { win = null; }
+    if (!win) { try { win = window.open(url, '_blank'); } catch (e) { win = null; } }
+    if (win) { try { win.focus(); } catch (e) {} }
+  })();
+</script>
+@endif
 <script>
 function anularVenta(id) {
   if (!confirm('¿Anular esta venta? Se restaurará el stock.')) return;
