@@ -208,6 +208,21 @@ class CargaInventarioController extends Controller
                 if ($descontar > 0) {
                     $producto->decrement('stock', $descontar);
                 }
+
+                // Revertir lote creado por esta carga (si aplica)
+                if ($item->lote || $item->vencimiento) {
+                    $numeroLote = $item->lote ?: ('LOT-' . $carga->id . '-' . $item->producto_id);
+                    $lote = Lote::where('producto_id', $item->producto_id)
+                        ->where('numero_lote', $numeroLote)
+                        ->where('cantidad_inicial', (int) $item->cantidad)
+                        ->orderByDesc('id')
+                        ->first();
+                    if ($lote) {
+                        $nuevoActual = max(0, (int) $lote->cantidad_actual - (int) $item->cantidad);
+                        $lote->cantidad_actual = $nuevoActual;
+                        $lote->save();
+                    }
+                }
             }
             $carga->update(['estado' => 'anulada']);
         });
