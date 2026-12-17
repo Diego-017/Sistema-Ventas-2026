@@ -321,27 +321,51 @@ html.dark-mode .trl-menu-item:hover, body.dark-mode .trl-menu-item:hover { backg
   </div>
 </div>
 
+@include('partials.det_modal_styles')
+@php
+  $trlLogoPath = \App\Models\Configuracion::get('logo_path', '');
+  $trlNegocio  = \App\Models\Configuracion::get('nombre_negocio', 'Apex Technology');
+@endphp
+
 {{-- MODAL: VER DETALLE DEL TRASLADO --}}
-<div id="modalDetalleTraslado" class="modal-overlay modal-slide-up" style="display:none" onclick="if(event.target===this)cerrarDetalleTraslado()">
-  <div class="modal" style="max-width:760px">
-    <div class="modal-header">
-      <h3><i class="fa-solid fa-cart-flatbed"></i> Detalle de Traslado #<span id="detTrasladoId"></span></h3>
-      <button type="button" onclick="cerrarDetalleTraslado()"><i class="fa-solid fa-xmark"></i></button>
+<div id="modalDetalleTraslado" class="modal-overlay modal-slide-up" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px" onclick="if(event.target===this)cerrarDetalleTraslado()">
+  <div class="vta-det-card" style="max-height:92vh;overflow-y:auto">
+    <div class="vta-det-head">
+      <div>
+        <div style="font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span>Movimiento / Traslado</span>
+          <span>&middot;</span>
+          <strong id="detTrasladoTipo" style="color:#0284c7">Ajuste</strong>
+          <span>&middot;</span>
+          <strong id="detTrasladoEstado" style="color:#16a34a">Activo / Aplicado</strong>
+        </div>
+        <h2 style="margin:4px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.02em">Traslado #<span id="detTrasladoId"></span></h2>
+        <div style="font-size:12px;color:#64748b">
+          <span id="detTrasladoFecha">—</span> &middot; <span id="detTrasladoHora">—</span> &middot; Por: <strong id="detTrasladoUsuario">—</strong>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="vta-det-logo">
+          @if($trlLogoPath && file_exists(public_path($trlLogoPath)))
+            <img src="{{ asset($trlLogoPath) }}" alt="{{ $trlNegocio }}">
+          @else
+            <span style="font-weight:800;color:#0f172a;font-size:12px">{{ strtoupper($trlNegocio) }}</span>
+          @endif
+        </div>
+        <button type="button" onclick="cerrarDetalleTraslado()" style="background:transparent;border:none;font-size:20px;color:#64748b;cursor:pointer;line-height:1">&times;</button>
+      </div>
     </div>
 
-    <div class="modal-body">
-      <div class="trl-det-grid">
-        <div><span class="lbl">Fecha</span><strong id="detTrasladoFecha">—</strong></div>
-        <div><span class="lbl">Hora</span><strong id="detTrasladoHora">—</strong></div>
-        <div><span class="lbl">Registrado por</span><strong id="detTrasladoUsuario">—</strong></div>
-        <div><span class="lbl">Concepto</span><strong id="detTrasladoConcepto">—</strong></div>
-        <div><span class="lbl">Tipo</span><strong id="detTrasladoTipo">—</strong></div>
-        <div><span class="lbl">Estado / Seguimiento</span><strong id="detTrasladoEstado">—</strong></div>
-      </div>
+    <div class="vta-det-dte">
+      <strong>Concepto:</strong> <span id="detTrasladoConcepto">—</span>
+    </div>
 
-      <h4 style="font-size:0.92rem; font-weight:800; color:#38bdf8; margin:0 0 10px 0; text-transform:uppercase">Productos Ajustados</h4>
-      <div style="overflow-x:auto">
-        <table class="table" style="font-size:0.86rem">
+    <div style="padding:16px 22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:13px"><i class="fa-solid fa-cart-flatbed" style="color:#2563eb;margin-right:6px"></i> Productos Ajustados</strong>
+      </div>
+      <div class="vta-det-table-wrap">
+        <table class="vta-det-table">
           <thead>
             <tr>
               <th>Producto</th>
@@ -356,23 +380,35 @@ html.dark-mode .trl-menu-item:hover, body.dark-mode .trl-menu-item:hover { backg
         </table>
       </div>
 
-      <div style="display:flex; justify-content:flex-end; margin-top:14px">
-        <div style="min-width:240px; font-size:0.92rem">
-          <div style="display:flex; justify-content:space-between; border-top:2px solid #38bdf8; padding-top:6px">
-            <span style="font-weight:800">TOTAL TRASLADO:</span>
-            <span id="detTrasladoTotal" style="font-weight:900; color:#0284c7">US$0.00</span>
+      <div style="display:flex;justify-content:flex-end">
+        <div style="min-width:240px;font-size:13px">
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;align-items:center">
+            <strong>TOTAL TRASLADO:</strong>
+            <strong id="detTrasladoTotal" style="font-size:20px;color:#0284c7">US$0.00</strong>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="modal-footer">
-      <a id="detTrasladoPdf" href="#" target="_blank" class="btn btn-primary">
+    <div class="vta-det-actions">
+      <button type="button" class="vta-det-btn vta-det-btn-blue" onclick="trlAbrirVisor()">
         <i class="fa-solid fa-file-pdf"></i> Imprimir PDF
-      </a>
-      <button type="button" onclick="cerrarDetalleTraslado()" class="btn btn-secondary">Cerrar</button>
+      </button>
+      <button type="button" onclick="cerrarDetalleTraslado()" class="vta-det-btn vta-det-btn-dark" style="margin-left:auto">Cerrar</button>
     </div>
   </div>
+</div>
+
+{{-- Visor PDF Traslado en la misma pantalla --}}
+<div id="trlVisorOverlay" class="vta-cmp-overlay" onclick="if(event.target===this) trlCerrarVisor()">
+  <div class="vta-cmp-bar">
+    <div class="vta-cmp-row">
+      <button type="button" class="vta-cmp-btn" onclick="trlCerrarVisor()"><i class="fa-solid fa-arrow-left"></i> Volver al Detalle</button>
+      <span style="color:#4ade80;font-size:12.5px;font-weight:700"><i class="fa-regular fa-circle-check"></i> Traslado #<strong id="trlVisorId"></strong></span>
+      <button type="button" class="vta-cmp-btn vta-cmp-btn-blue" onclick="document.getElementById('trlVisorFrame').contentWindow.print()"><i class="fa-solid fa-print"></i> Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <iframe id="trlVisorFrame" class="vta-cmp-frame" src="about:blank" title="PDF Traslado"></iframe>
 </div>
 
 {{-- MODAL: NUEVO TRASLADO --}}
@@ -468,8 +504,10 @@ window.addEventListener('scroll', closeAllTrlMenus, true);
 window.addEventListener('resize', closeAllTrlMenus);
 
 /* ── Detalle del traslado ─────────────────────────────── */
+let _trlActualId = null;
 function mostrarDetalleTraslado(btn) {
   const t = JSON.parse(btn.dataset.traslado);
+  _trlActualId = t.id;
   const total = parseFloat(btn.dataset.total || 0);
   const fechaTxt = btn.dataset.fecha || '—';
   const horaTxt = btn.dataset.hora || '—';
@@ -485,7 +523,6 @@ function mostrarDetalleTraslado(btn) {
   document.getElementById('detTrasladoTipo').textContent = tipo;
   document.getElementById('detTrasladoEstado').textContent = 'Activo / Aplicado';
   document.getElementById('detTrasladoTotal').textContent = usd(total);
-  document.getElementById('detTrasladoPdf').href = '{{ url('/inventario/traslados') }}/' + t.id + '/pdf';
 
   const tbody = document.getElementById('detTrasladoItems');
   tbody.innerHTML = '';
@@ -510,6 +547,18 @@ function mostrarDetalleTraslado(btn) {
   }
 
   abrirModalAnimado('modalDetalleTraslado');
+}
+
+function trlAbrirVisor() {
+  if (!_trlActualId) return;
+  document.getElementById('trlVisorId').textContent = _trlActualId;
+  document.getElementById('trlVisorFrame').src = '{{ url('/inventario/traslados') }}/' + _trlActualId + '/pdf';
+  document.getElementById('trlVisorOverlay').classList.add('open');
+}
+
+function trlCerrarVisor() {
+  document.getElementById('trlVisorOverlay').classList.remove('open');
+  document.getElementById('trlVisorFrame').src = 'about:blank';
 }
 
 function cerrarDetalleTraslado() {

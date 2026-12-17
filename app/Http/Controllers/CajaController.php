@@ -515,6 +515,59 @@ class CajaController extends Controller
      */
     public function reporteMovimientos(Request $request)
     {
+        return view('caja.reporte_movimientos', $this->datosReporteMovimientos($request));
+    }
+
+    public function reporteMovimientosPdf(Request $request)
+    {
+        $datos = $this->datosReporteMovimientos($request);
+        if (!$datos['generado']) {
+            return redirect()->route('caja.reporte_movimientos', $request->query())
+                ->with('error', 'Selecciona fecha de inicio, fecha final y sucursal para generar el reporte.');
+        }
+
+        return view('caja.reporte_movimientos_pdf', $datos);
+    }
+
+    public function reporteMovimientosCsv(Request $request)
+    {
+        $datos = $this->datosReporteMovimientos($request);
+        if (!$datos['generado']) {
+            return redirect()->route('caja.reporte_movimientos', $request->query())
+                ->with('error', 'Selecciona fecha de inicio, fecha final y sucursal para exportar el reporte.');
+        }
+
+        $movimientos = $datos['movimientos'];
+        $filename = 'reporte_movimientos_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($movimientos) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                '#', 'Fecha', 'Hora', 'Caja', 'Tipo', 'Concepto', 'Usuario', 'Ingreso', 'Salida',
+            ]);
+            foreach ($movimientos as $i => $mv) {
+                $esIngreso = $mv->tipo === 'ingreso';
+                $tipoLbl = ['ingreso' => 'Ingreso', 'egreso' => 'Egreso', 'retiro' => 'Retiro'][$mv->tipo]
+                    ?? ucfirst((string) $mv->tipo);
+                fputcsv($out, [
+                    $i + 1,
+                    $mv->created_at ? $mv->created_at->format('d/m/Y') : '',
+                    $mv->created_at ? $mv->created_at->format('H:i') : '',
+                    $mv->caja->codigo ?? ('Caja #' . $mv->caja_id),
+                    $tipoLbl,
+                    $mv->concepto,
+                    $mv->usuario->nombre ?? '',
+                    $esIngreso ? number_format((float) $mv->monto, 2, '.', '') : '',
+                    !$esIngreso ? number_format((float) $mv->monto, 2, '.', '') : '',
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function datosReporteMovimientos(Request $request): array
+    {
         $sucursales = $this->sucursales();
         $sucursalSeleccionada = $request->input('sucursal', $sucursales[0] ?? 'LAS PALMERAS');
         $fechaInicio = $request->input('fecha_inicio');
@@ -564,10 +617,10 @@ class CajaController extends Controller
             $totales['salidas']  = round($totales['salidas'], 2);
         }
 
-        return view('caja.reporte_movimientos', compact(
+        return compact(
             'sucursales', 'sucursalSeleccionada', 'fechaInicio', 'fechaFin',
             'generado', 'movimientos', 'totales'
-        ));
+        );
     }
 
     /**

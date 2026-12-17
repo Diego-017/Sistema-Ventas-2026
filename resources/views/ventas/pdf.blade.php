@@ -74,10 +74,12 @@
   $cfgEmail = $config['email_negocio'] ?? ($config['email'] ?? 'facturacion@apextech.sv');
 @endphp
 
+@if(!request()->boolean('embed'))
 <div class="no-print-bar">
   <a href="{{ url()->previous() ?: route('ventas.index') }}" class="btn-back">← Volver</a>
   <button onclick="window.print()" class="btn-print" style="background:{{ $cfgColor }}"><i class="fa-solid fa-print"></i> Imprimir / Guardar DTE Factura</button>
 </div>
+@endif
 
 <div class="dte-sheet" style="position:relative">
   @if(($config['pdf_marca_agua'] ?? '0') === '1' && ($venta->estado ?? '') === 'anulada')

@@ -11,6 +11,7 @@
 @endphp
 
 <style>
+.main-content, .content-area { min-width: 0 !important; }
 .rt-wrap {
   --rt-card: #ffffff;
   --rt-border: #e5e9f2;
@@ -305,6 +306,7 @@ body.dark-mode .rt-wrap .rt-hoja-body, html.dark-mode .rt-wrap .rt-hoja-body { b
     </div>
     <div class="rt-head-actions">
       <a href="{{ route('rutas.exportar', request()->query()) }}" class="rt-btn rt-btn-outline"><i class="fa-solid fa-download"></i> Exportar CSV</a>
+      <a href="{{ route('rutas.pdf', request()->query()) }}" target="_blank" class="rt-btn rt-btn-outline"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</a>
       <button type="button" class="rt-btn rt-btn-outline" onclick="abrirPickerHoja()"><i class="fa-solid fa-print"></i> Hoja de Ruta</button>
       <button type="button" class="rt-btn rt-btn-primary" onclick="abrirModalRuta()"><i class="fa-solid fa-plus"></i> Agregar Ruta</button>
     </div>

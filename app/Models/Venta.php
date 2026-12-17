@@ -19,4 +19,5 @@ class Venta extends Model
     public function cajero()   { return $this->belongsTo(Usuario::class, 'cajero_id'); }
     public function caja()     { return $this->belongsTo(Caja::class,    'caja_id'); }
     public function items()    { return $this->hasMany(VentaItem::class, 'venta_id'); }
+    public function credito()  { return $this->hasOne(Credito::class,    'venta_id'); }
 }

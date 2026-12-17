@@ -222,6 +222,36 @@ class RutaController extends Controller
         return redirect()->route('rutas.index')->with('success', 'Ruta liquidada correctamente.');
     }
 
+    public function exportPdf(Request $request)
+    {
+        $rutas = $this->filteredQuery($request)->orderBy('codigo')->get();
+
+        $resumen = [
+            'total'      => $rutas->count(),
+            'operativas' => $rutas->filter(fn (Ruta $r) => in_array($r->estado, ['activa', 'en_ruta'], true))->count(),
+            'en_ruta'    => $rutas->filter(fn (Ruta $r) => $r->estado === 'en_ruta')->count(),
+            'paradas'    => (int) $rutas->sum(fn (Ruta $r) => $r->paradas_count),
+            'pendientes' => (int) $rutas->sum(fn (Ruta $r) => $r->paradas_pendientes),
+            'programado' => round((float) $rutas->sum(fn (Ruta $r) => $r->total_esperado), 2),
+            'recaudado'  => round((float) $rutas->sum(fn (Ruta $r) => $r->total_cobrado), 2),
+        ];
+
+        $filtros = [
+            'sucursal'    => (string) $request->input('sucursal', ''),
+            'responsable' => (string) $request->input('responsable', ''),
+            'estado'      => (string) $request->input('estado', ''),
+            'q'           => trim((string) $request->input('q', '')),
+        ];
+
+        $responsableNombre = 'Todos los responsables';
+        if ($filtros['responsable'] !== '') {
+            $responsableNombre = Usuario::find((int) $filtros['responsable'])->nombre
+                ?? ('Responsable #' . $filtros['responsable']);
+        }
+
+        return view('clientes.rutas_pdf', compact('rutas', 'resumen', 'filtros', 'responsableNombre'));
+    }
+
     public function exportCsv(Request $request): StreamedResponse
     {
         $rutas = $this->filteredQuery($request)->orderBy('codigo')->get();

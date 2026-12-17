@@ -167,6 +167,8 @@ html.dark-mode .rm-report-meta strong, body.dark-mode .rm-report-meta strong { c
           <p>Movimientos registrados en la sucursal seleccionada dentro del rango de fechas.</p>
         </div>
         <div class="rm-no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="{{ route('caja.reporte_movimientos.csv', request()->query()) }}" class="rm-btn rm-btn-ghost"><i class="fa-solid fa-file-csv"></i> Exportar CSV</a>
+          <a href="{{ route('caja.reporte_movimientos.pdf', request()->query()) }}" target="_blank" class="rm-btn rm-btn-ghost"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</a>
           <button type="button" class="rm-btn rm-btn-ghost" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir</button>
         </div>
       </div>

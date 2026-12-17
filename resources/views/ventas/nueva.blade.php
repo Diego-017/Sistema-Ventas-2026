@@ -4085,12 +4085,12 @@ function confirmarYGuardarVenta(){
 
     /*
      * Pre-abrir la ventana de impresión dentro del gesto del usuario;
-     * tras guardar la venta se navegará al ticket con la pregunta de impresión.
+     * tras guardar la venta se navegará al ticket con la pregunta/tiempo de espera de impresión.
      */
-    try { window.open('about:blank', 'ticketVenta'); } catch (err) {}
+    let winTicket = null;
+    try { winTicket = window.open('about:blank', 'ticketVenta'); } catch (err) {}
 
-
-    form.submit();
+    posEnviarVentaAjax(form, winTicket);
 
 }
 
@@ -4293,6 +4293,23 @@ async function guardarComoPreventa() {
 
 const preventasDataList    = @json($preventas ?? []);
 const cotizacionesDataList = @json($cotizacionesVigentes ?? []);
+const ventaRepetirData     = @json($ventaRepetir ?? null);
+
+if (ventaRepetirData && Array.isArray(ventaRepetirData.items)) {
+    window.addEventListener('DOMContentLoaded', () => {
+        if (ventaRepetirData.cliente_id && document.getElementById('clienteSelect')) {
+            document.getElementById('clienteSelect').value = String(ventaRepetirData.cliente_id);
+        }
+        ventaRepetirData.items.forEach(it => {
+            if (it.producto) {
+                addToCart({
+                    ...it.producto,
+                    cantidad_inicial: it.cantidad || 1,
+                });
+            }
+        });
+    });
+}
 
 document.getElementById('quickCodigoInput')?.addEventListener('keydown', async function(e) {
     if (e.key !== 'Enter') return;
@@ -4341,7 +4358,252 @@ document.getElementById('quickCotizacionInput')?.addEventListener('keydown', fun
         alert('No se encontró ninguna cotización vigente con: ' + this.value);
     }
 });
+
+let _posVentaEmitida = null;
+let _posComprobanteModo = 'ticket';
+let _posToastTimer = null;
+
+async function posEnviarVentaAjax(form, winTicket = null) {
+    const fd = new FormData(form);
+    try {
+        const res = await fetch(form.action, {
+            method: 'POST',
+            body: fd,
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+            try { if (winTicket && !winTicket.closed) winTicket.close(); } catch (e) {}
+            alert(data.error || data.message || 'No se pudo emitir la venta.');
+            posReactivarBotones(form);
+            return;
+        }
+        try { if (typeof cerrarModalPago === 'function') cerrarModalPago(); } catch (e) {}
+
+        // Navegar la ventana nueva al ticket con pregunta y espera de 10 segundos
+        if (winTicket && !winTicket.closed) {
+            try {
+                winTicket.location.href = `/impresoras/ticket/${data.id}?preguntar=1`;
+            } catch (e) {}
+        }
+
+        if (data.venta) {
+            posAbrirComprobanteOverlay(data.venta);
+        } else {
+            window.location.href = `/ventas/${data.id}`;
+        }
+    } catch (err) {
+        try { if (winTicket && !winTicket.closed) winTicket.close(); } catch (e) {}
+        alert('Error de conexión al emitir la venta.');
+        posReactivarBotones(form);
+    }
+}
+
+function posReactivarBotones(form) {
+    if (form) form.dataset.enviando = '0';
+    document.querySelectorAll('.btn-finalizar-img2, .pos-final-btn').forEach(btn => {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    });
+}
+
+function posAbrirComprobanteOverlay(venta) {
+    _posVentaEmitida = venta;
+    document.getElementById('posCmpCodigoBadge').textContent = venta.codigo || ('VTA-' + venta.id);
+    document.getElementById('posCmpJsonBtn').href = venta.json_dte_url;
+    posSetModoComprobante('ticket');
+
+    const modal = document.getElementById('posModalComprobante');
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    const tipoTxt = venta.tipo_venta === 'credito' ? 'COMPROBANTE DE CRÉDITO FISCAL' : 'FACTURA DE CONSUMO FINAL';
+    const toast = document.getElementById('posCmpToast');
+    document.getElementById('posCmpToastTxt').textContent = `${tipoTxt} ${venta.codigo} emitida por $${Number(venta.total || 0).toFixed(2)}`;
+    toast.classList.add('show');
+    clearTimeout(_posToastTimer);
+    _posToastTimer = setTimeout(() => toast.classList.remove('show'), 5200);
+}
+
+function posSetModoComprobante(modo) {
+    if (!_posVentaEmitida) return;
+    _posComprobanteModo = modo;
+    const frame = document.getElementById('posCmpFrame');
+    const bDte  = document.getElementById('posCmpBtnDte');
+    const bTk   = document.getElementById('posCmpBtnTicket');
+    if (modo === 'dte') {
+        bDte.classList.add('active');
+        bTk.classList.remove('active');
+        frame.classList.add('is-dte');
+        frame.src = _posVentaEmitida.pdf_url;
+    } else {
+        bTk.classList.add('active');
+        bDte.classList.remove('active');
+        frame.classList.remove('is-dte');
+        frame.src = _posVentaEmitida.ticket_url;
+    }
+}
+
+function posImprimirComprobante() {
+    const frame = document.getElementById('posCmpFrame');
+    try {
+        if (frame && frame.contentWindow) {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            return;
+        }
+    } catch (e) {}
+    if (_posVentaEmitida) {
+        window.open(_posComprobanteModo === 'dte' ? _posVentaEmitida.pdf_url : _posVentaEmitida.ticket_url, '_blank');
+    }
+}
+
+function posEnviarCorreo() {
+    if (!_posVentaEmitida) return;
+    const v = _posVentaEmitida;
+    const asunto = encodeURIComponent(`Comprobante ${v.codigo} - Apex Technology`);
+    const cuerpo = encodeURIComponent(`Estimado/a ${v.cliente_nombre},\n\nAdjuntamos los datos de su comprobante ${v.codigo} por un total de $${Number(v.total).toFixed(2)}.\n\nGracias por su compra.`);
+    window.location.href = `mailto:${encodeURIComponent(v.cliente_email || '')}?subject=${asunto}&body=${cuerpo}`;
+}
+
+function posEnviarWhatsapp() {
+    if (!_posVentaEmitida) return;
+    const v = _posVentaEmitida;
+    const digits = (v.cliente_telefono || '').replace(/\D+/g, '');
+    const phone = digits ? (digits.length === 8 ? '503' + digits : digits) : '';
+    const msg = encodeURIComponent(`Hola ${v.cliente_nombre}, su comprobante *${v.codigo}* ha sido emitido por *$${Number(v.total).toFixed(2)}*. ¡Gracias por su compra!`);
+    window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+}
+
+function posCerrarComprobanteYNuevaVenta() {
+    const modal = document.getElementById('posModalComprobante');
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    document.getElementById('posCmpFrame').src = 'about:blank';
+    document.getElementById('posCmpToast').classList.remove('show');
+
+    // Recargar Nueva Venta para limpiar carrito, refrescar stock y saldo de caja
+    window.location.href = @json(route('ventas.nueva'));
+}
+
+document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('posModalComprobante');
+    if (!modal || !modal.classList.contains('open')) return;
+    if (e.key === 'F2' || e.key === 'Escape') {
+        e.preventDefault();
+        posCerrarComprobanteYNuevaVenta();
+    }
+});
 </script>
+
+<style>
+  .pos-cmp-overlay {
+    position:fixed; inset:0; z-index:99998;
+    background:rgba(15, 23, 42, .86);
+    backdrop-filter:blur(4px);
+    display:none; flex-direction:column; align-items:center;
+    padding:16px 18px 24px; overflow-y:auto;
+  }
+  .pos-cmp-overlay.open { display:flex; }
+
+  .pos-cmp-bar {
+    width:100%; max-width:960px;
+    background:#0f172a; border:1px solid #334155; border-radius:12px;
+    padding:10px 14px; display:flex; flex-direction:column; gap:10px;
+    box-shadow:0 18px 40px rgba(0,0,0,.45); margin-bottom:18px;
+  }
+  .pos-cmp-bar-top, .pos-cmp-bar-actions {
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  }
+  .pos-cmp-bar-actions { justify-content:flex-start; }
+  .pos-cmp-btn {
+    display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 11px;
+    border-radius:8px; border:1px solid #334155; background:#1e293b; color:#e2e8f0;
+    font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; transition:.15s; white-space:nowrap;
+  }
+  .pos-cmp-btn:hover { background:#334155; color:#fff; }
+  .pos-cmp-btn.active { background:#ffffff; color:#0f172a; border-color:#ffffff; }
+  .pos-cmp-btn-blue { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .pos-cmp-btn-blue:hover { background:#1d4ed8; }
+  .pos-cmp-status {
+    display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#4ade80;
+  }
+  .pos-cmp-seg {
+    display:inline-flex; background:#020617; border:1px solid #334155; border-radius:9px; padding:2px; gap:2px;
+  }
+  .pos-cmp-close {
+    margin-left:auto; background:transparent; border:none; color:#94a3b8; font-size:18px; cursor:pointer; padding:2px 6px;
+  }
+  .pos-cmp-close:hover { color:#fff; }
+
+  .pos-cmp-frame {
+    width:360px; max-width:100%; height:640px; min-height:520px;
+    background:#fff; border:none; border-radius:12px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+    transition:width .2s ease;
+  }
+  .pos-cmp-frame.is-dte { width:920px; height:76vh; }
+
+  .pos-cmp-toast {
+    position:fixed; right:22px; bottom:20px; z-index:99999;
+    background:#0f172a; color:#fff; border:1px solid #334155;
+    padding:12px 18px; border-radius:12px; font-size:12.5px; font-weight:700;
+    box-shadow:0 18px 36px rgba(0,0,0,.45);
+    display:none; align-items:center; gap:9px;
+  }
+  .pos-cmp-toast.show { display:flex; }
+</style>
+
+<div id="posModalComprobante" class="pos-cmp-overlay" role="dialog" aria-modal="true">
+  <div class="pos-cmp-bar">
+    <div class="pos-cmp-bar-top">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button type="button" class="pos-cmp-btn" onclick="posCerrarComprobanteYNuevaVenta()">
+          <i class="fa-solid fa-arrow-left"></i> Nueva Venta [F2]
+        </button>
+        <span class="pos-cmp-status">
+          <i class="fa-regular fa-circle-check"></i>
+          <span>Venta emitida y transmitida &middot; <strong id="posCmpCodigoBadge">VTA-000000</strong></span>
+        </span>
+      </div>
+      <button type="button" class="pos-cmp-close" onclick="posCerrarComprobanteYNuevaVenta()" title="Cerrar">&times;</button>
+    </div>
+
+    <div class="pos-cmp-bar-actions">
+      <div class="pos-cmp-seg">
+        <button type="button" id="posCmpBtnDte" class="pos-cmp-btn" style="border:none" onclick="posSetModoComprobante('dte')">
+          <i class="fa-regular fa-file-lines"></i> DTE Carta
+        </button>
+        <button type="button" id="posCmpBtnTicket" class="pos-cmp-btn active" style="border:none" onclick="posSetModoComprobante('ticket')">
+          <i class="fa-solid fa-receipt"></i> Ticket 80mm
+        </button>
+      </div>
+
+      <a id="posCmpJsonBtn" href="#" class="pos-cmp-btn" style="color:#facc15">
+        <i class="fa-solid fa-code"></i> JSON DTE
+      </a>
+      <button type="button" class="pos-cmp-btn" onclick="posEnviarCorreo()">
+        <i class="fa-regular fa-envelope"></i> Correo
+      </button>
+      <button type="button" class="pos-cmp-btn" style="color:#4ade80" onclick="posEnviarWhatsapp()">
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+      </button>
+      <button type="button" class="pos-cmp-btn pos-cmp-btn-blue" onclick="posImprimirComprobante()">
+        <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+      </button>
+    </div>
+  </div>
+
+  <iframe id="posCmpFrame" class="pos-cmp-frame" src="about:blank" title="Comprobante de venta"></iframe>
+</div>
+
+<div id="posCmpToast" class="pos-cmp-toast">
+  <i class="fa-regular fa-circle-check" style="color:#4ade80;font-size:15px"></i>
+  <span id="posCmpToastTxt">Venta emitida</span>
+</div>
 
 @endpush
 

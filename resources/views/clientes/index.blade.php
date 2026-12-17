@@ -301,41 +301,68 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
   </div>
 </div>
 
-{{-- MODAL INLINE: VER PERFIL DE CLIENTE EN LA MISMA PANTALLA --}}
-<div id="modalDetalleCliente" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCliente()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:15px">
-  <div class="dp-modal-box" style="max-width:680px; width:100%">
-    <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
-      <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
-        <i class="fa-solid fa-address-card"></i> Ficha del Cliente: <span id="modalClienteNombre" class="dp-strong"></span>
-      </h3>
-      <button type="button" onclick="cerrarDetalleCliente()" class="dp-close-btn">&times;</button>
-    </div>
+@include('partials.det_modal_styles')
+@php
+  $cliLogoPath = \App\Models\Configuracion::get('logo_path', '');
+  $cliNegocio  = \App\Models\Configuracion::get('nombre_negocio', 'Apex Technology');
+@endphp
 
-    <div style="padding:20px; max-height:75vh; overflow-y:auto">
-      <div class="dp-modal-info" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 18px; margin-bottom:16px; font-size:0.88rem">
-        <div><span style="color:#94a3b8">Nombre Comercial:</span> <strong id="modalClienteComercial" style="display:block"></strong></div>
-        <div><span style="color:#94a3b8">Tipo de Operación:</span> <span id="modalClienteTipo" style="display:block; font-weight:700"></span></div>
-        <div><span style="color:#94a3b8">DUI / NIT / Doc:</span> <strong id="modalClienteDoc" style="color:#38bdf8; display:block"></strong></div>
-        <div><span style="color:#94a3b8">NRC / Registro:</span> <span id="modalClienteNrc" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Teléfono:</span> <span id="modalClienteTel" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Correo Electrónico:</span> <span id="modalClienteEmail" style="display:block"></span></div>
-        <div style="grid-column:1 / -1"><span style="color:#94a3b8">Giro / Actividad Económica:</span> <span id="modalClienteGiro" style="display:block"></span></div>
-        <div style="grid-column:1 / -1"><span style="color:#94a3b8">Dirección:</span> <span id="modalClienteDir" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Departamento:</span> <span id="modalClienteDepto" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Municipio:</span> <span id="modalClienteMun" style="display:block"></span></div>
+{{-- MODAL INLINE: VER FICHA DE CLIENTE EN LA MISMA PANTALLA --}}
+<div id="modalDetalleCliente" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCliente()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px">
+  <div class="vta-det-card" style="max-height:92vh;overflow-y:auto">
+    <div class="vta-det-head">
+      <div>
+        <div style="font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span>Ficha de Cliente</span>
+          <span>&middot;</span>
+          <strong id="modalClienteTipo">Contado</strong>
+        </div>
+        <h2 id="modalClienteNombre" style="margin:4px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.02em">Cliente</h2>
+        <div style="font-size:12px;color:#64748b">
+          Comercial: <strong id="modalClienteComercial">—</strong> &middot; NRC: <strong id="modalClienteNrc">—</strong>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="vta-det-logo">
+          @if($cliLogoPath && file_exists(public_path($cliLogoPath)))
+            <img src="{{ asset($cliLogoPath) }}" alt="{{ $cliNegocio }}">
+          @else
+            <span style="font-weight:800;color:#0f172a;font-size:12px">{{ strtoupper($cliNegocio) }}</span>
+          @endif
+        </div>
+        <button type="button" onclick="cerrarDetalleCliente()" style="background:transparent;border:none;font-size:20px;color:#64748b;cursor:pointer;line-height:1">&times;</button>
       </div>
     </div>
 
-    <div class="dp-modal-footer" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
-      <div style="display:flex; gap:8px">
-        <a id="modalClienteBtnFicha" href="#" class="btn btn-primary btn-sm">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Historial y Saldo
-        </a>
-        <a id="modalClienteBtnEditar" href="#" class="btn btn-secondary btn-sm">
-          <i class="fa-solid fa-pen"></i> Editar
-        </a>
+    <div class="vta-det-parties">
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Identificación Fiscal</div>
+        <div style="font-size:13px;font-weight:800">DUI / NIT: <span id="modalClienteDoc" style="color:#2563eb">—</span></div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">Giro: <span id="modalClienteGiro">—</span></div>
       </div>
-      <button type="button" onclick="cerrarDetalleCliente()" class="btn btn-secondary btn-sm">Cerrar</button>
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Contacto y Ubicación</div>
+        <div style="font-size:13px;font-weight:800">Tel: <span id="modalClienteTel">—</span></div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px" id="modalClienteEmail">—</div>
+      </div>
+    </div>
+
+    <div style="padding:14px 22px;font-size:12.5px;color:#475569">
+      <div><strong>Dirección:</strong> <span id="modalClienteDir">—</span></div>
+      <div style="margin-top:4px"><strong>Departamento / Municipio:</strong> <span id="modalClienteDepto">—</span> / <span id="modalClienteMun">—</span></div>
+    </div>
+
+    <div class="vta-det-actions">
+      <a id="modalClienteBtnFicha" href="#" class="vta-det-btn vta-det-btn-blue">
+        <i class="fa-solid fa-chart-line"></i> Ver Historial y Saldo
+      </a>
+      <a id="modalClienteBtnPdf" href="#" target="_blank" class="vta-det-btn">
+        <i class="fa-solid fa-file-pdf"></i> Estado de Cuenta PDF
+      </a>
+      <a id="modalClienteBtnEditar" href="#" class="vta-det-btn">
+        <i class="fa-solid fa-pen"></i> Editar Ficha
+      </a>
+      <button type="button" onclick="cerrarDetalleCliente()" class="vta-det-btn vta-det-btn-dark" style="margin-left:auto">Cerrar</button>
     </div>
   </div>
 </div>
@@ -387,6 +414,7 @@ function mostrarDetalleCliente(c) {
   document.getElementById('modalClienteMun').textContent = c.municipio || '—';
 
   document.getElementById('modalClienteBtnFicha').href = `/clientes/${c.id}`;
+  document.getElementById('modalClienteBtnPdf').href = `/clientes/${c.id}/estado-cuenta-pdf`;
   document.getElementById('modalClienteBtnEditar').href = `/clientes/${c.id}/editar`;
 
   abrirModalAnimado('modalDetalleCliente');

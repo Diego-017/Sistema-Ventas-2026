@@ -61,7 +61,7 @@ class VentaController extends Controller
         return view('ventas.index', compact('ventas', 'perPage', 'sucursales', 'sort', 'dir'));
     }
 
-    public function nueva()
+    public function nueva(Request $request)
     {
         $clientes             = Cliente::orderBy('nombre')->get();
         $cajaAbierta          = Caja::abierta();
@@ -75,8 +75,11 @@ class VentaController extends Controller
             ->latest('created_at')
             ->limit(30)
             ->get();
+        $ventaRepetir         = $request->filled('repetir')
+            ? Venta::with(['cliente', 'items.producto'])->find($request->integer('repetir'))
+            : null;
 
-        return view('ventas.nueva', compact('clientes', 'cajaAbierta', 'cotizacionesVigentes', 'preventas'));
+        return view('ventas.nueva', compact('clientes', 'cajaAbierta', 'cotizacionesVigentes', 'preventas', 'ventaRepetir'));
     }
 
     public function store(Request $request)
@@ -183,7 +186,27 @@ class VentaController extends Controller
         });
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['ok'=>true,'id'=>$ventaId]);
+            $ventaEmitida = Venta::with(['cliente', 'usuario'])->find($ventaId);
+            return response()->json([
+                'ok' => true,
+                'id' => $ventaId,
+                'venta' => $ventaEmitida ? [
+                    'id'               => $ventaEmitida->id,
+                    'codigo'           => $ventaEmitida->codigo,
+                    'total'            => (float) $ventaEmitida->total,
+                    'subtotal'         => (float) $ventaEmitida->subtotal,
+                    'impuesto'         => (float) $ventaEmitida->impuesto,
+                    'metodo_pago'      => $ventaEmitida->metodo_pago,
+                    'tipo_venta'       => $ventaEmitida->tipo_venta,
+                    'cliente_nombre'   => $ventaEmitida->cliente->nombre ?? 'Clientes Varios',
+                    'cliente_email'    => $ventaEmitida->cliente->email ?? '',
+                    'cliente_telefono' => $ventaEmitida->cliente->telefono ?? '',
+                    'cajero_nombre'    => $ventaEmitida->usuario->nombre ?? 'Administrador',
+                    'ticket_url'       => route('impresoras.ticket', $ventaEmitida->id) . '?embed=1',
+                    'pdf_url'          => route('ventas.pdf', $ventaEmitida->id) . '?embed=1',
+                    'json_dte_url'     => route('ventas.dte_json', $ventaEmitida->id),
+                ] : null,
+            ]);
         }
         $redirect = redirect()->route('ventas.ver', $ventaId)->with('success', 'Venta registrada correctamente.');
         if ($request->input('estado') !== 'pendiente') {
@@ -198,6 +221,59 @@ class VentaController extends Controller
         $venta = Venta::with(['cliente','usuario','items'])->findOrFail($id);
         $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
         return view('ventas.pdf', compact('venta','config'));
+    }
+
+    public function dteJson(int $id)
+    {
+        $venta  = Venta::with(['cliente', 'usuario', 'items'])->findOrFail($id);
+        $config = \App\Models\Configuracion::all_config();
+
+        $dte = [
+            'identificacion' => [
+                'version'           => 1,
+                'ambiente'          => $config['dte_ambiente'] ?? '00',
+                'tipoDte'           => ($venta->tipo_venta ?? '') === 'credito' ? '03' : '01',
+                'numeroControl'     => 'DTE-01-' . ($config['dte_cod_establecimiento'] ?? 'S002') . ($config['dte_punto_venta'] ?? 'P001') . '-' . str_pad((string) $venta->id, 15, '0', STR_PAD_LEFT),
+                'codigoGeneracion'  => strtoupper(md5($venta->codigo)),
+                'fecEmi'            => optional($venta->created_at)->format('Y-m-d'),
+                'horEmi'            => optional($venta->created_at)->format('H:i:s'),
+                'tipoMoneda'        => $config['moneda'] ?? 'USD',
+            ],
+            'emisor' => [
+                'nit'             => $config['nit'] ?? '',
+                'nrc'             => $config['nrc'] ?? '',
+                'nombre'          => $config['razon_social'] ?? ($config['nombre_negocio'] ?? 'Apex Technology'),
+                'nombreComercial' => $config['nombre_negocio'] ?? 'Apex Technology',
+                'telefono'        => $config['telefono'] ?? '',
+                'correo'          => $config['email_negocio'] ?? '',
+                'direccion'       => $config['direccion'] ?? '',
+            ],
+            'receptor' => [
+                'nombre'   => $venta->cliente->nombre ?? 'Clientes Varios',
+                'numDoc'   => $venta->cliente?->nit ?: ($venta->cliente?->dui ?: null),
+                'nrc'      => $venta->cliente?->nrc ?? null,
+                'telefono' => $venta->cliente?->telefono ?? null,
+                'correo'   => $venta->cliente?->email ?? null,
+            ],
+            'cuerpoDocumento' => $venta->items->values()->map(fn ($it, $idx) => [
+                'numItem'    => $idx + 1,
+                'cantidad'   => (int) $it->cantidad,
+                'descripcion'=> $it->nombre_producto,
+                'precioUni'  => round((float) $it->precio_unitario, 2),
+                'ventaGravada' => round((float) $it->subtotal, 2),
+            ]),
+            'resumen' => [
+                'subTotal'            => round((float) $venta->subtotal, 2),
+                'totalDescu'          => round((float) $venta->descuento, 2),
+                'totalIva'            => round((float) $venta->impuesto, 2),
+                'totalPagar'          => round((float) $venta->total, 2),
+                'condicionOperacion'  => ($venta->tipo_venta ?? '') === 'credito' ? 2 : 1,
+            ],
+        ];
+
+        return response()->streamDownload(function () use ($dte) {
+            echo json_encode($dte, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        }, $venta->codigo . '-DTE.json', ['Content-Type' => 'application/json; charset=UTF-8']);
     }
 
     public function show(int $id)

@@ -327,66 +327,113 @@ html.dark-mode .cot-menu-item:hover, body.dark-mode .cot-menu-item:hover { backg
   </div>
 </div>
 
+@include('partials.det_modal_styles')
+@php
+  $detLogoPath = \App\Models\Configuracion::get('logo_path', '');
+  $detNegocio  = \App\Models\Configuracion::get('nombre_negocio', 'Apex Technology');
+@endphp
+
 {{-- MODAL INLINE: VER DETALLE DE COTIZACIÓN EN LA MISMA PANTALLA --}}
-<div id="modalDetalleCotizacion" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCotizacion()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:15px">
-  <div class="dp-modal-box" style="max-width:750px; width:100%">
-    <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
-      <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
-        <i class="fa-solid fa-file-invoice-dollar"></i> Presupuesto / Cotización: <span id="modalCotCodigo" class="dp-strong"></span>
-      </h3>
-      <button type="button" onclick="cerrarDetalleCotizacion()" class="dp-close-btn">&times;</button>
+<div id="modalDetalleCotizacion" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCotizacion()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px">
+  <div class="vta-det-card" style="max-height:92vh;overflow-y:auto">
+    <div class="vta-det-head">
+      <div>
+        <div style="font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span>Presupuesto / Cotización</span>
+          <span>&middot;</span>
+          <strong id="modalCotEstado" style="color:#0284c7">Vigente</strong>
+        </div>
+        <h2 id="modalCotCodigo" style="margin:4px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.02em">COT-00000</h2>
+        <div style="font-size:12px;color:#64748b">
+          Emisión: <span id="modalCotFecha"></span> &middot; Válida hasta: <strong id="modalCotValida" style="color:#d97706"></strong>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="vta-det-logo">
+          @if($detLogoPath && file_exists(public_path($detLogoPath)))
+            <img src="{{ asset($detLogoPath) }}" alt="{{ $detNegocio }}">
+          @else
+            <span style="font-weight:800;color:#0f172a;font-size:12px">{{ strtoupper($detNegocio) }}</span>
+          @endif
+        </div>
+        <button type="button" onclick="cerrarDetalleCotizacion()" style="background:transparent;border:none;font-size:20px;color:#64748b;cursor:pointer;line-height:1">&times;</button>
+      </div>
     </div>
 
-    <div style="padding:20px; max-height:75vh; overflow-y:auto">
-      <div class="dp-modal-info" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; padding:12px 16px; margin-bottom:16px; font-size:0.88rem">
-        <div><span class="dp-muted">Cliente:</span> <strong id="modalCotCliente" style="display:block"></strong></div>
-        <div><span class="dp-muted">Fecha Emisión:</span> <span id="modalCotFecha" style="display:block"></span></div>
-        <div><span class="dp-muted">Válida Hasta:</span> <span id="modalCotValida" style="color:#f59e0b; display:block; font-weight:700"></span></div>
+    <div class="vta-det-parties">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-size:11.5px;color:#64748b;font-weight:600">Cliente Receptor</span>
+          <a id="modalCotClienteHist" href="#" style="font-size:11.5px;font-weight:700;color:#2563eb;text-decoration:none">Historial y Saldo &rarr;</a>
+        </div>
+        <div id="modalCotCliente" style="font-size:14px;font-weight:800">Cliente general</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Elaborado por</div>
+        <div id="modalCotVendedor" style="font-size:14px;font-weight:800">Sistema</div>
+      </div>
+    </div>
+
+    <div style="padding:16px 22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:13px"><i class="fa-solid fa-file-invoice-dollar" style="color:#2563eb;margin-right:6px"></i> Ítems Cotizados</strong>
+      </div>
+      <div class="vta-det-table-wrap">
+        <table class="vta-det-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th style="text-align:center">Cant.</th>
+              <th style="text-align:right">Precio Unit.</th>
+              <th style="text-align:right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="modalCotItemsBody"></tbody>
+        </table>
       </div>
 
-      <h4 class="dp-title" style="font-size:0.92rem; font-weight:800; margin:0 0 10px 0; text-transform:uppercase">Ítems Cotizados</h4>
-      <table class="dp-modal-table" style="margin-bottom:16px; font-size:0.88rem">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th style="text-align:center">Cant.</th>
-            <th style="text-align:right">Precio Unit.</th>
-            <th style="text-align:right">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody id="modalCotItemsBody"></tbody>
-      </table>
-
-      <div style="display:flex; justify-content:flex-end">
-        <div style="width:280px; font-size:0.9rem; line-height:1.8">
-          <div style="display:flex; justify-content:space-between">
-            <span class="dp-muted">Base Gravada (sin IVA):</span>
+      <div style="display:flex;justify-content:flex-end">
+        <div style="width:280px;font-size:12.5px;line-height:1.8">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:#64748b">Base Gravada (sin IVA):</span>
             <strong id="modalCotBase">$0.00</strong>
           </div>
-          <div style="display:flex; justify-content:space-between">
-            <span class="dp-muted">IVA (13% incluido):</span>
-            <strong id="modalCotIva" class="dp-title">$0.00</strong>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:#64748b">IVA (13% incluido):</span>
+            <strong id="modalCotIva" style="color:#2563eb">$0.00</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; border-top:2px solid #0284c7; padding-top:6px; margin-top:4px">
-            <span class="dp-strong" style="font-size:1.05rem; font-weight:800">TOTAL COTIZADO:</span>
-            <span id="modalCotTotal" style="font-size:1.25rem; font-weight:900; color:#10b981">$0.00</span>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:4px;align-items:center">
+            <strong style="font-size:13px">TOTAL COTIZADO:</strong>
+            <strong id="modalCotTotal" style="font-size:21px;color:#16a34a">$0.00</strong>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="dp-modal-footer" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-      <div style="display:flex; gap:8px; flex-wrap:wrap">
-        <a id="modalCotBtnPdf" href="#" target="_blank" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px">
-          <i class="fa-solid fa-file-pdf"></i> Ver PDF
-        </a>
-        <a id="modalCotBtnFicha" href="#" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:6px">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Ficha Completa
-        </a>
-      </div>
-      <button type="button" onclick="cerrarDetalleCotizacion()" class="btn btn-secondary btn-sm">Cerrar</button>
+    <div class="vta-det-actions">
+      <button type="button" class="vta-det-btn vta-det-btn-blue" onclick="cotAbrirVisor()">
+        <i class="fa-solid fa-file-pdf"></i> Ver PDF
+      </button>
+      <a id="modalCotBtnFicha" href="#" class="vta-det-btn">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Ficha Completa
+      </a>
+      <button type="button" onclick="cerrarDetalleCotizacion()" class="vta-det-btn vta-det-btn-dark" style="margin-left:auto">
+        Cerrar
+      </button>
     </div>
   </div>
+</div>
+
+{{-- Visor PDF Cotización en la misma pantalla --}}
+<div id="cotVisorOverlay" class="vta-cmp-overlay" onclick="if(event.target===this) cotCerrarVisor()">
+  <div class="vta-cmp-bar">
+    <div class="vta-cmp-row">
+      <button type="button" class="vta-cmp-btn" onclick="cotCerrarVisor()"><i class="fa-solid fa-arrow-left"></i> Volver al Detalle</button>
+      <span style="color:#4ade80;font-size:12.5px;font-weight:700"><i class="fa-regular fa-circle-check"></i> Cotización &middot; <strong id="cotVisorCodigo"></strong></span>
+      <button type="button" class="vta-cmp-btn vta-cmp-btn-blue" onclick="document.getElementById('cotVisorFrame').contentWindow.print()"><i class="fa-solid fa-print"></i> Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <iframe id="cotVisorFrame" class="vta-cmp-frame" src="about:blank" title="PDF Cotización"></iframe>
 </div>
 
 @push('scripts')
@@ -422,11 +469,23 @@ function toggleCotMenu(id, e) {
 
 document.addEventListener('click', closeAllCotMenus);
 
+let _cotActual = null;
 function mostrarDetalleCotizacion(cot) {
+  _cotActual = cot;
   document.getElementById('modalCotCodigo').textContent = cot.codigo;
+  document.getElementById('modalCotEstado').textContent = cot.estado ? (cot.estado.charAt(0).toUpperCase() + cot.estado.slice(1)) : 'Vigente';
   document.getElementById('modalCotCliente').textContent = (cot.cliente && cot.cliente.nombre) ? cot.cliente.nombre : 'Cliente general';
+  document.getElementById('modalCotVendedor').textContent = (cot.usuario && cot.usuario.nombre) ? cot.usuario.nombre : 'Sistema';
   document.getElementById('modalCotFecha').textContent = new Date(cot.created_at).toLocaleString('es-SV');
   document.getElementById('modalCotValida').textContent = cot.valida_hasta ? cot.valida_hasta.substring(0, 10) : 'Sin vencimiento';
+
+  const histEl = document.getElementById('modalCotClienteHist');
+  if (cot.cliente_id) {
+    histEl.href = `/clientes/${cot.cliente_id}`;
+    histEl.style.display = 'inline';
+  } else {
+    histEl.style.display = 'none';
+  }
 
   const total = parseFloat(cot.total || 0);
   const base = total > 0 ? (total / 1.13) : 0;
@@ -436,7 +495,6 @@ function mostrarDetalleCotizacion(cot) {
   document.getElementById('modalCotIva').textContent = '$' + iva.toFixed(2);
   document.getElementById('modalCotTotal').textContent = '$' + total.toFixed(2);
   document.getElementById('modalCotBtnFicha').href = `/cotizaciones/${cot.id}`;
-  document.getElementById('modalCotBtnPdf').href = `/cotizaciones/${cot.id}/pdf`;
 
   const tbody = document.getElementById('modalCotItemsBody');
   tbody.innerHTML = '';
@@ -456,6 +514,18 @@ function mostrarDetalleCotizacion(cot) {
   }
 
   abrirModalAnimado('modalDetalleCotizacion');
+}
+
+function cotAbrirVisor() {
+  if (!_cotActual) return;
+  document.getElementById('cotVisorCodigo').textContent = _cotActual.codigo;
+  document.getElementById('cotVisorFrame').src = `/cotizaciones/${_cotActual.id}/pdf`;
+  document.getElementById('cotVisorOverlay').classList.add('open');
+}
+
+function cotCerrarVisor() {
+  document.getElementById('cotVisorOverlay').classList.remove('open');
+  document.getElementById('cotVisorFrame').src = 'about:blank';
 }
 
 function cerrarDetalleCotizacion() {

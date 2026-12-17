@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Cliente, Venta, Credito, Ruta};
+use App\Models\{Cliente, Venta, VentaItem, Credito, PagoCredito, Cotizacion, Ruta, Configuracion};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -116,12 +116,166 @@ class ClienteController extends Controller
     public function show(int $id)
     {
         $cliente = Cliente::findOrFail($id);
-        $ventas  = Venta::where('cliente_id',$id)
-            ->where('estado','completada')
-            ->latest('created_at')->paginate(10);
-        $creditos = Credito::where('cliente_id',$id)->latest('created_at')->get();
-        $totalComprado = Venta::where('cliente_id',$id)->where('estado','completada')->sum('total');
-        return view('clientes.show', compact('cliente','ventas','creditos','totalComprado'));
+
+        // Actualizar créditos vencidos automáticamente
+        Credito::where('cliente_id', $id)
+            ->where('estado', 'pendiente')
+            ->whereNotNull('fecha_vencimiento')
+            ->where('fecha_vencimiento', '<', today())
+            ->update(['estado' => 'vencido']);
+
+        $ventas = Venta::with(['items', 'usuario', 'credito'])
+            ->where('cliente_id', $id)
+            ->where('estado', 'completada')
+            ->latest('created_at')
+            ->get();
+
+        $creditos = Credito::with(['venta', 'pagos.usuario'])
+            ->where('cliente_id', $id)
+            ->orderByRaw("CASE estado WHEN 'vencido' THEN 1 WHEN 'pendiente' THEN 2 WHEN 'pagado' THEN 3 ELSE 4 END")
+            ->latest('created_at')
+            ->get();
+
+        $abonos = PagoCredito::with(['credito.venta', 'usuario'])
+            ->whereHas('credito', fn ($q) => $q->where('cliente_id', $id))
+            ->latest('created_at')
+            ->get();
+
+        $comprasCount   = $ventas->count();
+        $totalComprado  = (float) $ventas->sum('total');
+        $ticketPromedio = $comprasCount > 0 ? round($totalComprado / $comprasCount, 2) : 0;
+
+        $creditosPendientes = $creditos->whereIn('estado', ['pendiente', 'vencido']);
+        $saldoPendiente     = (float) $creditosPendientes->sum('saldo');
+        $vencidos           = $creditos->where('estado', 'vencido');
+        $vencidosCount      = $vencidos->count();
+        $vencidosMonto      = (float) $vencidos->sum('saldo');
+        $porCobrarCount     = $creditosPendientes->count();
+
+        $limiteCredito  = (float) ($cliente->limite_credito ?? 0);
+        $cupoDisponible = max(0, $limiteCredito - $saldoPendiente);
+        $pctCupoUsado   = $limiteCredito > 0 ? min(100, round(($saldoPendiente / $limiteCredito) * 100)) : 0;
+
+        $totalAbonado = (float) $abonos->sum('monto');
+        $abonosCount  = $abonos->count();
+        $ultimaVenta  = $ventas->first();
+
+        $productosTop5 = VentaItem::query()
+            ->join('ventas', 'ventas.id', '=', 'venta_items.venta_id')
+            ->where('ventas.cliente_id', $id)
+            ->where('ventas.estado', 'completada')
+            ->select(
+                'venta_items.nombre_producto',
+                DB::raw('SUM(venta_items.cantidad) as unidades'),
+                DB::raw('SUM(venta_items.subtotal) as total')
+            )
+            ->groupBy('venta_items.nombre_producto')
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
+
+        $cotizacionesRecientes = Cotizacion::where('cliente_id', $id)
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
+
+        return view('clientes.show', compact(
+            'cliente',
+            'ventas',
+            'creditos',
+            'abonos',
+            'comprasCount',
+            'totalComprado',
+            'ticketPromedio',
+            'saldoPendiente',
+            'vencidosCount',
+            'vencidosMonto',
+            'porCobrarCount',
+            'limiteCredito',
+            'cupoDisponible',
+            'pctCupoUsado',
+            'totalAbonado',
+            'abonosCount',
+            'ultimaVenta',
+            'productosTop5',
+            'cotizacionesRecientes'
+        ));
+    }
+
+    public function estadoCuentaPdf(int $id)
+    {
+        $cliente = Cliente::findOrFail($id);
+        $config  = Configuracion::all_config();
+
+        $ventas = Venta::with(['items', 'usuario', 'credito'])
+            ->where('cliente_id', $id)
+            ->where('estado', 'completada')
+            ->latest('created_at')
+            ->get();
+
+        $creditos = Credito::with(['venta', 'pagos'])
+            ->where('cliente_id', $id)
+            ->latest('created_at')
+            ->get();
+
+        $totalComprado  = (float) $ventas->sum('total');
+        $saldoPendiente = (float) $creditos->whereIn('estado', ['pendiente', 'vencido'])->sum('saldo');
+        $totalAbonado   = (float) $creditos->sum('monto_pagado');
+
+        return view('clientes.estado_cuenta_pdf', compact(
+            'cliente', 'config', 'ventas', 'creditos', 'totalComprado', 'saldoPendiente', 'totalAbonado'
+        ));
+    }
+
+    public function historialCsv(int $id)
+    {
+        $cliente = Cliente::findOrFail($id);
+        $ventas  = Venta::with(['items', 'usuario', 'credito'])
+            ->where('cliente_id', $id)
+            ->where('estado', 'completada')
+            ->latest('created_at')
+            ->get();
+
+        $filename = 'estado-cuenta-cliente-' . $cliente->id . '-' . now()->format('Ymd-His') . '.csv';
+        return response()->streamDownload(function () use ($ventas) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Código / Folio', 'Fecha', 'Documento', 'Vendedor', 'Artículos', 'Pago', 'Estado', 'Saldo Pendiente', 'Total'], ';');
+            foreach ($ventas as $v) {
+                $resumen = $v->items->map(fn ($i) => $i->cantidad . 'x ' . $i->nombre_producto)->implode(', ');
+                $saldo = ($v->credito && in_array($v->credito->estado, ['pendiente', 'vencido'], true)) ? (float) $v->credito->saldo : 0;
+                fputcsv($out, [
+                    $v->codigo,
+                    optional($v->created_at)->format('d/m/Y H:i'),
+                    $v->tipo_venta === 'credito' ? 'Crédito Fiscal / Factura' : 'Factura / Ticket',
+                    $v->usuario->nombre ?? 'Sistema',
+                    $resumen,
+                    ucfirst($v->metodo_pago ?? 'efectivo'),
+                    $saldo > 0 ? 'Saldo pendiente' : 'Pagada',
+                    number_format($saldo, 2, '.', ''),
+                    number_format((float) $v->total, 2, '.', ''),
+                ], ';');
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function ajustarCredito(Request $request, int $id)
+    {
+        $cliente = Cliente::findOrFail($id);
+        $request->validate([
+            'tipo'           => 'required|in:contado,credito',
+            'limite_credito' => 'nullable|numeric|min:0',
+            'dias_credito'   => 'nullable|integer|min:0|max:365',
+        ]);
+
+        $cliente->update([
+            'tipo'           => $request->input('tipo'),
+            'limite_credito' => (float) $request->input('limite_credito', 0),
+            'dias_credito'   => (int) $request->input('dias_credito', 0),
+        ]);
+
+        return back()->with('success', 'Condiciones de crédito actualizadas para ' . $cliente->nombre . '.');
     }
 
     public function store(Request $request)

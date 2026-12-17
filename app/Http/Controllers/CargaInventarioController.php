@@ -99,6 +99,43 @@ class CargaInventarioController extends Controller
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function exportPdf(Request $request)
+    {
+        $cargas = $this->filteredQuery($request)
+            ->with(['usuario', 'items'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $aplicadas = $cargas->where('estado', 'completada');
+
+        $resumen = [
+            'total'      => $cargas->count(),
+            'aplicadas'  => $aplicadas->count(),
+            'unidades'   => (int) $aplicadas->sum(fn (CargaInventario $c) => $c->unidades_totales),
+            'costo'      => round((float) $aplicadas->sum('total'), 2),
+            'borradores' => $cargas->where('estado', 'borrador')->count(),
+            'anuladas'   => $cargas->where('estado', 'anulada')->count(),
+        ];
+
+        $filtros = [
+            'desde'    => (string) $request->input('desde', ''),
+            'hasta'    => (string) $request->input('hasta', ''),
+            'sucursal' => (string) $request->input('sucursal', ''),
+            'tipo'     => (string) $request->input('tipo', ''),
+            'estado'   => (string) $request->input('estado', ''),
+            'q'        => trim((string) $request->input('q', '')),
+        ];
+
+        return view('inventario.cargas.pdf', compact('cargas', 'resumen', 'filtros'));
+    }
+
+    public function comprobantePdf(int $id)
+    {
+        $carga = CargaInventario::with(['usuario', 'items.producto'])->findOrFail($id);
+        return view('inventario.cargas.comprobante_pdf', compact('carga'));
+    }
+
     // ─────────────────────────────────────────────────────────────
     // Formulario
     // ─────────────────────────────────────────────────────────────

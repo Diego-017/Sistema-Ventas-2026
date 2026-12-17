@@ -182,8 +182,8 @@ html.dark-mode .ci-perpage select, body.dark-mode .ci-perpage select { backgroun
 .ci-modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.58); backdrop-filter:blur(2px); z-index:9999; display:none; align-items:center; justify-content:center; padding:18px; overflow-y:auto; }
 .ci-modal-backdrop.open { display:flex; animation:ciFade .18s ease-out; }
 @keyframes ciFade { from { opacity:0; } to { opacity:1; } }
-@keyframes ciSlide { from { opacity:0; transform:translateY(16px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
-.ci-modal-doc { background:#fff; border-radius:16px; width:100%; max-width:860px; max-height:calc(100vh - 36px); display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(15,23,42,.32); overflow:hidden; animation:ciSlide .22s ease-out; }
+@keyframes ciSlide { from { opacity:0; transform:translateY(110vh); } to { opacity:1; transform:translateY(0); } }
+.ci-modal-doc { background:#fff; border-radius:16px; width:100%; max-width:860px; max-height:calc(100vh - 36px); display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(15,23,42,.32); overflow:hidden; animation:ciSlide .36s cubic-bezier(.22,1,.36,1); }
 html.dark-mode .ci-modal-doc, body.dark-mode .ci-modal-doc { background:#141925; border:1px solid #2c3244; }
 .ci-doc-toolbar { padding:14px 20px; border-bottom:1px solid #eef2f7; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; }
 html.dark-mode .ci-doc-toolbar, body.dark-mode .ci-doc-toolbar { border-bottom-color:#2c3244; }
@@ -309,6 +309,9 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
     <div class="ci-head-actions">
       <a href="{{ route('inventario.cargas.exportar', $parametrosBase + (request('estado') ? ['estado' => request('estado')] : [])) }}" class="ci-btn ci-btn-ghost">
         <i class="fa-solid fa-file-csv"></i> Exportar CSV
+      </a>
+      <a href="{{ route('inventario.cargas.pdf', $parametrosBase + (request('estado') ? ['estado' => request('estado')] : [])) }}" target="_blank" class="ci-btn ci-btn-ghost">
+        <i class="fa-solid fa-file-pdf"></i> Exportar PDF
       </a>
       <a href="{{ route('inventario.cargas.create') }}" class="ci-btn ci-btn-primary">
         <i class="fa-solid fa-plus"></i> Carga de Inventario
@@ -486,6 +489,9 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
                   <button type="button" class="ci-action ci-action-view" onclick="verComprobante({{ $c->id }})" title="Comprobante">
                     <i class="fa-solid fa-file-invoice"></i>
                   </button>
+                  <a href="{{ route('inventario.cargas.comprobante_pdf', $c->id) }}" target="_blank" class="ci-action ci-action-view" title="Exportar PDF">
+                    <i class="fa-solid fa-file-pdf"></i>
+                  </a>
                   @if(!$esAnulada)
                     <a href="{{ route('inventario.cargas.create', ['duplicar' => $c->id]) }}" class="ci-action ci-action-copy" title="Duplicar carga" onclick="return confirm('¿Duplicar la carga {{ $c->codigo }}? Se abrirá una nueva carga con los mismos productos.')">
                       <i class="fa-solid fa-copy"></i>
@@ -557,6 +563,9 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
     </div>
     <div class="ci-modal-foot">
       <button type="button" class="ci-btn ci-btn-ghost" onclick="cerrarComprobante()">Cerrar</button>
+      <a id="ciPdfComprobanteBtn" href="#" target="_blank" class="ci-btn ci-btn-ghost" style="display:none; text-decoration:none;">
+        <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+      </a>
       <button type="button" class="ci-btn ci-btn-primary" onclick="imprimirComprobante()">
         <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
       </button>
@@ -648,11 +657,16 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
   // ── Comprobante ──────────────────────────────────────────────────
   const modal = document.getElementById('modalComprobante');
   const doc = document.getElementById('ciPrintDoc');
+  const pdfBtn = document.getElementById('ciPdfComprobanteBtn');
   let cargandoId = null;
 
   window.cerrarComprobante = function () {
     modal.classList.remove('open');
     document.body.style.overflow = '';
+    if (pdfBtn) {
+      pdfBtn.style.display = 'none';
+      pdfBtn.href = '#';
+    }
   };
 
   window.verComprobante = async function (id) {
@@ -660,6 +674,10 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
     cargandoId = id;
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (pdfBtn) {
+      pdfBtn.href = BASE_URL + '/' + id + '/pdf';
+      pdfBtn.style.display = 'inline-flex';
+    }
     doc.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:40px 10px;"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.6rem;"></i><div style="margin-top:10px; font-weight:700;">Cargando comprobante...</div></div>';
     try {
       const res = await fetch(BASE_URL + '/' + id, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
@@ -668,6 +686,7 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
       doc.innerHTML = renderComprobante(data.carga);
     } catch (err) {
       doc.innerHTML = '<div style="text-align:center; color:#dc2626; padding:40px 10px; font-weight:700;">' + esc(err.message || 'Error al cargar el comprobante.') + '</div>';
+      if (pdfBtn) pdfBtn.style.display = 'none';
     } finally {
       if (cargandoId === id) cargandoId = null;
     }

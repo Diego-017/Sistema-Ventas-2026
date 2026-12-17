@@ -321,64 +321,111 @@ html.dark-mode .cmp-menu-item:hover, body.dark-mode .cmp-menu-item:hover { backg
   </div>
 </div>
 
+@include('partials.det_modal_styles')
+@php
+  $cmpLogoPath = \App\Models\Configuracion::get('logo_path', '');
+  $cmpNegocio  = \App\Models\Configuracion::get('nombre_negocio', 'Apex Technology');
+@endphp
+
 {{-- MODAL: VER DETALLE DE COMPRA --}}
-<div id="modalDetalleCompra" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCompra()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:9999; align-items:center; justify-content:center; padding:15px">
-  <div class="dp-modal-box" style="max-width:760px; width:100%">
-    <div class="dp-modal-header" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
-      <h3 class="dp-title" style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px">
-        <i class="fa-solid fa-cart-flatbed"></i> Detalle de Compra: <span id="modalCompraCodigo" class="dp-strong"></span>
-      </h3>
-      <button type="button" onclick="cerrarDetalleCompra()" class="dp-close-btn">&times;</button>
+<div id="modalDetalleCompra" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCompra()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px">
+  <div class="vta-det-card" style="max-height:92vh;overflow-y:auto">
+    <div class="vta-det-head">
+      <div>
+        <div style="font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span>Comprobante de Compra</span>
+          <span>&middot;</span>
+          <strong id="modalCompraEstado" style="color:#16a34a">Finalizado</strong>
+        </div>
+        <h2 id="modalCompraCodigo" style="margin:4px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.02em">COM-00000</h2>
+        <div style="font-size:12px;color:#64748b">
+          Registro: <span id="modalCompraFecha"></span> &middot; Por: <strong id="modalCompraUsuario">Sistema</strong>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="vta-det-logo">
+          @if($cmpLogoPath && file_exists(public_path($cmpLogoPath)))
+            <img src="{{ asset($cmpLogoPath) }}" alt="{{ $cmpNegocio }}">
+          @else
+            <span style="font-weight:800;color:#0f172a;font-size:12px">{{ strtoupper($cmpNegocio) }}</span>
+          @endif
+        </div>
+        <button type="button" onclick="cerrarDetalleCompra()" style="background:transparent;border:none;font-size:20px;color:#64748b;cursor:pointer;line-height:1">&times;</button>
+      </div>
     </div>
 
-    <div style="padding:20px; max-height:75vh; overflow-y:auto">
-      <div class="dp-modal-info" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; padding:12px 16px; margin-bottom:16px; font-size:0.88rem">
-        <div><span style="color:#94a3b8">Proveedor:</span> <strong id="modalCompraProveedor" style="display:block"></strong></div>
-        <div><span style="color:#94a3b8">Documento:</span> <span id="modalCompraDocumento" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Fecha Documento:</span> <span id="modalCompraFechaDoc" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Fecha Registro:</span> <span id="modalCompraFecha" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Registrado por:</span> <span id="modalCompraUsuario" style="display:block"></span></div>
-        <div><span style="color:#94a3b8">Estado:</span> <span id="modalCompraEstado" style="display:block"></span></div>
+    <div class="vta-det-parties">
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Proveedor</div>
+        <div id="modalCompraProveedor" style="font-size:14px;font-weight:800">Sin proveedor</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Documento y Fecha</div>
+        <div style="font-size:13px;font-weight:800">Doc: <span id="modalCompraDocumento">—</span></div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:2px">Fecha Doc: <span id="modalCompraFechaDoc">—</span></div>
+      </div>
+    </div>
+
+    <div style="padding:16px 22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:13px"><i class="fa-solid fa-cart-flatbed" style="color:#2563eb;margin-right:6px"></i> Ítems Ingresados al Inventario</strong>
+      </div>
+      <div class="vta-det-table-wrap">
+        <table class="vta-det-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th style="text-align:center">Cant.</th>
+              <th style="text-align:right">Costo Unit.</th>
+              <th style="text-align:right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="modalCompraItemsBody"></tbody>
+        </table>
       </div>
 
-      <h4 style="font-size:0.92rem; font-weight:800; color:#38bdf8; margin:0 0 10px 0; text-transform:uppercase">Ítems Ingresados al Inventario</h4>
-      <table class="dp-modal-table" style="margin-bottom:16px; font-size:0.88rem">
-        <thead>
-          <tr>
-            <th style="padding:8px 12px">Producto</th>
-            <th style="padding:8px 12px; text-align:center">Cant.</th>
-            <th style="padding:8px 12px; text-align:right">Costo Unit.</th>
-            <th style="padding:8px 12px; text-align:right">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody id="modalCompraItemsBody"></tbody>
-      </table>
-
-      <div style="display:flex; justify-content:flex-end">
-        <div style="width:260px; font-size:0.9rem; line-height:1.8">
-          <div style="display:flex; justify-content:space-between">
-            <span style="color:#94a3b8">Sumas:</span>
+      <div style="display:flex;justify-content:flex-end">
+        <div style="width:260px;font-size:12.5px;line-height:1.8">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:#64748b">Sumas:</span>
             <strong id="modalCompraSumas">US$0.00</strong>
           </div>
-          <div style="display:flex; justify-content:space-between">
-            <span style="color:#94a3b8">IVA:</span>
-            <strong id="modalCompraIva">US$0.00</strong>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:#64748b">IVA:</span>
+            <strong id="modalCompraIva" style="color:#2563eb">US$0.00</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; border-top:2px solid #38bdf8; padding-top:6px; margin-top:4px">
-            <span style="font-size:1.05rem; font-weight:800; color:#ffffff">TOTAL COMPRA:</span>
-            <span id="modalCompraTotal" style="font-size:1.25rem; font-weight:900; color:#10b981">US$0.00</span>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:4px;align-items:center">
+            <strong style="font-size:13px">TOTAL COMPRA:</strong>
+            <strong id="modalCompraTotal" style="font-size:21px;color:#16a34a">US$0.00</strong>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="dp-modal-footer" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
-      <a id="modalCompraBtnPdf" href="#" target="_blank" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px">
+    <div class="vta-det-actions">
+      <button type="button" class="vta-det-btn vta-det-btn-blue" onclick="cmpAbrirVisor()">
         <i class="fa-solid fa-file-pdf"></i> Imprimir Comprobante PDF
+      </button>
+      <a id="modalCompraBtnFicha" href="#" class="vta-det-btn">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Ficha Completa
       </a>
-      <button type="button" onclick="cerrarDetalleCompra()" class="btn btn-secondary btn-sm">Cerrar</button>
+      <button type="button" onclick="cerrarDetalleCompra()" class="vta-det-btn vta-det-btn-dark" style="margin-left:auto">
+        Cerrar
+      </button>
     </div>
   </div>
+</div>
+
+{{-- Visor PDF Compra en la misma pantalla --}}
+<div id="cmpVisorOverlay" class="vta-cmp-overlay" onclick="if(event.target===this) cmpCerrarVisor()">
+  <div class="vta-cmp-bar">
+    <div class="vta-cmp-row">
+      <button type="button" class="vta-cmp-btn" onclick="cmpCerrarVisor()"><i class="fa-solid fa-arrow-left"></i> Volver al Detalle</button>
+      <span style="color:#4ade80;font-size:12.5px;font-weight:700"><i class="fa-regular fa-circle-check"></i> Compra &middot; <strong id="cmpVisorCodigo"></strong></span>
+      <button type="button" class="vta-cmp-btn vta-cmp-btn-blue" onclick="document.getElementById('cmpVisorFrame').contentWindow.print()"><i class="fa-solid fa-print"></i> Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <iframe id="cmpVisorFrame" class="vta-cmp-frame" src="about:blank" title="PDF Compra"></iframe>
 </div>
 
 @push('scripts')
@@ -448,7 +495,9 @@ function retransmitirCompra(id) {
   }).catch(() => alert('Error de conexión al retransmitir la compra.'));
 }
 
+let _cmpActual = null;
 function mostrarDetalleCompra(compra) {
+  _cmpActual = compra;
   const usd = v => 'US$' + parseFloat(v || 0).toFixed(2);
 
   document.getElementById('modalCompraCodigo').textContent = compra.codigo || ('#' + compra.id);
@@ -467,19 +516,18 @@ function mostrarDetalleCompra(compra) {
   document.getElementById('modalCompraIva').textContent   = usd(compra.iva);
   document.getElementById('modalCompraTotal').textContent = usd(compra.total);
 
-  document.getElementById('modalCompraBtnPdf').href = '{{ url('/inventario/compras') }}/' + compra.id + '/pdf';
+  document.getElementById('modalCompraBtnFicha').href = '{{ url('/inventario/compras') }}/' + compra.id;
 
   const tbody = document.getElementById('modalCompraItemsBody');
   tbody.innerHTML = '';
   if (compra.items && compra.items.length) {
     compra.items.forEach(i => {
       const tr = document.createElement('tr');
-      tr.style.borderBottom = '1px solid #282d3c';
       tr.innerHTML = `
-        <td style="padding:8px 12px"><strong>${i.nombre_producto || (i.producto ? i.producto.nombre : 'Producto')}</strong></td>
-        <td style="padding:8px 12px; text-align:center">${i.cantidad}</td>
-        <td style="padding:8px 12px; text-align:right">US$${parseFloat(i.costo_unitario || i.precio_unitario || 0).toFixed(2)}</td>
-        <td style="padding:8px 12px; text-align:right; font-weight:700; color:#10b981">US$${parseFloat(i.subtotal || 0).toFixed(2)}</td>
+        <td><strong>${i.nombre_producto || (i.producto ? i.producto.nombre : 'Producto')}</strong></td>
+        <td style="text-align:center">${i.cantidad}</td>
+        <td style="text-align:right">US$${parseFloat(i.costo_unitario || i.precio_unitario || 0).toFixed(2)}</td>
+        <td style="text-align:right; font-weight:700; color:#10b981">US$${parseFloat(i.subtotal || 0).toFixed(2)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -488,6 +536,18 @@ function mostrarDetalleCompra(compra) {
   }
 
   abrirModalAnimado('modalDetalleCompra');
+}
+
+function cmpAbrirVisor() {
+  if (!_cmpActual) return;
+  document.getElementById('cmpVisorCodigo').textContent = _cmpActual.codigo || ('#' + _cmpActual.id);
+  document.getElementById('cmpVisorFrame').src = '{{ url('/inventario/compras') }}/' + _cmpActual.id + '/pdf';
+  document.getElementById('cmpVisorOverlay').classList.add('open');
+}
+
+function cmpCerrarVisor() {
+  document.getElementById('cmpVisorOverlay').classList.remove('open');
+  document.getElementById('cmpVisorFrame').src = 'about:blank';
 }
 
 function cerrarDetalleCompra() {

@@ -163,9 +163,9 @@
   }
 </style>
 </head>
-<body @if(empty($preview) && empty($preguntar) && (($config['ticket_auto_imprimir'] ?? '1') === '1')) onload="window.print()" @endif>
+<body @if(empty($preview) && empty($preguntar) && !request()->boolean('embed') && (($config['ticket_auto_imprimir'] ?? '1') === '1')) onload="window.print()" @endif style="{{ request()->boolean('embed') ? 'background:transparent;padding:0;' : '' }}">
 
-  @if(!empty($preview))
+  @if(!empty($preview) && !request()->boolean('embed'))
     <div class="preview-bar">
       <div>
         <strong>Vista previa de ticket</strong>
@@ -366,7 +366,7 @@
           clearInterval(interval);
           try { window.close(); } catch (e) {}
           setTimeout(function () {
-            if (!window.closed) { window.location.href = volverUrl; }
+            if (!window.closed && !window.opener) { window.location.href = volverUrl; }
           }, 300);
         }
 
@@ -377,6 +377,9 @@
           overlay.style.display = 'none';
           toolbar.classList.add('is-visible');
           document.body.classList.add('tk-ask-printed');
+          window.addEventListener('afterprint', function () {
+            setTimeout(cerrarVentana, 250);
+          }, { once: true });
           setTimeout(function () {
             try { window.focus(); window.print(); } catch (e) {}
           }, 120);
