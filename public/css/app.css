@@ -1703,6 +1703,11 @@ body {
   background: #2a3040;
   color: #fff;
 }
+.top-icon-btn.fs-active,
+.top-icon-btn.fs-active:hover {
+  background: #1d4ed8;
+  color: #fff;
+}
 .caja-badge {
   text-decoration: none;
   display: inline-flex;

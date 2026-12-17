@@ -406,7 +406,7 @@
           <i class="fa-solid fa-circle-half-stroke"></i>
         </button>
 
-        <button type="button" class="top-icon-btn" onclick="toggleFullScreen()" title="Pantalla completa (Modo POS)">
+        <button type="button" class="top-icon-btn" id="fullscreenToggleBtn" onclick="toggleFullScreen()" title="Pantalla completa (Modo POS)" aria-pressed="false">
           <i class="fa-solid fa-expand"></i>
         </button>
 

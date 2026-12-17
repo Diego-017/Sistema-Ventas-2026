@@ -40,17 +40,379 @@ function toggleSidebar() {
   }
 }
 
-// ── Pantalla Completa (Modo Quiosco / POS) ────────────────────────
-function toggleFullScreen() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(err => {
-      console.warn("Error al activar pantalla completa: ", err);
+// ── Pantalla Completa persistente (Modo Quiosco / POS) ─────────────
+// El navegador sale de pantalla completa al navegar entre páginas. Para que
+// el modo se mantenga al usar cualquier función, la pantalla completa se
+// aplica a la ventana superior y la aplicación se muestra dentro de un iframe
+// que ocupa todo el viewport: así los enlaces, filtros, formularios, recargas
+// y navegación entre módulos ocurren dentro del iframe sin salir del modo.
+// Solo se desactiva pulsando de nuevo el icono de pantalla completa.
+const FULLSCREEN_KEY = 'digitalspos_fullscreen_mode';
+const POS_SHELL_ID = 'posFullscreenShellFrame';
+let _fsWanted = false;
+let _fsReentryArmed = false;
+let _fsReentryHandler = null;
+let _fsLastToggle = 0;
+
+// Devuelve la ventana superior cuando este documento corre dentro del iframe del shell
+function _posShellParent() {
+  try {
+    if (window.self !== window.top) {
+      const p = window.top;
+      if (p.__posShell && p.__posShell.active) return p;
+    }
+  } catch (e) {}
+  return null;
+}
+
+// Devuelve el objeto del shell solo si estamos en la ventana superior que lo creó
+function _posShellTop() {
+  return (window.self === window.top && window.__posShell && window.__posShell.active) ? window.__posShell : null;
+}
+
+function _fsElement() {
+  const shellParent = _posShellParent();
+  if (shellParent) {
+    return shellParent.document.fullscreenElement || shellParent.document.webkitFullscreenElement || null;
+  }
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function _fsSupported() {
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+}
+
+function _updateFullscreenBtn() {
+  const btn = document.getElementById('fullscreenToggleBtn');
+  if (!btn) return;
+  const shellParent = _posShellParent();
+  if (shellParent) {
+    _fsWanted = !!(shellParent.__posShell && shellParent.__posShell.wanted);
+  }
+  const active = !!_fsElement();
+  btn.classList.toggle('fs-active', active);
+  btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  btn.title = active
+    ? 'Salir de pantalla completa'
+    : (_fsWanted ? 'Volver a pantalla completa' : 'Pantalla completa (Modo POS)');
+  const icon = btn.querySelector('i');
+  if (icon) {
+    icon.classList.toggle('fa-expand', !active);
+    icon.classList.toggle('fa-compress', active);
+  }
+}
+
+// En navegadores Chromium se captura la tecla Esc mientras el modo está activo
+function _lockEscapeKey() {
+  if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+    try { navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {}
+  }
+}
+
+function _unlockEscapeKey() {
+  if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
+    try { navigator.keyboard.unlock(); } catch (e) {}
+  }
+}
+
+function _disarmFullscreenReentry() {
+  if (_fsReentryHandler) {
+    window.removeEventListener('pointerdown', _fsReentryHandler, true);
+    window.removeEventListener('touchstart', _fsReentryHandler, true);
+    window.removeEventListener('keydown', _fsReentryHandler, true);
+    _fsReentryHandler = null;
+  }
+  _fsReentryArmed = false;
+}
+
+function _armFullscreenReentry() {
+  const shell = _posShellTop();
+  const wanted = shell ? shell.wanted : _fsWanted;
+  if (!wanted || _fsElement() || _fsReentryArmed) return;
+  _fsReentryArmed = true;
+  _fsReentryHandler = function (ev) {
+    const sh = _posShellTop();
+    const stillWanted = sh ? sh.wanted : _fsWanted;
+    if (!stillWanted || _fsElement()) {
+      _disarmFullscreenReentry();
+      return;
+    }
+    // El botón de pantalla completa decide en su propio click
+    if (ev.target && ev.target.closest && (ev.target.closest('#fullscreenToggleBtn') || ev.target.closest('#posShellExitBtn'))) return;
+    if (ev.type === 'keydown' && (ev.key === 'Escape' || ev.key === 'F5' || ev.key === 'F11' || ev.key === 'F12')) return;
+    _disarmFullscreenReentry();
+    _requestTopFullscreen(function () { _armFullscreenReentry(); });
+  };
+  window.addEventListener('pointerdown', _fsReentryHandler, true);
+  window.addEventListener('touchstart', _fsReentryHandler, true);
+  window.addEventListener('keydown', _fsReentryHandler, true);
+}
+
+// Pide pantalla completa para la ventana superior (documento raíz)
+function _requestTopFullscreen(onFail) {
+  if (_fsElement()) return;
+  const el = document.documentElement;
+  let result = null;
+  try {
+    if (el.requestFullscreen) {
+      result = el.requestFullscreen({ navigationUI: 'hide' });
+    } else if (el.webkitRequestFullscreen) {
+      result = el.webkitRequestFullscreen();
+    } else if (el.mozRequestFullScreen) {
+      result = el.mozRequestFullScreen();
+    } else if (el.msRequestFullscreen) {
+      result = el.msRequestFullscreen();
+    }
+  } catch (err) {
+    result = null;
+  }
+  if (result && typeof result.then === 'function') {
+    result.then(() => {
+      const sh = _posShellTop();
+      const wanted = sh ? sh.wanted : _fsWanted;
+      if (wanted && _fsElement()) _lockEscapeKey();
+      _syncFullscreenUI();
+    }).catch(() => {
+      // Sin gesto de usuario el navegador lo rechaza: se reintenta en el siguiente toque
+      if (typeof onFail === 'function') onFail();
+      _syncFullscreenUI();
     });
   } else {
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    }
+    // Navegadores antiguos (webkit) sin promesa: comprobar en el siguiente ciclo
+    setTimeout(() => {
+      _syncFullscreenUI();
+      if (typeof onFail === 'function' && !_fsElement()) onFail();
+    }, 250);
   }
+}
+
+// Actualiza el icono del botón tanto en la ventana superior como en el iframe visible
+function _syncFullscreenUI() {
+  _updateFullscreenBtn();
+  const shell = _posShellTop();
+  if (shell && shell.iframe) {
+    try {
+      const w = shell.iframe.contentWindow;
+      if (w && typeof w._updateFullscreenBtn === 'function') w._updateFullscreenBtn();
+    } catch (e) {}
+  }
+}
+
+function _onPosShellFrameLoad() {
+  const shell = _posShellTop();
+  if (!shell || !shell.iframe) return;
+  const f = shell.iframe;
+  try {
+    const win = f.contentWindow;
+    const href = win.location.href;
+    if (!href || href === 'about:blank') return;
+    // Mantener la barra de direcciones de la ventana superior sincronizada con la página visible
+    try { history.replaceState(history.state, '', href); } catch (e) {}
+    try {
+      const doc = f.contentDocument;
+      if (doc && doc.title) document.title = doc.title;
+      _ensurePosShellExitButton(doc, win);
+    } catch (e) {}
+    _bindPosShellReentry(win);
+    try {
+      if (win && typeof win._updateFullscreenBtn === 'function') win._updateFullscreenBtn();
+    } catch (e) {}
+    if (shell.wanted && !_fsElement()) _armFullscreenReentry();
+  } catch (e) {}
+}
+
+// Dentro del iframe, cualquier toque o tecla recupera la pantalla completa si se perdió
+function _bindPosShellReentry(win) {
+  try {
+    if (!win || win.__posShellReentryBound) return;
+    win.__posShellReentryBound = true;
+    const handler = function (ev) {
+      const sh = _posShellTop();
+      if (!sh || !sh.active || !sh.wanted) return;
+      if (_fsElement()) return;
+      if (!_posIsElement(ev.target)) return;
+      if (ev.target.closest && (ev.target.closest('#fullscreenToggleBtn') || ev.target.closest('#posShellExitBtn'))) return;
+      if (ev.type === 'keydown' && (ev.key === 'Escape' || ev.key === 'F5' || ev.key === 'F11' || ev.key === 'F12')) return;
+      _requestTopFullscreen(function () {});
+    };
+    win.addEventListener('pointerdown', handler, true);
+    win.addEventListener('touchstart', handler, true);
+    win.addEventListener('keydown', handler, true);
+  } catch (e) {}
+}
+
+function _posIsElement(target) {
+  try {
+    return !!(target && typeof target.closest === 'function');
+  } catch (e) {
+    return false;
+  }
+}
+
+// En páginas sin barra superior con el icono (p. ej. login) muestra un botón flotante para salir
+function _ensurePosShellExitButton(doc, win) {
+  try {
+    if (!doc || !doc.body) return;
+    if (doc.getElementById('fullscreenToggleBtn') || doc.getElementById('posShellExitBtn')) return;
+    const btn = doc.createElement('button');
+    btn.id = 'posShellExitBtn';
+    btn.type = 'button';
+    btn.title = 'Salir de pantalla completa';
+    btn.setAttribute('aria-label', 'Salir de pantalla completa');
+    btn.innerHTML = '<i class="fa-solid fa-compress"></i>';
+    btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;width:42px;height:42px;border-radius:50%;border:none;background:#1d4ed8;color:#fff;font-size:1rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;';
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { window.top.toggleFullScreen(); } catch (e) {}
+    });
+    doc.body.appendChild(btn);
+  } catch (e) {}
+}
+
+// Crea el iframe que ocupa toda la ventana y aloja la aplicación
+function _createPosShell() {
+  if (window.self !== window.top) return null;
+  if (window.__posShell && window.__posShell.active) return window.__posShell;
+
+  const shell = { active: true, wanted: !!_fsWanted, iframe: null };
+  window.__posShell = shell;
+  _disarmFullscreenReentry();
+
+  const iframe = document.createElement('iframe');
+  iframe.id = POS_SHELL_ID;
+  iframe.title = 'Sistema de Ventas';
+  iframe.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write; autoplay; camera; microphone');
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;display:block;background:#0f172a;z-index:2147483646;';
+  iframe.addEventListener('load', _onPosShellFrameLoad);
+  shell.iframe = iframe;
+  iframe.src = location.href;
+  document.documentElement.style.overflow = 'hidden';
+  if (document.body) document.body.style.overflow = 'hidden';
+  document.documentElement.appendChild(iframe);
+  return shell;
+}
+
+function _onFullscreenChange() {
+  const shell = _posShellTop();
+  if (shell) {
+    // El shell (iframe) sigue vivo; solo cambia el estado de pantalla completa
+    if (_fsElement()) {
+      _disarmFullscreenReentry();
+      if (shell.wanted) _lockEscapeKey();
+    } else {
+      _unlockEscapeKey();
+      if (shell.wanted) _armFullscreenReentry();
+    }
+    _syncFullscreenUI();
+    return;
+  }
+
+  const isFs = !!_fsElement();
+  if (isFs) {
+    _disarmFullscreenReentry();
+    if (_fsWanted) {
+      _lockEscapeKey();
+    } else {
+      _unlockEscapeKey();
+      try {
+        if (document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+  } else {
+    _unlockEscapeKey();
+    if (_fsWanted) _armFullscreenReentry();
+  }
+  _updateFullscreenBtn();
+}
+
+function toggleFullScreen() {
+  // Click dentro del iframe del shell: delegar en la ventana superior
+  const shellParent = _posShellParent();
+  if (shellParent) {
+    try { shellParent.toggleFullScreen(); } catch (e) {}
+    return;
+  }
+
+  const now = Date.now();
+  // Evita que un doble toque accidental en el icono active y desactive a la vez
+  if (now - _fsLastToggle < 350) return;
+  _fsLastToggle = now;
+
+  if (!_fsSupported()) {
+    console.warn('La pantalla completa no está disponible en este navegador.');
+    return;
+  }
+
+  const shell = _posShellTop();
+
+  // El shell ya existe: solo alternar pantalla completa (el iframe se conserva
+  // para no perder el estado de la página en la que está el usuario)
+  if (shell) {
+    if (shell.wanted && _fsElement()) {
+      shell.wanted = false;
+      try { sessionStorage.removeItem(FULLSCREEN_KEY); } catch (e) {}
+      _unlockEscapeKey();
+      try {
+        if (document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      } catch (e) {}
+      _syncFullscreenUI();
+      return;
+    }
+    shell.wanted = true;
+    try { sessionStorage.setItem(FULLSCREEN_KEY, '1'); } catch (e) {}
+    _requestTopFullscreen(function () { _armFullscreenReentry(); });
+    _syncFullscreenUI();
+    return;
+  }
+
+  // Primera vez: activar el modo persistente (shell + pantalla completa)
+  _fsWanted = true;
+  try { sessionStorage.setItem(FULLSCREEN_KEY, '1'); } catch (e) {}
+  _createPosShell();
+  _requestTopFullscreen(function () { _armFullscreenReentry(); });
+  _syncFullscreenUI();
+}
+
+function initFullscreenMode() {
+  // Dentro del iframe del shell: el control de pantalla completa lo lleva la ventana superior
+  const shellParent = _posShellParent();
+  if (shellParent) {
+    _fsWanted = !!(shellParent.__posShell && shellParent.__posShell.wanted);
+    _updateFullscreenBtn();
+    return;
+  }
+
+  try { _fsWanted = sessionStorage.getItem(FULLSCREEN_KEY) === '1'; } catch (e) { _fsWanted = false; }
+  _updateFullscreenBtn();
+
+  if (_fsWanted && _fsSupported()) {
+    // Se recargó la página superior con el modo activo: recrear el shell con la
+    // página actual y recuperar la pantalla completa en el primer toque.
+    _createPosShell();
+    _requestTopFullscreen(function () { _armFullscreenReentry(); });
+    _armFullscreenReentry();
+  }
+}
+
+document.addEventListener('fullscreenchange', _onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', _onFullscreenChange);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFullscreenMode);
+} else {
+  initFullscreenMode();
 }
 
 // ── Dropdown de Notificaciones ────────────────────────────────────

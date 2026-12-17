@@ -49,9 +49,12 @@ Route::middleware('auth.session')->group(function () {
         Route::get('/clientes/crear',        [ClienteController::class, 'create'])->name('clientes.crear')->middleware('permiso:clientes');
         Route::get('/clientes/buscar',       [ClienteController::class, 'search'])->name('clientes.buscar');
         Route::get('/clientes/rutas',        [RutaController::class, 'index'])->name('rutas.index')->middleware('permiso:clientes,creditos');
+        Route::get('/clientes/rutas/exportar',[RutaController::class, 'exportCsv'])->name('rutas.exportar')->middleware('permiso:clientes,creditos');
         Route::post('/clientes/rutas',       [RutaController::class, 'store'])->name('rutas.guardar')->middleware('permiso:clientes');
         Route::put('/clientes/rutas/{id}',   [RutaController::class, 'update'])->name('rutas.actualizar')->middleware('permiso:clientes');
         Route::delete('/clientes/rutas/{id}',[RutaController::class, 'destroy'])->name('rutas.eliminar')->middleware('permiso:clientes');
+        Route::patch('/clientes/rutas/{ruta}/paradas/{parada}', [RutaController::class, 'updateParada'])->name('rutas.paradas.actualizar')->middleware('permiso:clientes');
+        Route::patch('/clientes/rutas/{id}/liquidar', [RutaController::class, 'liquidar'])->name('rutas.liquidar')->middleware('permiso:clientes');
         Route::get('/clientes/{id}',         [ClienteController::class, 'show'])->name('clientes.show')->middleware('permiso:clientes,creditos');
         Route::get('/clientes/{id}/editar',  [ClienteController::class, 'edit'])->name('clientes.editar')->middleware('permiso:clientes');
         Route::get('/clientes/{id}/eliminar',[ClienteController::class, 'confirmDelete'])->name('clientes.confirmar_eliminar')->middleware('permiso:clientes');
@@ -127,10 +130,15 @@ Route::middleware('auth.session')->group(function () {
 
         // Cargas de inventario
         Route::get('/inventario/cargas',                  [CargaInventarioController::class, 'index'])->name('inventario.cargas.index')->middleware('permiso:inventario,inventario_ajustar');
+        Route::get('/inventario/cargas/exportar',         [CargaInventarioController::class, 'exportCsv'])->name('inventario.cargas.exportar')->middleware('permiso:inventario,inventario_ajustar');
+        Route::get('/inventario/cargas/productos',        [CargaInventarioController::class, 'productosJson'])->name('inventario.cargas.productos')->middleware('permiso:inventario_ajustar,inventario');
         Route::get('/inventario/cargas/crear',            [CargaInventarioController::class, 'create'])->name('inventario.cargas.create')->middleware('permiso:inventario_ajustar,inventario');
         Route::post('/inventario/cargas',                 [CargaInventarioController::class, 'store'])->name('inventario.cargas.store')->middleware('permiso:inventario_ajustar,inventario');
-        Route::get('/inventario/cargas/{id}',             [CargaInventarioController::class, 'show'])->name('inventario.cargas.show')->middleware('permiso:inventario,inventario_ajustar');
+        Route::get('/inventario/cargas/{id}/editar',      [CargaInventarioController::class, 'edit'])->name('inventario.cargas.editar')->middleware('permiso:inventario_ajustar,inventario');
+        Route::put('/inventario/cargas/{id}',             [CargaInventarioController::class, 'update'])->name('inventario.cargas.actualizar')->middleware('permiso:inventario_ajustar,inventario');
+        Route::patch('/inventario/cargas/{id}/aplicar',   [CargaInventarioController::class, 'apply'])->name('inventario.cargas.aplicar')->middleware('permiso:inventario_ajustar,inventario');
         Route::patch('/inventario/cargas/{id}/anular',    [CargaInventarioController::class, 'anular'])->name('inventario.cargas.anular')->middleware('permiso:inventario_ajustar,inventario');
+        Route::get('/inventario/cargas/{id}',             [CargaInventarioController::class, 'show'])->name('inventario.cargas.show')->middleware('permiso:inventario,inventario_ajustar');
 
         // Hoja de conteo
         Route::get('/inventario/hoja-conteo',            [HojaConteoController::class, 'index'])->name('inventario.hoja_conteo')->middleware('permiso:conteos,inventario');

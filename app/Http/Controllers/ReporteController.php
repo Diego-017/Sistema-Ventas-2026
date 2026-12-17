@@ -616,6 +616,7 @@ class ReporteController extends Controller
                 DB::table('ventas')->min('created_at'),
                 DB::table('compras')->min('created_at'),
                 DB::table('traslados')->min('created_at'),
+                DB::table('cargas_inventario')->min('created_at'),
             ])->filter()->sort()->first();
 
             $desde = $primera ? Carbon::parse($primera)->startOfDay() : $hoy->copy()->startOfMonth()->startOfDay();
@@ -753,6 +754,38 @@ class ReporteController extends Controller
                     'bodega'         => $bodegaMap[$pid] ?? 'Bodega Principal',
                     'delta'          => (int) $r->ajuste,
                     'costo_mov'      => 0.0,
+                    'usuario'        => $r->usuario,
+                ]);
+            });
+
+        // Entradas por cargas de inventario aplicadas al stock
+        DB::table('carga_inventario_items as cii')
+            ->join('cargas_inventario as cg', 'cii.carga_id', '=', 'cg.id')
+            ->leftJoin('usuarios as u', 'cg.usuario_id', '=', 'u.id')
+            ->whereIn('cii.producto_id', $ids)
+            ->where('cg.estado', 'completada')
+            ->where('cg.updated_at', '>=', $desde)
+            ->orderBy('cg.updated_at')
+            ->selectRaw("cii.producto_id, cg.updated_at AS fecha, cg.codigo AS documento,
+                         cg.concepto AS concepto, cg.sucursal AS sucursal,
+                         cii.unidades AS cantidad, cii.costo AS costo,
+                         COALESCE(u.nombre, 'Sistema') AS usuario")
+            ->get()
+            ->each(function ($r) use (&$movs, $productos, $bodegaMap) {
+                $pid = (int) $r->producto_id;
+                $detalle = trim((string) $r->concepto);
+                $movs->push([
+                    'producto_id'    => $pid,
+                    'producto'       => $productos[$pid]->nombre ?? '—',
+                    'sku'            => $productos[$pid]->sku ?? '',
+                    'fecha'          => Carbon::parse($r->fecha),
+                    'clase'          => 'entrada',
+                    'tipo_documento' => 'Carga',
+                    'documento'      => $r->documento,
+                    'concepto'       => 'Carga de inventario' . ($detalle !== '' ? ' · ' . $detalle : ''),
+                    'bodega'         => $r->sucursal ?: ($bodegaMap[$pid] ?? 'Bodega Principal'),
+                    'delta'          => (int) $r->cantidad,
+                    'costo_mov'      => (float) $r->costo,
                     'usuario'        => $r->usuario,
                 ]);
             });
