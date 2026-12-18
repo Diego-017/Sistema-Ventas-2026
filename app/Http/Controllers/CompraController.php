@@ -206,7 +206,7 @@ class CompraController extends Controller
     public function pdf(int $id)
     {
         $compra = Compra::with(['proveedor','usuario','items.producto'])->findOrFail($id);
-        $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
         return view('compras.comprobante_pdf', compact('compra','config'));
     }
 

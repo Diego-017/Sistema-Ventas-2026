@@ -490,7 +490,7 @@ class InventarioController extends Controller
         $filtros = $this->filtrosMargenes($request);
         [$filas, $resumen] = $this->datosMargenes($filtros);
         $ivaPorc = round($this->tasaIva() * 100, 2);
-        $config  = Configuracion::pluck('valor', 'clave')->toArray();
+        $config  = Configuracion::all_config();
 
         return view('inventario.margenes_pdf', compact('filas', 'resumen', 'filtros', 'ivaPorc', 'config'));
     }
@@ -614,7 +614,7 @@ class InventarioController extends Controller
     /** Tasa de IVA configurada (13% por defecto). */
     private function tasaIva(): float
     {
-        $iva = Configuracion::where('clave', 'iva')->value('valor');
+        $iva = Configuracion::get('iva');
         $iva = ($iva === null) ? 13.0 : (float) $iva;
 
         return $iva > 1 ? $iva / 100 : $iva;
@@ -805,7 +805,7 @@ class InventarioController extends Controller
         [$query] = $this->consultaVencimientos($request);
         $lotes   = $query->get();
         $resumen = $this->resumenVencimientos((int) $request->input('dias', 30));
-        $config  = \App\Models\Configuracion::pluck('valor', 'clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
 
         return view('inventario.vencimientos_pdf', compact('lotes', 'resumen', 'config'));
     }
@@ -939,7 +939,7 @@ class InventarioController extends Controller
     public function trasladoPdf(int $id)
     {
         $traslado = Traslado::with(['usuario', 'items.producto'])->findOrFail($id);
-        $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
         return view('inventario.traslado_pdf', compact('traslado', 'config'));
     }
 

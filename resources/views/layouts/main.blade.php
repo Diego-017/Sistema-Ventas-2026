@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title','Dashboard') — DigitalsPos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('vendor/fontawesome/all.min.css') }}">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{{ asset('vendor/fonts/nunito/nunito.css') }}?v={{ @filemtime(public_path('vendor/fonts/nunito/nunito.css')) ?: time() }}">
+<link rel="stylesheet" href="{{ asset('vendor/fontawesome/all.min.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/all.min.css')) ?: time() }}">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) ?: time() }}">
 <script>
   (function() {
@@ -26,7 +24,7 @@
 </script>
 @stack('head')
 </head>
-<body>
+<body class="{{ request()->routeIs('ventas.nueva') ? 'pos-sale-fullscreen' : '' }}">
 <div class="app-wrapper">
 
   <aside class="sidebar" id="sidebar">
@@ -44,8 +42,8 @@
       </a>
 
       @php
-        $stockBajoCount   = \App\Models\Producto::activo()->lowStock()->count();
-        $creditosVencidos = \App\Models\Credito::where('estado','vencido')->count();
+        $stockBajoCount   = $layoutStockBajoCount ?? \App\Models\Producto::activo()->lowStock()->count();
+        $creditosVencidos = $layoutCreditosVencidos ?? \App\Models\Credito::where('estado','vencido')->count();
         $cajaAbiertaNav   = \App\Models\Caja::abierta();
         $authU            = request()->attributes->get('authUser') ?: \App\Models\Usuario::find(session('user_id'));
         $esAdmin          = $authU ? $authU->rol === 'admin' : ((session('user')['rol'] ?? session('user.rol')) === 'admin');
@@ -445,6 +443,7 @@
     </div>
   </main>
 </div>
+@include('partials.page_loader')
 <script src="{{ asset('js/app.js') }}?v={{ @filemtime(public_path('js/app.js')) ?: time() }}"></script>
 @stack('scripts')
 </body>

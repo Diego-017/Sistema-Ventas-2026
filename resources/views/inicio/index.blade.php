@@ -627,7 +627,7 @@ html.dark-mode .caja-live-item, body.dark-mode .caja-live-item {
 </div>
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}?v={{ @filemtime(public_path('vendor/chartjs/chart.umd.min.js')) ?: time() }}"></script>
 <script>
 const labelsChart  = @json($chartLabels);
 const ventasChart  = @json($chartVentas);

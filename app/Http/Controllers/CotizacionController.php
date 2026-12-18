@@ -109,7 +109,7 @@ class CotizacionController extends Controller
     public function pdf(int $id)
     {
         $cotizacion = Cotizacion::with(['cliente','usuario','items.producto'])->findOrFail($id);
-        $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
         return view('cotizaciones.pdf', compact('cotizacion','config'));
     }
 

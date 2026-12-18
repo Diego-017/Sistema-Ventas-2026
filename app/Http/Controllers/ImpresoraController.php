@@ -46,7 +46,7 @@ class ImpresoraController extends Controller
             $ruteo[$clave] = (int) ($config['ruteo_' . $clave] ?? 0);
         }
 
-        $cola = \App\Models\ImpresionCola::orderByDesc('id')->limit(10)->get();
+        $cola = \App\Models\ImpresionCola::with('impresora')->orderByDesc('id')->limit(10)->get();
 
         return view('impresoras.index', compact('impresoras', 'resumen', 'ticketConfig', 'config', 'documentosRuteo', 'ruteo', 'cola'));
     }

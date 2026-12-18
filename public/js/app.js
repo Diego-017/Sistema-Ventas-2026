@@ -613,3 +613,98 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// ── Animación global de carga con el logo de la empresa ───────────
+// Muestra un panel que sube desde abajo (partials.page_loader) cada vez que
+// el usuario abre una funcionalidad que navega o envía un formulario.
+(function initPageLoader() {
+  // Sin retrasos: la animación se muestra y la navegación continúa de inmediato.
+  let autoHideTimer = null;
+
+  function loaderEl() {
+    return document.getElementById('posPageLoader');
+  }
+
+  function showPageLoader() {
+    const loader = loaderEl();
+    if (!loader) return;
+    clearTimeout(autoHideTimer);
+    loader.classList.add('is-visible');
+    loader.setAttribute('aria-hidden', 'false');
+    // Seguridad: si la acción no llega a navegar (p. ej. cancelada o AJAX), ocultar.
+    autoHideTimer = setTimeout(hidePageLoader, 6500);
+  }
+
+  function hidePageLoader() {
+    const loader = loaderEl();
+    if (!loader) return;
+    clearTimeout(autoHideTimer);
+    loader.classList.remove('is-visible');
+    loader.setAttribute('aria-hidden', 'true');
+  }
+
+  window.posShowPageLoader = showPageLoader;
+  window.posHidePageLoader = hidePageLoader;
+
+  function clickModificado(e) {
+    return e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+  }
+
+  function enlaceNavega(a, e) {
+    if (!a || clickModificado(e)) return false;
+    if (a.hasAttribute('download') || a.hasAttribute('data-no-loader')) return false;
+    const target = (a.getAttribute('target') || '').toLowerCase().trim();
+    if (target && target !== '_self') return false;
+    const raw = (a.getAttribute('href') || '').trim();
+    if (!raw || raw === '#' || raw.startsWith('#') || /^javascript:/i.test(raw) || /^mailto:|^tel:/i.test(raw)) return false;
+    try {
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin) return false;
+      if (u.pathname === location.pathname && u.search === location.search) return false;
+    } catch (err) {
+      return false;
+    }
+    return true;
+  }
+
+  // Se escucha en fase burbuja y sin preventDefault: si otro handler ya
+  // canceló el clic (modales, confirmaciones, AJAX), no se muestra nada.
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented) return;
+    if (e.target && e.target.closest && e.target.closest('[data-no-loader]')) return;
+
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && enlaceNavega(a, e)) {
+      showPageLoader();
+      return;
+    }
+
+    const btn = e.target && e.target.closest ? e.target.closest('button[onclick], input[type="button"][onclick], input[type="submit"][onclick], [role="button"][onclick]') : null;
+    if (btn && !btn.disabled && !btn.hasAttribute('data-no-loader')) {
+      const code = btn.getAttribute('onclick') || '';
+      const navega = /location\s*\.\s*(href|assign|replace|reload)\b/i.test(code) || /\.submit\s*\(/i.test(code);
+      const soloModal = /window\.open\s*\(/i.test(code) && !/location\s*\./i.test(code);
+      if (navega && !soloModal) showPageLoader();
+    }
+  }, false);
+
+  document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (form.hasAttribute('data-no-loader') || (form.closest && form.closest('[data-no-loader]'))) return;
+    const target = (form.getAttribute('target') || '').toLowerCase().trim();
+    if (target && target !== '_self') return;
+    const action = (form.getAttribute('action') || '').trim();
+    if (/^javascript:/i.test(action)) return;
+    showPageLoader();
+  }, false);
+
+  window.addEventListener('pageshow', hidePageLoader);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') hidePageLoader();
+  });
+  window.addEventListener('pagehide', function () {
+    clearTimeout(autoHideTimer);
+  });
+})();

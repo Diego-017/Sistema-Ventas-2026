@@ -13,7 +13,7 @@ class VentaController extends Controller
         $perPage = (int) $request->input('per_page', 25);
         if (!in_array($perPage, [10, 25, 50, 100])) $perPage = 25;
 
-        $query = Venta::with(['cliente','usuario','vendedor','cajero','items','caja.usuario'])->latest('created_at');
+        $query = Venta::with(['cliente','usuario','vendedor','cajero','items.producto','caja.usuario','credito'])->latest('created_at');
 
         if ($request->filled('q')) {
             $q = $request->input('q');
@@ -63,6 +63,12 @@ class VentaController extends Controller
 
     public function nueva(Request $request)
     {
+        // Marcar como vencidas las cotizaciones cuya vigencia ya terminó
+        Cotizacion::where('estado', 'vigente')
+            ->whereNotNull('valida_hasta')
+            ->where('valida_hasta', '<', today())
+            ->update(['estado' => 'vencida']);
+
         $clientes             = Cliente::orderBy('nombre')->get();
         $cajaAbierta          = Caja::abierta();
         $cotizacionesVigentes = Cotizacion::with(['cliente', 'items.producto'])
@@ -97,7 +103,8 @@ class VentaController extends Controller
         }
 
         $ventaId = null;
-        DB::transaction(function () use ($request, $items, &$ventaId) {
+        $cotizacionProcesada = null;
+        DB::transaction(function () use ($request, $items, &$ventaId, &$cotizacionProcesada) {
             $cliente = $request->filled('cliente_id') ? Cliente::find($request->input('cliente_id')) : null;
 
             // El precio de venta ya incluye el IVA (13%) integrado para que el cliente pague el precio exhibido.
@@ -182,6 +189,32 @@ class VentaController extends Controller
                 Venta::where('id', $request->input('preventa_id'))->where('estado', 'pendiente')->delete();
             }
 
+            // Si la venta se facturó a partir de una cotización cargada en el POS,
+            // convertirla automáticamente para que deje de aparecer como vigente.
+            if (!$esPreventa && $request->filled('cotizacion_id')) {
+                $cotizacion = Cotizacion::whereKey((int) $request->input('cotizacion_id'))
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($cotizacion) {
+                    $estadoFinal = $cotizacion->estado;
+                    if ($estadoFinal === 'vigente') {
+                        if ($cotizacion->valida_hasta && $cotizacion->valida_hasta->lt(today())) {
+                            $cotizacion->update(['estado' => 'vencida']);
+                            $estadoFinal = 'vencida';
+                        } else {
+                            $cotizacion->update(['estado' => 'convertida']);
+                            $estadoFinal = 'convertida';
+                        }
+                    }
+                    $cotizacionProcesada = [
+                        'id'     => $cotizacion->id,
+                        'codigo' => $cotizacion->codigo,
+                        'estado' => $estadoFinal,
+                    ];
+                }
+            }
+
             $ventaId = $venta->id;
         });
 
@@ -190,6 +223,7 @@ class VentaController extends Controller
             return response()->json([
                 'ok' => true,
                 'id' => $ventaId,
+                'cotizacion' => $cotizacionProcesada,
                 'venta' => $ventaEmitida ? [
                     'id'               => $ventaEmitida->id,
                     'codigo'           => $ventaEmitida->codigo,
@@ -219,7 +253,7 @@ class VentaController extends Controller
     public function pdf(int $id)
     {
         $venta = Venta::with(['cliente','usuario','items'])->findOrFail($id);
-        $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
         return view('ventas.pdf', compact('venta','config'));
     }
 
@@ -371,7 +405,7 @@ class VentaController extends Controller
         $this->requireAdmin();
 
         $datos = $this->datosPorVendedor($request);
-        $config = \App\Models\Configuracion::pluck('valor', 'clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
 
         return view('ventas.por_vendedor_pdf', array_merge($datos, compact('config')));
     }

@@ -3019,3 +3019,96 @@ html.dark-mode .dp-close-btn,
 body.dark-mode .dp-close-btn { color: #94a3b8 !important; }
 html.dark-mode .dp-close-btn:hover,
 body.dark-mode .dp-close-btn:hover { color: #ffffff !important; }
+
+/* ── Animación global de carga con logo de la empresa ─────────────── */
+.pos-page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(52, 58, 66, .97);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform .3s cubic-bezier(.22, 1, .36, 1),
+    opacity .18s ease,
+    visibility 0s linear .3s;
+}
+.pos-page-loader.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: none;
+  transition:
+    transform .3s cubic-bezier(.22, 1, .36, 1),
+    opacity .16s ease,
+    visibility 0s;
+}
+.pos-page-loader-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 28px;
+  transform: translateY(26px) scale(.96);
+  transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+}
+.pos-page-loader.is-visible .pos-page-loader-sheet {
+  transform: translateY(0) scale(1);
+}
+.pos-page-loader-logo {
+  display: block;
+  max-width: min(320px, 64vw);
+  max-height: 180px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .38));
+  animation: posLoaderPulse 1.5s ease-in-out infinite;
+}
+.pos-page-loader-brand {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: .4px;
+  text-align: center;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  animation: posLoaderPulse 1.5s ease-in-out infinite;
+}
+.pos-page-loader-bar {
+  display: block;
+  width: 128px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .16);
+  overflow: hidden;
+}
+.pos-page-loader-bar > span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: #38bdf8;
+  animation: posLoaderBar .9s ease-in-out infinite;
+}
+@keyframes posLoaderPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@keyframes posLoaderBar {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(340%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pos-page-loader,
+  .pos-page-loader-sheet,
+  .pos-page-loader-logo,
+  .pos-page-loader-brand { transition-duration: .01ms !important; animation: none !important; }
+  .pos-page-loader-bar > span { animation-duration: 2.4s !important; }
+}

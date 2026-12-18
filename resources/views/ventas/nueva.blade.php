@@ -1684,6 +1684,189 @@ html.dark-mode .pos-client-tabs-card, body.dark-mode .pos-client-tabs-card { bac
 html.dark-mode .pos-tabs-nav, body.dark-mode .pos-tabs-nav { background: #151822; border-color: #2c3244; }
 html.dark-mode .pos-tab-trigger.active, body.dark-mode .pos-tab-trigger.active { background: #1a1e29; border-color: #2c3244; border-bottom-color: #1a1e29; color: #38bdf8; }
 html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { background: #12141c !important; color: #cbd5e1 !important; border-color: #2c3244 !important; }
+
+/* ============================================================
+   AGREGAR VENTA EN PANTALLA COMPLETA (ref. POS VENTAS)
+   ============================================================ */
+.pos-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.pos-module-label {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: #ef6c00;
+    line-height: 1.1;
+}
+.pos-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+}
+.pos-breadcrumb a {
+    color: #64748b;
+    text-decoration: none;
+    transition: color .15s ease;
+}
+.pos-breadcrumb a:hover {
+    color: #0284c7;
+    text-decoration: underline;
+}
+.pos-breadcrumb .pos-crumb-sep { color: #94a3b8; }
+.pos-breadcrumb .pos-crumb-current { color: #334155; font-weight: 800; }
+
+.pos-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.pos-toolbar .pos-top-actions {
+    justify-content: flex-start;
+}
+
+/* Oculta la navegación administrativa solo en Agregar Venta */
+body.pos-sale-fullscreen .sidebar,
+body.pos-sale-fullscreen .top-bar { display: none !important; }
+body.pos-sale-fullscreen .app-wrapper { display: block !important; }
+body.pos-sale-fullscreen .main-content,
+body.pos-sale-fullscreen .app-wrapper .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100vh;
+}
+body.pos-sale-fullscreen .content-area { padding: 0 !important; }
+body.pos-sale-fullscreen .pos-page {
+    min-height: 100vh !important;
+    padding: 0 22px 24px !important;
+    background: var(--pos-bg);
+}
+body.pos-sale-fullscreen .pos-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin: 0 -22px 16px !important;
+    padding: 12px 26px !important;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+body.pos-sale-fullscreen .pos-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 1 auto;
+}
+body.pos-sale-fullscreen .pos-header-stats {
+    display: flex;
+    align-items: center;
+    gap: 4px 18px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+body.pos-sale-fullscreen .pos-hstat {
+    min-width: 0;
+    padding: 0;
+    border: none !important;
+    border-radius: 0;
+    background: transparent !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+body.pos-sale-fullscreen .pos-hstat-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+    color: #64748b;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+body.pos-sale-fullscreen .pos-hstat-val {
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+body.pos-sale-fullscreen .pos-hstat.green .pos-hstat-val { color: #059669; }
+body.pos-sale-fullscreen .pos-hstat.orange .pos-hstat-val { color: #dc2626; }
+body.pos-sale-fullscreen .pos-hstat.blue .pos-hstat-val { color: #0d9488; }
+body.pos-sale-fullscreen .pos-hstat.purple .pos-hstat-val { color: #ea580c; }
+body.pos-sale-fullscreen .pos-action {
+    height: 38px;
+    min-width: 124px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .2px;
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+body.pos-sale-fullscreen .pos-action-f8 { background: #0f9d76 !important; border-color: #0f9d76 !important; color: #fff !important; }
+body.pos-sale-fullscreen .pos-action-f6 { background: #ef4444 !important; border-color: #ef4444 !important; color: #fff !important; }
+body.pos-sale-fullscreen .pos-action-f2 { background: #fff !important; border-color: #cbd5e1 !important; color: #334155 !important; }
+body.pos-sale-fullscreen .pos-action-f4 { background: #fff !important; border-color: #cbd5e1 !important; color: #475569 !important; }
+
+/* Modo oscuro */
+html.dark-mode body.pos-sale-fullscreen .pos-header,
+body.pos-sale-fullscreen.dark-mode .pos-header {
+    background: #151822 !important;
+    border-bottom-color: #2c3244 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+html.dark-mode .pos-module-label,
+body.dark-mode .pos-module-label { color: #fb923c; }
+html.dark-mode .pos-breadcrumb,
+body.dark-mode .pos-breadcrumb { color: #94a3b8; }
+html.dark-mode .pos-breadcrumb a,
+body.dark-mode .pos-breadcrumb a { color: #94a3b8; }
+html.dark-mode .pos-breadcrumb a:hover,
+body.dark-mode .pos-breadcrumb a:hover { color: #e2e8f0; }
+html.dark-mode .pos-breadcrumb .pos-crumb-current,
+body.dark-mode .pos-breadcrumb .pos-crumb-current { color: #e2e8f0; }
+html.dark-mode body.pos-sale-fullscreen .pos-hstat-label,
+body.pos-sale-fullscreen.dark-mode .pos-hstat-label { color: #94a3b8; }
+html.dark-mode body.pos-sale-fullscreen .pos-hstat.green .pos-hstat-val,
+body.pos-sale-fullscreen.dark-mode .pos-hstat.green .pos-hstat-val { color: #34d399; }
+html.dark-mode body.pos-sale-fullscreen .pos-hstat.orange .pos-hstat-val,
+body.pos-sale-fullscreen.dark-mode .pos-hstat.orange .pos-hstat-val { color: #f87171; }
+html.dark-mode body.pos-sale-fullscreen .pos-hstat.blue .pos-hstat-val,
+body.pos-sale-fullscreen.dark-mode .pos-hstat.blue .pos-hstat-val { color: #2dd4bf; }
+html.dark-mode body.pos-sale-fullscreen .pos-hstat.purple .pos-hstat-val,
+body.pos-sale-fullscreen.dark-mode .pos-hstat.purple .pos-hstat-val { color: #fb923c; }
+html.dark-mode body.pos-sale-fullscreen .pos-action-f2,
+body.pos-sale-fullscreen.dark-mode .pos-action-f2,
+html.dark-mode body.pos-sale-fullscreen .pos-action-f4,
+body.pos-sale-fullscreen.dark-mode .pos-action-f4 {
+    background: #1a1e29 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+@media (max-width: 720px) {
+    body.pos-sale-fullscreen .pos-page { padding: 0 12px 18px !important; }
+    body.pos-sale-fullscreen .pos-header { margin: 0 -12px 14px !important; padding: 10px 14px !important; }
+    body.pos-sale-fullscreen .pos-header-stats { gap: 4px 12px; }
+    body.pos-sale-fullscreen .pos-hstat-val { font-size: 15px; }
+    body.pos-sale-fullscreen .pos-toolbar .pos-action { flex: 1; min-width: 100px; }
+}
 </style>
 
 
@@ -1693,45 +1876,23 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
 
 <div class="pos-page">
 
-    <!-- CABECERA -->
+    <!-- CABECERA PANTALLA COMPLETA (VENTAS) -->
     <div class="pos-header">
 
-        <h2 class="pos-title">
-            <span class="pos-title-icon"><i class="fa-solid fa-cart-shopping"></i></span>
-            Nueva Venta
-        </h2>
+        <div class="pos-header-left">
+            <span class="pos-module-label">Ventas</span>
+            <nav class="pos-breadcrumb" aria-label="Ruta de navegación">
+                <a href="{{ route('dashboard') }}" title="Volver al Dashboard">
+                    <i class="fa-solid fa-gauge-high" style="font-size:10px;margin-right:3px"></i>Dashboard
+                </a>
+                <span class="pos-crumb-sep">&gt;</span>
+                <a href="{{ route('ventas.index') }}" title="Volver a Ventas">Ventas</a>
+                <span class="pos-crumb-sep">&gt;</span>
+                <span class="pos-crumb-current">Nueva Venta</span>
+            </nav>
+        </div>
 
         <div class="pos-header-right">
-            <div class="pos-top-actions">
-
-                <button
-                    type="button"
-                    class="pos-action pos-action-f2"
-                    onclick="abrirModalPago()">
-                    <i class="fa-solid fa-print"></i> F2 Facturar
-                </button>
-
-                <button
-                    type="button"
-                    class="pos-action pos-action-f8"
-                    onclick="confirmarYGuardarVenta()">
-                    <i class="fa-solid fa-floppy-disk"></i> F8 Guardar
-                </button>
-
-                <a
-                    href="{{ route('cotizaciones.nueva') }}"
-                    class="pos-action pos-action-f6">
-                    <i class="fa-solid fa-file-lines"></i> F6 Cotización
-                </a>
-
-                <a
-                    href="{{ route('ventas.index') }}"
-                    class="pos-action pos-action-f4">
-                    <i class="fa-solid fa-door-open"></i> F4 Salir
-                </a>
-
-            </div>
-
             <div class="pos-header-stats">
                 <div class="pos-hstat green">
                     <span class="pos-hstat-label">Gravado</span>
@@ -1746,10 +1907,43 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                     <span class="pos-hstat-val">$0.00</span>
                 </div>
                 <div class="pos-hstat purple">
-                    <span class="pos-hstat-label">Total</span>
+                    <span class="pos-hstat-label">A Pagar</span>
                     <span class="pos-hstat-val" id="lblTotal">$0.00</span>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ACCIONES PRINCIPALES -->
+    <div class="pos-toolbar">
+        <div class="pos-top-actions">
+
+            <button
+                type="button"
+                class="pos-action pos-action-f8"
+                onclick="confirmarYGuardarVenta()">
+                <i class="fa-solid fa-floppy-disk"></i> F8 Guardar
+            </button>
+
+            <a
+                href="{{ route('cotizaciones.nueva') }}"
+                class="pos-action pos-action-f6">
+                <i class="fa-solid fa-file-lines"></i> F6 Cotización
+            </a>
+
+            <button
+                type="button"
+                class="pos-action pos-action-f2"
+                onclick="abrirModalPago()">
+                <i class="fa-solid fa-print"></i> F2 Facturar
+            </button>
+
+            <a
+                href="{{ route('ventas.index') }}"
+                class="pos-action pos-action-f4">
+                <i class="fa-solid fa-door-open"></i> F4 Salir
+            </a>
+
         </div>
     </div>
 
@@ -1952,7 +2146,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                     </button>
                     <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('cotizacion', this)" title="Cotizaciones Vigentes" style="padding:8px 12px; position:relative">
                         <i class="fa-solid fa-file-pdf" style="color:#dc2626; font-size:15px"></i>
-                        <span style="background:#0ea5b7; color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:99px">{{ $cotizacionesVigentes->count() }}</span>
+                        <span id="badgeCotizacionesVigentes" style="background:#0ea5b7; color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:99px; {{ $cotizacionesVigentes->count() > 0 ? '' : 'display:none' }}">{{ $cotizacionesVigentes->count() }}</span>
                     </button>
                     <button type="button" class="pos-tab-trigger" onclick="switchPosClientTab('notas', this)" title="Observaciones / Notas" style="padding:8px 12px">
                         <i class="fa-solid fa-pen-to-square" style="color:#64748b; font-size:15px"></i>
@@ -2060,13 +2254,13 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
                 {{-- TAB 3: COTIZACIONES VIGENTES --}}
                 <div id="tabPosCotizacion" class="pos-section-body" style="display:none">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
-                        <strong style="font-size:12px"><i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> Cotizaciones Vigentes ({{ $cotizacionesVigentes->count() }})</strong>
+                        <strong style="font-size:12px"><i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> Cotizaciones Vigentes (<span id="countCotizacionesVigentes">{{ $cotizacionesVigentes->count() }}</span>)</strong>
                         <a href="{{ route('cotizaciones.nueva') }}" style="font-size:11px; font-weight:700; color:#2563eb; text-decoration:none">+ Nueva</a>
                     </div>
                     <input type="search" id="buscarCotizacionInput" class="form-control pos-input" style="margin-bottom:8px" placeholder="Filtrar cotización por código o cliente...">
                     <div id="listaCotizaciones" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:6px">
                         @forelse($cotizacionesVigentes as $ct)
-                            <div class="cot-item-row" data-search="{{ strtolower($ct->codigo . ' ' . ($ct->cliente->nombre ?? 'cliente general')) }}"
+                            <div class="cot-item-row" data-cotizacion-id="{{ $ct->id }}" data-search="{{ strtolower($ct->codigo . ' ' . ($ct->cliente->nombre ?? 'cliente general')) }}"
                                  style="padding:8px 10px; border:1px solid #e2e8f0; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px">
                                 <div>
                                     <div style="font-weight:800; color:#2563eb">{{ $ct->codigo }}</div>
@@ -2345,6 +2539,7 @@ html.dark-mode .pos-client-readonly, body.dark-mode .pos-client-readonly { backg
         name="items"
         id="itemsInput">
     <input type="hidden" name="preventa_id" id="preventaIdHidden" value="">
+    <input type="hidden" name="cotizacion_id" id="cotizacionIdHidden" value="">
 
     <input
         type="hidden"
@@ -3165,6 +3360,13 @@ function renderCart(){
         ).textContent = '0';
 
 
+        // Si el carrito quedó vacío, desvincular preventa/cotización cargada
+        const prevHidden = document.getElementById('preventaIdHidden');
+        const cotHidden = document.getElementById('cotizacionIdHidden');
+        if (prevHidden) prevHidden.value = '';
+        if (cotHidden) cotHidden.value = '';
+
+
         recalc(0);
 
         return;
@@ -3195,6 +3397,12 @@ function renderCart(){
         const subtotal =
             parseFloat(i.precio_venta) *
             i.cantidad;
+
+
+        const categoria =
+            (i.categoria && typeof i.categoria === 'object')
+                ? (i.categoria.nombre || 'General')
+                : (i.categoria || 'General');
 
 
         return `
@@ -3231,11 +3439,7 @@ function renderCart(){
 
                 <td class="product-category">
 
-                    ${escapeHtml(
-                        i.categoria
-                            ? i.categoria.nombre
-                            : 'General'
-                    )}
+                    ${escapeHtml(categoria)}
 
                 </td>
 
@@ -4204,20 +4408,25 @@ document.getElementById('buscarCotizacionInput')?.addEventListener('input', func
     });
 });
 
-function cargarItemsEnCarrito(items, clienteId, descuento, notas, preventaId) {
+function cargarItemsEnCarrito(items, clienteId, descuento, notas, preventaId, cotizacionId) {
     Object.keys(cart).forEach(k => delete cart[k]);
     (items || []).forEach(it => {
         const prod = it.producto || {};
-        const pid  = it.producto_id || prod.id;
+        const pid  = parseInt(it.producto_id || prod.id || 0, 10);
         if (!pid) return;
+        const categoria = (prod.categoria && typeof prod.categoria === 'object')
+            ? (prod.categoria.nombre || 'General')
+            : (prod.categoria || 'General');
         cart[pid] = {
+            ...prod,
             id: pid,
             nombre: it.nombre_producto || prod.nombre || 'Producto',
             sku: prod.sku || 'N/A',
-            stock: prod.stock !== undefined ? prod.stock : 999,
+            stock: (prod.stock !== undefined && prod.stock !== null) ? parseInt(prod.stock, 10) : 999,
             precio_venta: parseFloat(it.precio_unitario || prod.precio_venta || 0),
-            cantidad: parseInt(it.cantidad || 1),
-            categoria: (prod.categoria && prod.categoria.nombre) ? prod.categoria.nombre : 'General'
+            cantidad: parseInt(it.cantidad || 1, 10) || 1,
+            categoria,
+            exento: !!prod.exento
         };
     });
 
@@ -4226,28 +4435,67 @@ function cargarItemsEnCarrito(items, clienteId, descuento, notas, preventaId) {
         sel.value = clienteId ? String(clienteId) : '';
         sel.dispatchEvent(new Event('change'));
     }
-    if (descuento !== undefined && document.getElementById('descuentoGlobal')) {
-        document.getElementById('descuentoGlobal').value = parseFloat(descuento || 0).toFixed(2);
+    const descInput = document.getElementById('descuentoGlobal');
+    if (descInput) {
+        descInput.value = parseFloat(descuento || 0).toFixed(2);
     }
-    if (notas && document.getElementById('notasInput')) {
-        document.getElementById('notasInput').value = notas;
+    const notasInput = document.getElementById('notasInput');
+    if (notasInput) {
+        notasInput.value = notas || '';
     }
-    if (document.getElementById('preventaIdHidden')) {
-        document.getElementById('preventaIdHidden').value = preventaId || '';
+    const prevHidden = document.getElementById('preventaIdHidden');
+    if (prevHidden) {
+        prevHidden.value = preventaId || '';
+    }
+    const cotHidden = document.getElementById('cotizacionIdHidden');
+    if (cotHidden) {
+        cotHidden.value = cotizacionId || '';
     }
     renderCart();
 }
 
 function cargarPreventa(prev) {
-    cargarItemsEnCarrito(prev.items, prev.cliente_id, prev.descuento, prev.notas, prev.id);
+    cargarItemsEnCarrito(prev.items, prev.cliente_id, prev.descuento, prev.notas, prev.id, '');
     const firstTab = document.querySelector('.pos-tabs-nav .pos-tab-trigger');
     if (firstTab) switchPosClientTab('cliente', firstTab);
 }
 
 function cargarCotizacion(cot) {
-    cargarItemsEnCarrito(cot.items, cot.cliente_id, cot.descuento, cot.notas, '');
+    cargarItemsEnCarrito(cot.items, cot.cliente_id, cot.descuento, cot.notas, '', cot.id);
     const firstTab = document.querySelector('.pos-tabs-nav .pos-tab-trigger');
     if (firstTab) switchPosClientTab('cliente', firstTab);
+}
+
+function posQuitarCotizacionDeLista(cotId, cotCodigo) {
+    const id = parseInt(cotId, 10);
+    if (!id) return;
+
+    const idx = cotizacionesDataList.findIndex(c => Number(c.id) === id);
+    if (idx !== -1) cotizacionesDataList.splice(idx, 1);
+
+    document.querySelectorAll('#listaCotizaciones .cot-item-row[data-cotizacion-id="' + id + '"]').forEach(el => el.remove());
+
+    const cont = document.getElementById('listaCotizaciones');
+    if (cont && !cont.querySelector('.cot-item-row')) {
+        cont.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:1.5rem 0; font-size:12px">No hay cotizaciones vigentes disponibles.</div>';
+    }
+
+    const count = cotizacionesDataList.length;
+    const badge = document.getElementById('badgeCotizacionesVigentes');
+    if (badge) {
+        badge.textContent = count;
+        badge.style.display = count > 0 ? '' : 'none';
+    }
+    const countLabel = document.getElementById('countCotizacionesVigentes');
+    if (countLabel) countLabel.textContent = count;
+
+    const cotHidden = document.getElementById('cotizacionIdHidden');
+    if (cotHidden) cotHidden.value = '';
+
+    const quick = document.getElementById('quickCotizacionInput');
+    if (quick && cotCodigo && quick.value.trim().toLowerCase() === String(cotCodigo).toLowerCase()) {
+        quick.value = '';
+    }
 }
 
 async function guardarComoPreventa() {
@@ -4382,6 +4630,11 @@ async function posEnviarVentaAjax(form, winTicket = null) {
             return;
         }
         try { if (typeof cerrarModalPago === 'function') cerrarModalPago(); } catch (e) {}
+
+        // La cotización cargada ya se convirtió (o venció): quitarla de la lista vigente
+        if (data.cotizacion) {
+            try { posQuitarCotizacionDeLista(data.cotizacion.id, data.cotizacion.codigo); } catch (e) {}
+        }
 
         // Navegar la ventana nueva al ticket con pregunta y espera de 10 segundos
         if (winTicket && !winTicket.closed) {

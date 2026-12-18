@@ -8,6 +8,11 @@ abstract class Controller
 {
     protected function authUser(): ?Usuario
     {
+        $req = app()->bound('request') ? request() : null;
+        if ($req && $req->attributes->has('authUser')) {
+            return $req->attributes->get('authUser');
+        }
+
         $id = (int) (session('user_id') ?? 0);
         if ($id <= 0) return null;
 

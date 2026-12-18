@@ -22,7 +22,7 @@ class ReporteController extends Controller
         $this->requireAdmin();
 
         $data           = $this->datosReporte($request);
-        $data['config'] = Configuracion::pluck('valor', 'clave')->toArray();
+        $data['config'] = Configuracion::all_config();
         $data['ventasDetalle'] = Venta::with(['cliente', 'vendedor', 'usuario'])
             ->where('estado', 'completada')
             ->whereBetween('created_at', [$data['desde'], $data['hasta']])
@@ -53,9 +53,12 @@ class ReporteController extends Controller
         }
 
         // ── Ventas, compras y flujo del período ───────────────
-        $ventasPeriodo      = Venta::where('estado', 'completada')->whereBetween('created_at', [$desde, $hasta]);
-        $totalIngresos      = (float) (clone $ventasPeriodo)->sum('total');
-        $totalTransacciones = (int) (clone $ventasPeriodo)->count();
+        $ventasStats = Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$desde, $hasta])
+            ->selectRaw('COALESCE(SUM(total), 0) as total, COUNT(*) as cantidad')
+            ->first();
+        $totalIngresos      = (float) ($ventasStats->total ?? 0);
+        $totalTransacciones = (int) ($ventasStats->cantidad ?? 0);
         $ticketPromedio     = $totalTransacciones > 0 ? $totalIngresos / $totalTransacciones : 0.0;
 
         $totalCompras = (float) Compra::where('estado', 'completada')
@@ -71,8 +74,11 @@ class ReporteController extends Controller
             ? (($totalIngresos - $ingresosPrev) / $ingresosPrev) * 100
             : ($totalIngresos > 0 ? 100.0 : 0.0);
 
-        $creditosPendientes = (float) Credito::where('estado', '<>', 'pagado')->sum('saldo');
-        $cuentasActivas     = (int) Credito::where('estado', '<>', 'pagado')->count();
+        $creditosStats = Credito::where('estado', '<>', 'pagado')
+            ->selectRaw('COALESCE(SUM(saldo), 0) as saldo, COUNT(*) as cantidad')
+            ->first();
+        $creditosPendientes = (float) ($creditosStats->saldo ?? 0);
+        $cuentasActivas     = (int) ($creditosStats->cantidad ?? 0);
 
         // ── Costo promedio por producto (según bodega) ────────
         $costosLote = DB::table('lotes')
@@ -319,22 +325,35 @@ class ReporteController extends Controller
     private function mesesResumen(): array
     {
         $meses = [];
+        $inicio = now()->startOfMonth()->subMonths(11)->startOfDay();
+        $fin = now()->endOfMonth();
+
+        // Una sola consulta agrupada por mes para ventas y otra para compras (antes: 36 consultas).
+        $ventasPorMes = Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$inicio, $fin])
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mes, COUNT(*) as cantidad, COALESCE(SUM(total), 0) as total")
+            ->groupBy('mes')
+            ->get()
+            ->keyBy('mes');
+
+        $comprasPorMes = Compra::where('estado', 'completada')
+            ->whereBetween('created_at', [$inicio, $fin])
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mes, COALESCE(SUM(total), 0) as total")
+            ->groupBy('mes')
+            ->get()
+            ->keyBy('mes');
 
         for ($i = 11; $i >= 0; $i--) {
             $ref = now()->startOfMonth()->subMonths($i);
-
-            $ingresos = (float) Venta::where('estado', 'completada')
-                ->whereYear('created_at', $ref->year)->whereMonth('created_at', $ref->month)
-                ->sum('total');
-            $ventas = (int) Venta::where('estado', 'completada')
-                ->whereYear('created_at', $ref->year)->whereMonth('created_at', $ref->month)
-                ->count();
-            $compras = (float) Compra::where('estado', 'completada')
-                ->whereYear('created_at', $ref->year)->whereMonth('created_at', $ref->month)
-                ->sum('total');
+            $clave = $ref->format('Y-m');
+            $ventaMes = $ventasPorMes[$clave] ?? null;
+            $compraMes = $comprasPorMes[$clave] ?? null;
+            $ingresos = (float) ($ventaMes->total ?? 0);
+            $ventas = (int) ($ventaMes->cantidad ?? 0);
+            $compras = (float) ($compraMes->total ?? 0);
 
             $meses[] = [
-                'clave'       => $ref->format('Y-m'),
+                'clave'       => $clave,
                 'label'       => ucfirst($ref->translatedFormat('M')),
                 'label_largo' => ucfirst($ref->translatedFormat('F Y')),
                 'anio'        => (int) $ref->year,
@@ -356,7 +375,7 @@ class ReporteController extends Controller
             ->orderBy('categoria_id')
             ->orderBy('nombre')
             ->get();
-        $config = \App\Models\Configuracion::pluck('valor','clave')->toArray();
+        $config = \App\Models\Configuracion::all_config();
         return view('reportes.hoja_conteo_pdf', compact('productos', 'config'));
     }
 
@@ -391,7 +410,7 @@ class ReporteController extends Controller
         $this->requireAdmin();
 
         $data           = $this->kardexDatos($request);
-        $data['config'] = Configuracion::pluck('valor', 'clave')->toArray();
+        $data['config'] = Configuracion::all_config();
 
         return view('reportes.kardex_pdf', $data);
     }

@@ -11,7 +11,13 @@ class CheckPermiso
     public function handle(Request $request, Closure $next, string ...$permisos): Response
     {
         $userId = session('user_id');
-        $usuario = $userId ? Usuario::find($userId) : null;
+        $usuario = $request->attributes->get('authUser');
+        if (!$usuario) {
+            $usuario = $userId ? Usuario::find($userId) : null;
+            if ($usuario) {
+                $request->attributes->set('authUser', $usuario);
+            }
+        }
 
         if (!$usuario || !$usuario->activo) {
             $request->session()->flush();
@@ -25,9 +31,6 @@ class CheckPermiso
 
         // Admin siempre pasa; el resto necesita al menos uno de los permisos.
         if ($usuario->tieneAlgunPermiso($permisos)) {
-            // Mantener sesión sincronizada (rol/nombre pueden cambiar).
-            session(['user' => $usuario->toArray()]);
-            $request->attributes->set('authUser', $usuario);
             $request->attributes->set('permiso_autorizado', true);
             return $next($request);
         }

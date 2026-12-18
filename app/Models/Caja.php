@@ -16,7 +16,20 @@ class Caja extends Model
 
     public static function abierta(): ?static
     {
-        return static::where('estado','abierta')->latest('abierta_at')->first();
+        // Memoizar por petición GET para evitar repetir la misma consulta en layout/controlador.
+        $request = app()->bound('request') ? request() : null;
+        $memoKey = '_caja_abierta_cache';
+        if ($request && $request->isMethod('GET') && $request->attributes->has($memoKey)) {
+            return $request->attributes->get($memoKey);
+        }
+
+        $caja = static::where('estado','abierta')->latest('abierta_at')->first();
+
+        if ($request && $request->isMethod('GET')) {
+            $request->attributes->set($memoKey, $caja);
+        }
+
+        return $caja;
     }
 
     public function getBalanceEstimadoAttribute(): float

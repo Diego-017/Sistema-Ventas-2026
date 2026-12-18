@@ -220,7 +220,7 @@ class HojaConteoController extends Controller
     public function pdf()
     {
         $data   = $this->construirHoja();
-        $config = Configuracion::pluck('valor', 'clave')->toArray();
+        $config = Configuracion::all_config();
 
         return view('inventario.hoja_conteo_pdf', [
             'filas'       => $data['filas'],

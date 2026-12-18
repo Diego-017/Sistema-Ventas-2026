@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\{Venta, Producto, Caja, Compra, Credito, Cotizacion, CorteCaja, Gasto, Usuario, Categoria, Proveedor};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 
 class DashboardController extends Controller
 {
@@ -36,13 +37,13 @@ class DashboardController extends Controller
             $periodoLabel = 'Este mes';
         }
 
-        // 1. KPI Ventas del período
-        $ventasPeriodo = (float) Venta::where('estado', 'completada')
+        // 1. KPI Ventas del período (una sola consulta para total y cantidad)
+        $ventasStats = Venta::where('estado', 'completada')
             ->whereBetween('created_at', [$start, $end])
-            ->sum('total');
-        $cantVentasPeriodo = Venta::where('estado', 'completada')
-            ->whereBetween('created_at', [$start, $end])
-            ->count();
+            ->selectRaw('COALESCE(SUM(total), 0) as total, COUNT(*) as cantidad')
+            ->first();
+        $ventasPeriodo = (float) ($ventasStats->total ?? 0);
+        $cantVentasPeriodo = (int) ($ventasStats->cantidad ?? 0);
         $ticketPromedio = $cantVentasPeriodo > 0 ? ($ventasPeriodo / $cantVentasPeriodo) : 0;
 
         $ventasPrev = (float) Venta::where('estado', 'completada')
@@ -65,15 +66,21 @@ class DashboardController extends Controller
         $rentabilidadPct = $baseNetaPeriodo > 0 ? round(($margenPeriodo / $baseNetaPeriodo) * 100, 1) : 0;
 
         // 3. KPI Compras del período y Créditos por cobrar
-        $comprasPeriodo = (float) Compra::where('estado', 'completada')
+        $comprasStats = Compra::where('estado', 'completada')
             ->whereBetween('created_at', [$start, $end])
-            ->sum('total');
-        $cantComprasPeriodo = Compra::where('estado', 'completada')
-            ->whereBetween('created_at', [$start, $end])
-            ->count();
+            ->selectRaw('COALESCE(SUM(total), 0) as total, COUNT(*) as cantidad')
+            ->first();
+        $comprasPeriodo = (float) ($comprasStats->total ?? 0);
+        $cantComprasPeriodo = (int) ($comprasStats->cantidad ?? 0);
 
-        $saldoPorCobrar = (float) Credito::whereIn('estado', ['pendiente', 'vencido'])->sum('saldo');
-        $creditosActivos = Credito::whereIn('estado', ['pendiente', 'vencido'])->count();
+        $creditosPorEstado = Credito::whereIn('estado', ['pendiente', 'vencido'])
+            ->selectRaw('estado, COUNT(*) as cantidad, COALESCE(SUM(saldo), 0) as saldo')
+            ->groupBy('estado')
+            ->get()
+            ->keyBy('estado');
+        $saldoPorCobrar = (float) $creditosPorEstado->sum('saldo');
+        $creditosActivos = (int) $creditosPorEstado->sum('cantidad');
+        $creditosVencidos = (int) ($creditosPorEstado['vencido']->cantidad ?? 0);
 
         // 4. KPI Atención Requerida (Stock bajo, Descuadres recientes, Cotizaciones)
         $stockBajo = Producto::activo()->lowStock()->with('categoria')->get();
@@ -158,14 +165,22 @@ class DashboardController extends Controller
             'credito'       => ['label' => 'Crédito',       'cantidad' => (int) ($metodosRaw['credito']->cantidad ?? 0),       'total' => (float) ($metodosRaw['credito']->total ?? 0)],
         ];
 
-        // 7. Cajas y Turnos en Vivo
+        // 7. Cajas y Turnos en Vivo (último corte por caja, sin window functions)
         $caja = Caja::abierta();
-        $cajasVivo = Caja::with(['usuario', 'cortes' => function ($q) {
-            $q->latest('created_at')->limit(1);
-        }])->orderBy('id')->limit(4)->get();
+        $cajasVivo = Caja::with('usuario')->orderBy('id')->limit(4)->get();
+        foreach ($cajasVivo as $cajaVivo) {
+            $cajaVivo->setRelation(
+                'cortes',
+                CorteCaja::where('caja_id', $cajaVivo->id)
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(1)
+                    ->get()
+            );
+        }
 
         // 8. Últimas Ventas
-        $ultimasVentas = Venta::with(['cliente', 'usuario', 'items'])
+        $ultimasVentas = Venta::with(['cliente', 'usuario'])
             ->where('estado', 'completada')
             ->latest('created_at')
             ->limit(8)
@@ -230,6 +245,10 @@ class DashboardController extends Controller
         }
 
         $actividadesSupervision = $actividades->sortByDesc('fecha')->take(10)->values();
+
+        // Compartir conteos con el layout para evitar consultas duplicadas en el menú
+        View::share('layoutStockBajoCount', $stockBajo->count());
+        View::share('layoutCreditosVencidos', $creditosVencidos);
 
         return view('inicio.index', compact(
             'periodo',

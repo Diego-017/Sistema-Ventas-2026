@@ -256,7 +256,7 @@ html.dark-mode .vta-menu-item:hover, body.dark-mode .vta-menu-item:hover { backg
         <tbody>
           @forelse($ventas as $v)
           @php
-            $vData = $v->load('items.producto', 'cliente', 'usuario', 'caja', 'credito');
+            $vData = $v;
             $numControl = $v->numero_control ?: ('DTE-01-S001P001-' . str_pad($v->id, 15, '0', STR_PAD_LEFT));
             $esTransmitido = ($v->estado_transmision === 'transmitido') || ($v->estado === 'completada' && $v->estado_transmision !== 'no_transmitido');
           @endphp

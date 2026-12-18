@@ -622,7 +622,7 @@
 </div>
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}?v={{ @filemtime(public_path('vendor/chartjs/chart.umd.min.js')) ?: time() }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof Chart === 'undefined') return;
