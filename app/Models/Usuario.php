@@ -10,10 +10,10 @@ class Usuario extends Authenticatable
     protected $fillable = [
         'nombre', 'email', 'password', 'rol', 'activo', 'telefono', 'cargo',
         'sucursal', 'direccion', 'notas',
-        'pin_hash', 'pin_longitud', 'tope_descuento', 'caja', 'turno',
+        'pin_hash', 'pin_longitud', 'codigo_acceso', 'tope_descuento', 'caja', 'turno',
         'permisos', 'ultima_conexion', 'ultima_ip',
     ];
-    protected $hidden   = ['password', 'pin_hash'];
+    protected $hidden   = ['password', 'pin_hash', 'codigo_acceso'];
 
     protected $casts = [
         'activo'          => 'boolean',
@@ -35,6 +35,11 @@ class Usuario extends Authenticatable
     public function pinDigitos(): int
     {
         return (int) ($this->pin_longitud ?: 0);
+    }
+
+    public function tieneCodigo(): bool
+    {
+        return filled($this->codigo_acceso);
     }
 
     public function permisosEfectivos(): array

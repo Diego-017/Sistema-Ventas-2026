@@ -11,35 +11,102 @@ use App\Models\VentaItem;
 use App\Support\Permisos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
     public function loginForm()
     {
         if (session()->has('user_id')) return redirect()->route('dashboard');
-        return view('autenticacion.login');
+
+        $config   = Configuracion::all_config();
+        $negocio  = (string) ($config['nombre_negocio'] ?? 'Apex Technology');
+        $logoPath = trim((string) ($config['logo_path'] ?? ''));
+        if ($logoPath === '' || !is_file(public_path($logoPath))) {
+            $logoPath = null;
+        }
+
+        return view('autenticacion.login', compact('negocio', 'logoPath'));
     }
 
     public function login(Request $request)
     {
-        $request->validate(['email' => 'required|email', 'password' => 'required']);
+        $request->validate([
+            'email'    => 'required|string|max:150',
+            'password' => 'required|string',
+        ], [
+            'email.required'    => 'Ingresa tu usuario o correo electrónico.',
+            'password.required' => 'Ingresa tu clave de acceso.',
+        ]);
 
-        $user = Usuario::where('email', $request->email)->where('activo', 1)->first();
+        $login    = trim((string) $request->input('email'));
+        $password = (string) $request->input('password');
 
-        if ($user && password_verify($request->password, $user->password)) {
-            $request->session()->regenerate();
+        $user = Usuario::where('activo', 1)
+            ->where(function ($query) use ($login) {
+                $query->where('email', $login)->orWhere('nombre', $login);
+            })
+            ->get()
+            ->first(fn (Usuario $u) => password_verify($password, (string) $u->password));
 
-            $user->forceFill([
-                'ultima_conexion' => now(),
-                'ultima_ip'       => $request->ip(),
-            ])->save();
-
-            session(['user_id' => $user->id, 'user' => $user->toArray()]);
-            return redirect()->route('dashboard');
+        if ($user) {
+            return $this->iniciarSesion($user, $request);
         }
 
-        return back()->withInput($request->only('email'))
-                     ->with('error', 'Credenciales incorrectas.');
+        return redirect()->route('login')
+                     ->withInput($request->only('email'))
+                     ->with('login_mode', 'clave')
+                     ->with('error', 'Usuario o clave incorrectos.');
+    }
+
+    public function loginCodigo(Request $request)
+    {
+        $request->validate([
+            'codigo' => 'required|string|max:30',
+        ], [
+            'codigo.required' => 'Ingresa tu código de acceso.',
+        ]);
+
+        $claveLimite = 'login-codigo:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($claveLimite, 8)) {
+            $segundos = RateLimiter::availableIn($claveLimite);
+            return redirect()->route('login')
+                         ->withInput($request->only('codigo'))
+                         ->with('login_mode', 'codigo')
+                         ->with('error', "Demasiados intentos fallidos. Espera {$segundos} segundos para volver a intentar.");
+        }
+
+        $codigo = strtoupper(trim((string) $request->input('codigo')));
+        $user   = Usuario::where('activo', 1)
+            ->where('codigo_acceso', $codigo)
+            ->first();
+
+        if ($user) {
+            RateLimiter::clear($claveLimite);
+            return $this->iniciarSesion($user, $request);
+        }
+
+        RateLimiter::hit($claveLimite, 60);
+
+        return redirect()->route('login')
+                     ->withInput($request->only('codigo'))
+                     ->with('login_mode', 'codigo')
+                     ->with('error', 'Código de acceso incorrecto.');
+    }
+
+    /** Inicia sesión y actualiza el registro de último acceso. */
+    private function iniciarSesion(Usuario $user, Request $request)
+    {
+        $request->session()->regenerate();
+
+        $user->forceFill([
+            'ultima_conexion' => now(),
+            'ultima_ip'       => $request->ip(),
+        ])->save();
+
+        session(['user_id' => $user->id, 'user' => $user->toArray()]);
+
+        return redirect()->route('dashboard');
     }
 
     public function logout(Request $request)

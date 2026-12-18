@@ -86,6 +86,10 @@ class UsuarioController extends Controller
     {
         $this->requireAdmin();
 
+        if ($request->filled('codigo_acceso')) {
+            $request->merge(['codigo_acceso' => strtoupper(trim((string) $request->input('codigo_acceso')))]);
+        }
+
         $request->validate([
             'nombre'         => 'required|string|max:100',
             'email'          => 'required|email|max:150|unique:usuarios,email',
@@ -100,8 +104,14 @@ class UsuarioController extends Controller
             'tope_descuento' => 'nullable|numeric|min:0|max:100',
             'pin'            => 'nullable|digits_between:4,6',
             'password'       => 'nullable|string|min:6|max:64',
+            'codigo_acceso'  => ['nullable', 'string', 'min:4', 'max:20', 'regex:/^[A-Z0-9-]+$/', Rule::unique('usuarios', 'codigo_acceso')],
             'permisos'       => 'nullable|array',
             'permisos.*'     => ['string', Rule::in(array_keys(Permisos::LISTA))],
+        ], [
+            'codigo_acceso.regex'  => 'El código de acceso solo admite letras, números y guiones (sin espacios).',
+            'codigo_acceso.unique' => 'Ese código de acceso ya está asignado a otro usuario.',
+            'codigo_acceso.min'    => 'El código de acceso debe tener al menos 4 caracteres.',
+            'codigo_acceso.max'    => 'El código de acceso no puede superar los 20 caracteres.',
         ]);
 
         $rol = $request->filled('rol') ? (string) $request->rol : 'vendedor';
@@ -109,6 +119,10 @@ class UsuarioController extends Controller
         $passwordPlano = $request->filled('password')
             ? (string) $request->password
             : Str::password(10, symbols: true);
+
+        $codigoAcceso = $request->filled('codigo_acceso')
+            ? (string) $request->codigo_acceso
+            : $this->generarCodigoAcceso();
 
         $usuario = Usuario::create([
             'nombre'         => $request->nombre,
@@ -127,11 +141,13 @@ class UsuarioController extends Controller
             'permisos'       => $this->permisosDelRequest($request),
             'pin_hash'       => $request->filled('pin') ? Hash::make((string) $request->pin) : null,
             'pin_longitud'   => $request->filled('pin') ? strlen((string) $request->pin) : null,
+            'codigo_acceso'  => $codigoAcceso,
         ]);
 
         $msg = $request->filled('password')
             ? 'Usuario creado correctamente.'
             : 'Usuario creado correctamente. Clave temporal de acceso: ' . $passwordPlano . ' — entrégala al colaborador y pídele cambiarla.';
+        $msg .= ' Código de acceso para login: ' . $codigoAcceso . '.';
 
         return redirect()->route('usuarios.index')->with('success', $msg);
     }
@@ -149,6 +165,10 @@ class UsuarioController extends Controller
 
         $user = Usuario::findOrFail($id);
 
+        if ($request->filled('codigo_acceso')) {
+            $request->merge(['codigo_acceso' => strtoupper(trim((string) $request->input('codigo_acceso')))]);
+        }
+
         $request->validate([
             'nombre'         => 'required|string|max:100',
             'email'          => ['required', 'email', 'max:150', Rule::unique('usuarios', 'email')->ignore($id)],
@@ -163,8 +183,14 @@ class UsuarioController extends Controller
             'tope_descuento' => 'nullable|numeric|min:0|max:100',
             'pin'            => 'nullable|digits_between:4,6',
             'password'       => 'nullable|string|min:6|max:64',
+            'codigo_acceso'  => ['nullable', 'string', 'min:4', 'max:20', 'regex:/^[A-Z0-9-]+$/', Rule::unique('usuarios', 'codigo_acceso')->ignore($id)],
             'permisos'       => 'nullable|array',
             'permisos.*'     => ['string', Rule::in(array_keys(Permisos::LISTA))],
+        ], [
+            'codigo_acceso.regex'  => 'El código de acceso solo admite letras, números y guiones (sin espacios).',
+            'codigo_acceso.unique' => 'Ese código de acceso ya está asignado a otro usuario.',
+            'codigo_acceso.min'    => 'El código de acceso debe tener al menos 4 caracteres.',
+            'codigo_acceso.max'    => 'El código de acceso no puede superar los 20 caracteres.',
         ]);
 
         $rol = $request->filled('rol') ? (string) $request->rol : (string) $user->rol;
@@ -193,14 +219,22 @@ class UsuarioController extends Controller
             $data['pin_longitud'] = strlen((string) $request->pin);
         }
 
-        $user->update($data);
-
-        if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'mensaje' => 'Perfil actualizado correctamente.']);
+        if ($request->filled('codigo_acceso')) {
+            $data['codigo_acceso'] = (string) $request->codigo_acceso;
         }
 
-        return redirect()->route('usuarios.index')
-            ->with('success', 'Perfil de ' . $user->nombre . ' actualizado correctamente.');
+        $user->update($data);
+
+        $mensaje = 'Perfil de ' . $user->nombre . ' actualizado correctamente.';
+        if ($request->filled('codigo_acceso')) {
+            $mensaje .= ' Código de acceso para login: ' . $user->codigo_acceso . '.';
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'mensaje' => $mensaje]);
+        }
+
+        return redirect()->route('usuarios.index')->with('success', $mensaje);
     }
 
     /** Guarda el PIN rápido POS y, opcionalmente, una nueva clave de acceso. */
@@ -323,6 +357,22 @@ class UsuarioController extends Controller
         }
         $user->update(['activo' => !$user->activo]);
         return response()->json(['ok' => true, 'activo' => $user->activo]);
+    }
+
+    /** Genera un código de acceso único para el login por código. */
+    private function generarCodigoAcceso(): string
+    {
+        $caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+        do {
+            $sufijo = '';
+            for ($i = 0; $i < 6; $i++) {
+                $sufijo .= $caracteres[random_int(0, strlen($caracteres) - 1)];
+            }
+            $codigo = 'APX-' . $sufijo;
+        } while (Usuario::where('codigo_acceso', $codigo)->exists());
+
+        return $codigo;
     }
 
     /** Permisos marcados en el formulario. */

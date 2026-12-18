@@ -4,17 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>DigitalsPos — Acceso</title>
+<title>@yield('title', 'DigitalsPos — Acceso')</title>
 <link rel="stylesheet" href="{{ asset('vendor/fonts/nunito/nunito.css') }}?v={{ @filemtime(public_path('vendor/fonts/nunito/nunito.css')) ?: time() }}">
 <link rel="stylesheet" href="{{ asset('vendor/fontawesome/all.min.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/all.min.css')) ?: time() }}">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) ?: time() }}">
 </head>
 <body class="auth-body">
-@if(session('error'))
-  <div style="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;background:#f8d7da;color:#721c24;padding:12px 24px;border-radius:8px;border:1px solid #f5c6cb;font-family:Nunito,sans-serif;font-weight:600">
-    <i class="fa-solid fa-circle-xmark"></i> {{ session('error') }}
-  </div>
-@endif
 @yield('content')
 @include('partials.page_loader')
 <script>

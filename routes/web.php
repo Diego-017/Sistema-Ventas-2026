@@ -15,6 +15,7 @@ use App\Http\Controllers\{
 // ── AUTH ────────────────────────────────────────────────────────
 Route::get('/login',  [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login/codigo', [AuthController::class, 'loginCodigo'])->name('login.codigo');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/', fn() => redirect()->route('dashboard'));
 

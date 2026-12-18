@@ -21,6 +21,7 @@
       'permisos'   => $u->permisosEfectivos(),
       'tiene_pin'  => $u->tienePin(),
       'pin_dig'    => $u->pinDigitos(),
+      'codigo'     => $u->codigo_acceso,
       'activo'     => (bool) $u->activo,
       'ventas'     => (int) $u->ventas_count,
   ])->values();
@@ -147,6 +148,10 @@ html.dark-mode .um-btn:hover{border-color:#2b3d5c;background:#0d1a2c}
 .um-pin.ok{color:#0f9d58 !important}
 .um-pin.off{color:#d97706 !important}
 .um-pin i{font-size:11px}
+.um-code-chip{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 8px;border-radius:6px;
+  background:#eef4ff;color:#2563eb;font-size:10.8px;font-weight:800;letter-spacing:.5px}
+.um-code-chip i{font-size:9.5px}
+html.dark-mode .um-code-chip{background:rgba(37,99,235,.18);color:#93c5fd}
 
 .um-state{display:inline-flex;align-items:center;gap:6px;font-size:11.4px;font-weight:700}
 .um-state.on{color:#16a34a !important}
@@ -410,7 +415,7 @@ html.dark-mode .um-perm{background:#101c2f}
                   data-estado="{{ $u->activo ? 'activos' : 'suspendidos' }}"
                   data-rol="{{ $u->rol }}"
                   data-sucursal="{{ $u->etiquetaSucursal() }}"
-                  data-buscar="{{ mb_strtolower($u->nombre . ' ' . $u->email . ' ' . ($u->telefono ?: '') . ' ' . $u->etiquetaCaja() . ' ' . $u->etiquetaSucursal()) }}">
+                  data-buscar="{{ mb_strtolower($u->nombre . ' ' . $u->email . ' ' . ($u->telefono ?: '') . ' ' . $u->etiquetaCaja() . ' ' . $u->etiquetaSucursal() . ' ' . ($u->codigo_acceso ?: '')) }}">
                 <td>
                   <div class="um-user">
                     <span class="um-avatar {{ $u->activo ? '' : 'is-off' }}" style="background:{{ $rolInfo['color'] }}">{{ $u->iniciales() }}</span>
@@ -427,6 +432,11 @@ html.dark-mode .um-perm{background:#101c2f}
                   <div class="um-cell">
                     <a href="mailto:{{ $u->email }}" class="um-cell-main link">{{ $u->email }}</a>
                     <div class="um-cell-sub">{{ $ultimaTxt }}@if($u->ultima_ip) · IP <b>{{ $u->ultima_ip }}</b>@endif</div>
+                    @if($u->tieneCodigo())
+                      <span class="um-code-chip" title="Código de acceso para iniciar sesión sin contraseña"><i class="fa-solid fa-hashtag"></i> {{ $u->codigo_acceso }}</span>
+                    @else
+                      <div class="um-cell-faint">Sin código de acceso</div>
+                    @endif
                   </div>
                 </td>
                 <td>
@@ -641,6 +651,16 @@ html.dark-mode .um-perm{background:#101c2f}
         </div>
 
         <div class="um-field">
+          <label>Código de acceso (Login por Código)</label>
+          <div class="um-input-group">
+            <input type="text" name="codigo_acceso" id="umCodigoAcceso" maxlength="20" autocomplete="off" spellcheck="false"
+                   value="{{ old('codigo_acceso') }}" placeholder="Ej. APX-7K2M9Q" style="text-transform:uppercase">
+            <button type="button" class="um-mini" onclick="umGenerarCodigoAcceso()"><i class="fa-solid fa-dice"></i> Generar</button>
+          </div>
+          <div class="um-hint">Con este código el usuario inicia sesión desde la pestaña «Código». Si lo dejas vacío al crear la cuenta, se generará uno automáticamente.</div>
+        </div>
+
+        <div class="um-field">
           <label>Dirección</label>
           <input type="text" name="direccion" id="umDireccion" value="{{ old('direccion') }}" placeholder="Colonia, municipio, referencia">
         </div>
@@ -843,6 +863,7 @@ html.dark-mode .um-perm{background:#101c2f}
     document.getElementById('umPin').value = '';
     document.getElementById('umPin').placeholder = '••••';
     document.getElementById('umPassword').value = '';
+    document.getElementById('umCodigoAcceso').value = '';
     document.getElementById('umPasswordLabel').textContent = id ? 'Nueva contraseña (opcional)' : 'Contraseña de acceso';
     document.getElementById('umPasswordHint').textContent = id
       ? 'Déjala en blanco para mantener la contraseña actual.'
@@ -863,6 +884,7 @@ html.dark-mode .um-perm{background:#101c2f}
       document.getElementById('umTope').value = u.tope != null ? u.tope : 0;
       document.getElementById('umDireccion').value = u.direccion || '';
       document.getElementById('umNotas').value = u.notas || '';
+      document.getElementById('umCodigoAcceso').value = u.codigo || '';
       checks().forEach(c => c.checked = (u.permisos || []).includes(c.dataset.permiso));
       actualizarHint(u.rol || 'vendedor');
     } else {
@@ -917,6 +939,15 @@ html.dark-mode .um-perm{background:#101c2f}
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
     icono.className = visible ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+  };
+
+  window.umGenerarCodigoAcceso = function () {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'APX-';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    const input = document.getElementById('umCodigoAcceso');
+    input.value = out;
+    input.focus();
   };
 
   window.umGenerarClave = function () {
@@ -1010,6 +1041,9 @@ html.dark-mode .um-perm{background:#101c2f}
     if (pin && !/^\d{4,6}$/.test(pin)) { umToast('El PIN debe tener entre 4 y 6 dígitos (o déjalo vacío).', true); document.getElementById('umPin').focus(); return false; }
     const pass = document.getElementById('umPassword').value;
     if (pass && pass.length < 6) { umToast('La contraseña debe tener al menos 6 caracteres (o déjala vacía).', true); document.getElementById('umPassword').focus(); return false; }
+    const codigo = document.getElementById('umCodigoAcceso').value.trim().toUpperCase();
+    if (codigo && !/^[A-Z0-9-]{4,20}$/.test(codigo)) { umToast('El código de acceso debe tener entre 4 y 20 caracteres (letras, números y guiones).', true); document.getElementById('umCodigoAcceso').focus(); return false; }
+    if (codigo) document.getElementById('umCodigoAcceso').value = codigo;
     return true;
   }
 
