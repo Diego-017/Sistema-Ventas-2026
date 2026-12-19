@@ -279,16 +279,20 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
             <div>
               <label class="cot-lbl">Forma de pago esperada</label>
               <select id="formaPagoSelect" class="form-control">
-                <option value="Contado (Efectivo)">Contado (Efectivo)</option>
-                <option value="Crédito">Crédito</option>
+                <option value="Contado (Efectivo / Tarjeta)">Contado (Efectivo / Tarjeta)</option>
+                <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                <option value="Crédito 15 días">Crédito 15 días</option>
+                <option value="Crédito 30 días">Crédito 30 días</option>
+                <option value="50% anticipo / 50% entrega">50% anticipo / 50% entrega</option>
               </select>
             </div>
             <div>
               <label class="cot-lbl">Tiempo de entrega</label>
               <select id="entregaSelect" class="form-control">
                 <option value="Inmediata en tienda">Inmediata en tienda</option>
-                <option value="24 horas">24 horas</option>
-                <option value="A convenir">A convenir</option>
+                <option value="24–48 horas hábiles">24–48 horas hábiles</option>
+                <option value="3–5 días hábiles">3–5 días hábiles</option>
+                <option value="Bajo pedido (7–10 días)">Bajo pedido (7–10 días)</option>
               </select>
             </div>
           </div>
