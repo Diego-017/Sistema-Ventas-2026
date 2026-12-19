@@ -234,6 +234,185 @@
     font-size:12px!important;
 }
 
+/* ---------- Select con búsqueda: Tipo impresión ---------- */
+
+.pos-ss{
+    position:relative;
+    width:100%;
+}
+
+.pos-ss-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    width:100%;
+    height:40px;
+    padding:0 12px;
+    border:1px solid #cbd5e1;
+    border-radius:6px;
+    background:#fff;
+    color:#1f2937;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:600;
+    text-align:left;
+    cursor:pointer;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+}
+
+.pos-ss-toggle:hover{
+    border-color:#94a3b8;
+}
+
+.pos-ss-toggle:focus-visible,
+.pos-ss.is-open .pos-ss-toggle{
+    border-color:#4c83e5;
+    box-shadow:0 0 0 3px rgba(76,131,229,.12);
+}
+
+.pos-ss-toggle > span{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.pos-ss-toggle > i{
+    flex:0 0 auto;
+    font-size:10px;
+    color:#64748b;
+    transition:transform .15s ease;
+}
+
+.pos-ss.is-open .pos-ss-toggle > i{
+    transform:rotate(180deg);
+}
+
+.pos-ss-drop{
+    position:absolute;
+    top:calc(100% + 4px);
+    right:0;
+    left:auto;
+    min-width:250px;
+    max-width:calc(100vw - 24px);
+    z-index:1200;
+    background:#fff;
+    border:1px solid #d7dee8;
+    border-radius:6px;
+    box-shadow:0 12px 28px rgba(15,23,42,.16);
+    font-family:inherit;
+}
+
+.pos-ss-drop[hidden]{
+    display:none;
+}
+
+.pos-ss-search{
+    padding:8px 8px 6px;
+}
+
+.pos-ss-search input{
+    display:block;
+    width:100%;
+    height:38px;
+    padding:0 12px;
+    border:1px solid #cbd5e1;
+    border-radius:5px;
+    background:#fff;
+    color:#1f2937;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:500;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+}
+
+.pos-ss-search input:focus,
+.pos-ss.is-open .pos-ss-search input{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 3px rgba(59,130,246,.20);
+}
+
+.pos-ss-list{
+    list-style:none;
+    margin:0;
+    padding:0 0 4px;
+    max-height:220px;
+    overflow-y:auto;
+}
+
+.pos-ss-opt{
+    padding:9px 12px;
+    color:#334155;
+    font-size:12.5px;
+    font-weight:500;
+    line-height:1.25;
+    white-space:nowrap;
+    cursor:pointer;
+    user-select:none;
+}
+
+.pos-ss-opt.is-active{
+    background:#0d6efd;
+    color:#ffffff;
+}
+
+.pos-ss-opt[hidden]{
+    display:none;
+}
+
+.pos-ss-empty{
+    padding:10px 12px 12px;
+    color:#64748b;
+    font-size:12px;
+    text-align:center;
+}
+
+.pos-ss-empty[hidden]{
+    display:none;
+}
+
+body.dark-mode .pos-ss-toggle,
+body.monochrome-mode .pos-ss-toggle,
+html.dark-mode .pos-ss-toggle,
+body.dark-mode .pos-ss-drop,
+body.monochrome-mode .pos-ss-drop,
+html.dark-mode .pos-ss-drop,
+body.dark-mode .pos-ss-search input,
+body.monochrome-mode .pos-ss-search input,
+html.dark-mode .pos-ss-search input{
+    background:#242938 !important;
+    border-color:#384156 !important;
+    color:#ffffff !important;
+}
+
+body.dark-mode .pos-ss-opt,
+body.monochrome-mode .pos-ss-opt,
+html.dark-mode .pos-ss-opt{
+    color:#cbd5e1;
+}
+
+body.dark-mode .pos-ss-opt.is-active,
+body.monochrome-mode .pos-ss-opt.is-active,
+html.dark-mode .pos-ss-opt.is-active{
+    background:#2563eb;
+    color:#ffffff;
+}
+
+body.dark-mode .pos-ss-empty,
+body.monochrome-mode .pos-ss-empty,
+html.dark-mode .pos-ss-empty{
+    color:#94a3b8;
+}
+
+body.dark-mode .pos-ss.is-open .pos-ss-search input,
+body.monochrome-mode .pos-ss.is-open .pos-ss-search input,
+html.dark-mode .pos-ss.is-open .pos-ss-search input{
+    border-color:#38bdf8 !important;
+    box-shadow:0 0 0 3px rgba(56,189,248,.22) !important;
+}
+
 /* ============================================================
    TABLA
    ============================================================ */
@@ -2002,19 +2181,87 @@ body.pos-sale-fullscreen.dark-mode .pos-action-f4 {
 
                         <div>
 
-                            <label class="pos-label">
+                            <label class="pos-label" id="tipoImpresionLabel">
                                 Tipo impresión
                             </label>
 
-                            <select
-                                id="tipoImpresion"
-                                class="form-control pos-select">
+                            <div class="pos-ss" id="tipoImpresionWidget">
 
-                                <option>DOC. VENTA</option>
-                                <option>TICKET</option>
-                                <option>FACTURA</option>
+                                <input
+                                    type="hidden"
+                                    id="tipoImpresion"
+                                    name="tipo_impresion"
+                                    value="DOC. VENTA">
 
-                            </select>
+                                <button
+                                    type="button"
+                                    class="pos-ss-toggle"
+                                    id="tipoImpresionToggle"
+                                    role="combobox"
+                                    aria-haspopup="listbox"
+                                    aria-expanded="false"
+                                    aria-controls="tipoImpresionDrop"
+                                    aria-labelledby="tipoImpresionLabel tipoImpresionValue">
+
+                                    <span id="tipoImpresionValue">
+                                        DOC. VENTA
+                                    </span>
+
+                                    <i class="fa-solid fa-caret-down" aria-hidden="true"></i>
+
+                                </button>
+
+                                <div
+                                    class="pos-ss-drop"
+                                    id="tipoImpresionDrop"
+                                    hidden>
+
+                                    <div class="pos-ss-search">
+
+                                        <input
+                                            type="text"
+                                            id="tipoImpresionSearch"
+                                            autocomplete="off"
+                                            spellcheck="false"
+                                            role="searchbox"
+                                            aria-label="Buscar tipo de impresión"
+                                            aria-controls="tipoImpresionList">
+
+                                    </div>
+
+                                    <ul
+                                        class="pos-ss-list"
+                                        id="tipoImpresionList"
+                                        role="listbox"
+                                        aria-labelledby="tipoImpresionLabel">
+
+                                        <li
+                                            class="pos-ss-opt"
+                                            id="tipoImpresionOpt0"
+                                            role="option"
+                                            data-value="DOC. VENTA"
+                                            aria-selected="true">
+                                            DOC. VENTA
+                                        </li>
+
+                                        <li
+                                            class="pos-ss-opt"
+                                            id="tipoImpresionOpt1"
+                                            role="option"
+                                            data-value="COMPROBANTE CREDITO FISCAL"
+                                            aria-selected="false">
+                                            COMPROBANTE CREDITO FISCAL
+                                        </li>
+
+                                    </ul>
+
+                                    <div class="pos-ss-empty" id="tipoImpresionEmpty" hidden>
+                                        Sin resultados
+                                    </div>
+
+                                </div>
+
+                            </div>
 
                         </div>
 
@@ -2265,6 +2512,9 @@ body.pos-sale-fullscreen.dark-mode .pos-action-f4 {
                                 <div>
                                     <div style="font-weight:800; color:#2563eb">{{ $ct->codigo }}</div>
                                     <div style="color:#64748b">{{ $ct->cliente->nombre ?? 'Cliente general' }} · ${{ number_format($ct->total, 2) }}</div>
+                                    @if($ct->created_at)
+                                        <div class="cot-item-fecha" style="margin-top:2px; color:#94a3b8; font-size:10.5px; white-space:nowrap">{{ $ct->created_at->format('d-m-Y g:i A') }}</div>
+                                    @endif
                                 </div>
                                 <button type="button" class="btn btn-sm btn-success" style="font-size:11px; padding:4px 8px; font-weight:700"
                                         onclick='cargarCotizacion(@json($ct))'>
@@ -4741,6 +4991,205 @@ function posCerrarComprobanteYNuevaVenta() {
     // Recargar Nueva Venta para limpiar carrito, refrescar stock y saldo de caja
     window.location.href = @json(route('ventas.nueva'));
 }
+
+/* ============================================================
+   TIPO IMPRESIÓN: SELECT CON BÚSQUEDA
+   ============================================================ */
+(function initTipoImpresionSelect(){
+    const widget = document.getElementById('tipoImpresionWidget');
+    if (!widget) return;
+
+    const hidden   = document.getElementById('tipoImpresion');
+    const toggle   = document.getElementById('tipoImpresionToggle');
+    const valueEl  = document.getElementById('tipoImpresionValue');
+    const drop     = document.getElementById('tipoImpresionDrop');
+    const search   = document.getElementById('tipoImpresionSearch');
+    const list     = document.getElementById('tipoImpresionList');
+    const empty    = document.getElementById('tipoImpresionEmpty');
+    const tipoDoc  = document.getElementById('tipoDocumento');
+    const options  = Array.from(list.querySelectorAll('.pos-ss-opt'));
+    let visibles   = [];
+    let activeIdx  = -1;
+
+    const IMPRESION_A_DOC = {
+        'DOC. VENTA': 'FACTURA DE CONSUMO FINAL',
+        'COMPROBANTE CREDITO FISCAL': 'CREDITO FISCAL'
+    };
+    const DOC_A_IMPRESION = {
+        'FACTURA DE CONSUMO FINAL': 'DOC. VENTA',
+        'CREDITO FISCAL': 'COMPROBANTE CREDITO FISCAL'
+    };
+
+    function normalizar(texto){
+        return String(texto || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function estaAbierto(){
+        return widget.classList.contains('is-open');
+    }
+
+    function setActive(opt){
+        options.forEach(function(o){ o.classList.toggle('is-active', o === opt); });
+        activeIdx = opt ? visibles.indexOf(opt) : -1;
+        if (opt) {
+            search.setAttribute('aria-activedescendant', opt.id);
+        } else {
+            search.removeAttribute('aria-activedescendant');
+        }
+    }
+
+    function filtrar(){
+        const q = normalizar(search.value);
+        visibles = [];
+        options.forEach(function(opt){
+            const coincide = !q || normalizar(opt.dataset.value).indexOf(q) !== -1;
+            opt.hidden = !coincide;
+            if (coincide) visibles.push(opt);
+        });
+        empty.hidden = visibles.length > 0;
+        if (!visibles.length) {
+            setActive(null);
+            return;
+        }
+        const seleccionada = visibles.find(function(o){ return o.dataset.value === hidden.value; });
+        const activa = seleccionada || visibles[0];
+        setActive(activa);
+        if (activa && activa.scrollIntoView) activa.scrollIntoView({ block: 'nearest' });
+    }
+
+    function abrir(){
+        if (estaAbierto()) return;
+        widget.classList.add('is-open');
+        drop.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        search.value = '';
+        filtrar();
+        search.focus();
+    }
+
+    function cerrar(){
+        if (!estaAbierto()) return;
+        widget.classList.remove('is-open');
+        drop.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        setActive(null);
+    }
+
+    function emitirCambio(valor, sincronizarDoc){
+        options.forEach(function(o){
+            o.setAttribute('aria-selected', o.dataset.value === valor ? 'true' : 'false');
+        });
+        hidden.value = valor;
+        valueEl.textContent = valor;
+        toggle.title = valor;
+        if (sincronizarDoc && tipoDoc) {
+            const doc = IMPRESION_A_DOC[valor];
+            if (doc) {
+                const existe = Array.from(tipoDoc.options).some(function(o){ return o.value === doc; });
+                if (existe && tipoDoc.value !== doc) tipoDoc.value = doc;
+            }
+        }
+        hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function seleccionar(valor, opciones){
+        opciones = opciones || {};
+        const opt = options.find(function(o){ return o.dataset.value === valor; });
+        if (!opt) return;
+        emitirCambio(valor, opciones.sincronizarDoc !== false);
+        cerrar();
+        if (opciones.devolverFoco !== false) toggle.focus();
+    }
+
+    function mover(delta){
+        if (!visibles.length) return;
+        let idx = activeIdx;
+        if (idx < 0) idx = delta > 0 ? -1 : 0;
+        idx = (idx + delta + visibles.length) % visibles.length;
+        setActive(visibles[idx]);
+        visibles[idx].scrollIntoView({ block: 'nearest' });
+    }
+
+    toggle.addEventListener('click', function(){
+        if (estaAbierto()) cerrar();
+        else abrir();
+    });
+
+    toggle.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!estaAbierto()) abrir();
+            if (e.key === 'ArrowUp') mover(-1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (estaAbierto()) cerrar();
+            else abrir();
+        } else if (e.key === 'Escape' && estaAbierto()) {
+            e.preventDefault();
+            e.stopPropagation();
+            cerrar();
+        }
+    });
+
+    search.addEventListener('input', filtrar);
+
+    search.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.stopPropagation();
+            mover(1);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            e.stopPropagation();
+            mover(-1);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            const activa = visibles[activeIdx] || visibles[0];
+            if (activa) seleccionar(activa.dataset.value);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            cerrar();
+            toggle.focus();
+        } else if (e.key === 'Tab') {
+            cerrar();
+        }
+    });
+
+    options.forEach(function(opt){
+        opt.addEventListener('mouseenter', function(){ setActive(opt); });
+        opt.addEventListener('mousedown', function(e){ e.preventDefault(); });
+        opt.addEventListener('click', function(){ seleccionar(opt.dataset.value); });
+    });
+
+    document.addEventListener('mousedown', function(e){
+        if (estaAbierto() && !widget.contains(e.target)) cerrar();
+    });
+
+    widget.addEventListener('focusout', function(e){
+        if (estaAbierto() && !widget.contains(e.relatedTarget)) cerrar();
+    });
+
+    if (tipoDoc) {
+        const docActual = String(tipoDoc.value || '').trim();
+        if (!DOC_A_IMPRESION[docActual] || DOC_A_IMPRESION[docActual] !== hidden.value) {
+            const inicial = DOC_A_IMPRESION[docActual];
+            if (inicial) emitirCambio(inicial, false);
+        }
+
+        tipoDoc.addEventListener('change', function(){
+            const valor = DOC_A_IMPRESION[String(tipoDoc.value || '').trim()];
+            if (valor && valor !== hidden.value) emitirCambio(valor, false);
+        });
+    }
+})();
 
 document.addEventListener('keydown', function(e) {
     const modal = document.getElementById('posModalComprobante');
