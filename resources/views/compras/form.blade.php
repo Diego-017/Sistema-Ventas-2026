@@ -223,6 +223,8 @@
   }
   .cp-control::placeholder { color: #94a3b8; font-weight: 500; }
   .cp-control:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); }
+  .cp-control.cp-auto-filled { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .22); transition: border-color .2s ease, box-shadow .2s ease; }
+  html.dark-mode .cp-control.cp-auto-filled, body.dark-mode .cp-control.cp-auto-filled { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .25); }
   html.dark-mode .cp-control, body.dark-mode .cp-control { color-scheme: dark; }
   html.dark-mode .cp-control:focus, body.dark-mode .cp-control:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .16); }
   .cp-control[type="number"] { -moz-appearance: textfield; }
@@ -529,14 +531,17 @@ async function doSearch(term) {
       dropdownBox.style.display = 'block';
       return;
     }
-    dropdownBox.innerHTML = searchList.map((p, i) => `
+    dropdownBox.innerHTML = searchList.map((p, i) => {
+      const prov = proveedorEtiqueta(p.proveedor_id);
+      return `
       <div class="compra-drop-item" onclick="addSearchItem(${i})">
         <div>
           <div class="compra-drop-name">${esc(p.nombre)}</div>
-          <div class="compra-drop-sub">SKU: ${esc(p.sku || '—')} · Stock actual: ${intVal(p.stock, 0)}</div>
+          <div class="compra-drop-sub">SKU: ${esc(p.sku || '—')} · Stock actual: ${intVal(p.stock, 0)}${prov ? ' · Proveedor: ' + esc(prov) : ''}</div>
         </div>
         <div class="compra-drop-price">Costo: ${money(p.precio_compra)}</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     dropdownBox.style.display = 'block';
   } catch (e) {
     console.error(e);
@@ -556,6 +561,32 @@ function addStockItem(i) {
   if (stockBajoData[i]) addItem(stockBajoData[i]);
 }
 
+function proveedorEtiqueta(provId) {
+  if (provId == null || provId === '') return '';
+  const sel = byId('proveedorSelect');
+  if (!sel) return '';
+  const opt = Array.from(sel.options).find(o => o.value === String(provId));
+  if (!opt || !opt.value) return '';
+  return (opt.textContent.split('|').pop() || '').trim();
+}
+
+/* Detecta el proveedor del producto agregado y lo selecciona automáticamente */
+function autoSeleccionarProveedor(provId) {
+  if (provId == null || provId === '') return false;
+  const sel = byId('proveedorSelect');
+  if (!sel) return false;
+  const key = String(provId);
+  const opt = Array.from(sel.options).find(o => o.value === key);
+  if (!opt) return false;
+  sel.value = key;
+  sel.classList.remove('cp-auto-filled');
+  void sel.offsetWidth;
+  sel.classList.add('cp-auto-filled');
+  clearTimeout(autoSeleccionarProveedor._timer);
+  autoSeleccionarProveedor._timer = setTimeout(() => sel.classList.remove('cp-auto-filled'), 1500);
+  return true;
+}
+
 /* ── Gestión de ítems ──────────────────────────────────── */
 function addItem(p) {
   dropdownBox.style.display = 'none';
@@ -563,6 +594,7 @@ function addItem(p) {
   searchList = [];
 
   const pid = p.id != null ? p.id : p.producto_id;
+  autoSeleccionarProveedor(p.proveedor_id != null ? p.proveedor_id : (p.proveedor && p.proveedor.id));
   const existing = cart.find(i => String(i.producto_id) === String(pid));
   if (existing) {
     existing.cantidad++;

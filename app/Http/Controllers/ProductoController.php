@@ -270,9 +270,17 @@ class ProductoController extends Controller
     public function search(Request $request)
     {
         $productos = Producto::activo()->search($request->get('q',''))->limit(15)->get([
-            'id','nombre','sku','precio_venta','precio_mayoreo','precio_compra','stock','exento'
+            'id','nombre','sku','precio_venta','precio_mayoreo','precio_compra','stock','exento','proveedor_id'
         ]);
-        $productos->each(fn($p) => $p->append('precio_con_iva'));
+        $ultimosProv = Producto::ultimoProveedorPorProducto(
+            $productos->whereNull('proveedor_id')->pluck('id')->all()
+        );
+        $productos->each(function ($p) use ($ultimosProv) {
+            if (!$p->proveedor_id && isset($ultimosProv[$p->id])) {
+                $p->proveedor_id = $ultimosProv[$p->id];
+            }
+            $p->append('precio_con_iva');
+        });
         return response()->json($productos);
     }
 

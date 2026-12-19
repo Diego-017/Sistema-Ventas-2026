@@ -62,6 +62,29 @@ class Producto extends Model
         });
     }
 
+    /**
+     * Último proveedor usado por producto en compras completadas.
+     * Sirve como respaldo cuando el producto no tiene proveedor asignado.
+     *
+     * @return array<int,int> producto_id => proveedor_id
+     */
+    public static function ultimoProveedorPorProducto(array $ids): array
+    {
+        $ids = array_values(array_filter($ids));
+        if (!$ids) return [];
+
+        return \Illuminate\Support\Facades\DB::table('compra_items as ci')
+            ->join('compras as c', 'c.id', '=', 'ci.compra_id')
+            ->whereIn('ci.producto_id', $ids)
+            ->whereNotNull('c.proveedor_id')
+            ->where('c.estado', 'completada')
+            ->orderByDesc('c.id')
+            ->get(['ci.producto_id', 'c.proveedor_id'])
+            ->unique('producto_id')
+            ->mapWithKeys(fn ($r) => [(int) $r->producto_id => (int) $r->proveedor_id])
+            ->all();
+    }
+
     public function getMargenAttribute(): float
     {
         return $this->precio_venta - $this->precio_compra;

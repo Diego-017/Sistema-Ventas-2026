@@ -100,8 +100,16 @@ class CompraController extends Controller
             'id', 'nombre', 'sku', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad'
         ]);
         $stockBajo   = Producto::activo()->lowStock()->orderBy('stock')->limit(10)->get([
-            'id', 'nombre', 'sku', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad'
+            'id', 'nombre', 'sku', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad', 'proveedor_id'
         ]);
+        $ultimosProv = Producto::ultimoProveedorPorProducto(
+            $stockBajo->whereNull('proveedor_id')->pluck('id')->all()
+        );
+        foreach ($stockBajo as $sb) {
+            if (!$sb->proveedor_id && isset($ultimosProv[$sb->id])) {
+                $sb->proveedor_id = $ultimosProv[$sb->id];
+            }
+        }
         $cajaAbierta = Caja::abierta();
 
         $bodegas = Lote::whereNotNull('bodega')
