@@ -43,7 +43,7 @@
       : '—';
 
   $cmpSucursal = trim((string) ($compra->usuario->sucursal ?? '')) ?: 'Sucursal Central';
-  $cmpBodega   = \App\Models\Lote::where('compra_id', $compra->id)->value('bodega') ?: 'Bodega Principal';
+  $cmpBodega   = trim((string) ($compra->bodega ?? '')) ?: (\App\Models\Lote::where('compra_id', $compra->id)->value('bodega') ?: 'Bodega Principal');
   $cmpDestino  = $cmpSucursal . ' · ' . $cmpBodega;
 
   $cmpSumas      = (float) ($compra->sumas ?? $cmpItems->sum('subtotal'));

@@ -7,7 +7,7 @@ class Compra extends Model
     protected $table    = 'compras';
     protected $fillable = [
         'codigo', 'concepto', 'tipo_documento', 'numero_documento', 'fecha_documento',
-        'condicion_pago', 'sumas', 'iva', 'percepcion', 'retencion',
+        'condicion_pago', 'bodega', 'sumas', 'iva', 'percepcion', 'retencion',
         'proveedor_id', 'usuario_id', 'total', 'estado', 'notas'
     ];
     const UPDATED_AT    = null;

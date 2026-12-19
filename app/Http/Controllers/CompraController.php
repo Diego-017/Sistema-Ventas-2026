@@ -104,7 +104,16 @@ class CompraController extends Controller
         ]);
         $cajaAbierta = Caja::abierta();
 
-        return view('compras.form', compact('proveedores', 'productos', 'stockBajo', 'cajaAbierta'));
+        $bodegas = Lote::whereNotNull('bodega')
+            ->where('bodega', '<>', '')
+            ->distinct()
+            ->orderBy('bodega')
+            ->pluck('bodega')
+            ->merge(['Bodega Principal'])
+            ->unique()
+            ->values();
+
+        return view('compras.form', compact('proveedores', 'productos', 'stockBajo', 'cajaAbierta', 'bodegas'));
     }
 
     public function store(Request $request)
@@ -126,6 +135,7 @@ class CompraController extends Controller
             $percepcion = round((float) $request->input('percepcion', 0), 2);
             $retencion  = round((float) $request->input('retencion', 0), 2);
             $total      = max(0, round($sumas + $iva + $percepcion - $retencion, 2));
+            $bodega     = trim((string) $request->input('bodega', '')) ?: 'Bodega Principal';
 
             $compra = Compra::create([
                 'codigo'           => 'COM-' . strtoupper(uniqid()),
@@ -134,6 +144,7 @@ class CompraController extends Controller
                 'numero_documento' => $request->input('numero_documento'),
                 'fecha_documento'  => $request->input('fecha_documento') ?: today()->toDateString(),
                 'condicion_pago'   => $request->input('condicion_pago', 'Contado'),
+                'bodega'           => $bodega,
                 'sumas'            => $sumas,
                 'iva'              => $iva,
                 'percepcion'       => $percepcion,
@@ -187,6 +198,7 @@ class CompraController extends Controller
                         'producto_id'       => $item['producto_id'],
                         'compra_id'         => $compra->id,
                         'numero_lote'       => $loteNum ?: ('LOT-' . $compra->id . '-' . $item['producto_id']),
+                        'bodega'            => $bodega,
                         'cantidad_inicial'  => $cantidad,
                         'cantidad_actual'   => $cantidad,
                         'costo_unitario'    => $costo,
