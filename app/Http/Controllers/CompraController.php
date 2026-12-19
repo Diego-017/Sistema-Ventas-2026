@@ -168,6 +168,7 @@ class CompraController extends Controller
                     'subtotal'        => $subtotal,
                     'lote'            => $loteNum,
                     'vencimiento'     => $venc,
+                    'verificado'      => 1,
                 ]);
 
                 // Actualizar stock, precio_compra y precio_venta (si se ajustó)
@@ -210,11 +211,57 @@ class CompraController extends Controller
         return view('compras.comprobante_pdf', compact('compra','config'));
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
         // Permitido para admin y empleado
-        $compra = Compra::with(['proveedor','usuario','items'])->findOrFail($id);
+        $compra = Compra::with(['proveedor','usuario','items.producto'])->findOrFail($id);
+
+        if ($request->boolean('partial')) {
+            return view('compras._detalle', [
+                'compra' => $compra,
+                'modo'   => 'modal',
+            ]);
+        }
+
         return view('compras.show', compact('compra'));
+    }
+
+    public function verificacion(Request $request, int $id)
+    {
+        $compra = Compra::with('items')->findOrFail($id);
+
+        if ($compra->estado === 'anulada') {
+            return response()->json(['ok' => false, 'error' => 'No se puede verificar una compra anulada.'], 422);
+        }
+
+        $data = $request->validate([
+            'item_id'    => 'nullable|integer',
+            'verificado' => 'required|boolean',
+        ]);
+
+        $verificado = (bool) $data['verificado'];
+
+        if (!empty($data['item_id'])) {
+            $item = $compra->items->firstWhere('id', (int) $data['item_id']);
+            if (!$item) {
+                return response()->json(['ok' => false, 'error' => 'El ítem no pertenece a esta compra.'], 404);
+            }
+            $item->update(['verificado' => $verificado ? 1 : 0]);
+        } else {
+            CompraItem::where('compra_id', $compra->id)->update(['verificado' => $verificado ? 1 : 0]);
+        }
+
+        $items = $compra->items()->orderBy('id')->get(['id', 'verificado']);
+
+        return response()->json([
+            'ok'          => true,
+            'verificados' => $items->where('verificado', true)->count(),
+            'total'       => $items->count(),
+            'items'       => $items->map(fn ($i) => [
+                'id'         => (int) $i->id,
+                'verificado' => (bool) $i->verificado,
+            ])->values(),
+        ]);
     }
 
     public function anular(int $id)

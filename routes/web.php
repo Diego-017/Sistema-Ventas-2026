@@ -112,6 +112,7 @@ Route::middleware('auth.session')->group(function () {
         Route::get('/inventario/compras/{id}',           [CompraController::class,     'show'])->name('compras.ver')->middleware('permiso:compras_ver,compras');
         Route::patch('/inventario/compras/{id}/anular',  [CompraController::class,     'anular'])->name('compras.anular')->middleware('permiso:compras_anular');
         Route::patch('/inventario/compras/{id}/retransmitir', [CompraController::class, 'retransmitir'])->name('compras.retransmitir')->middleware('permiso:compras');
+        Route::patch('/inventario/compras/{id}/verificacion', [CompraController::class, 'verificacion'])->name('compras.verificacion')->middleware('permiso:compras_ver,compras');
 
         Route::get('/inventario/stock',                  [InventarioController::class, 'stock'])->name('inventario.stock')->middleware('permiso:inventario,productos_ver');
         Route::get('/inventario/stock/pdf',              [InventarioController::class, 'stockPdf'])->name('inventario.stock.pdf')->middleware('permiso:inventario,productos_ver');

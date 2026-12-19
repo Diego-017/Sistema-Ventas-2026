@@ -1,180 +1,212 @@
 @extends('layouts.main')
-@section('title','Compras')
+@section('title','Administrar Compras')
 @section('content')
-
+@php
+  $monSimbolo = \App\Models\Configuracion::get('simbolo_moneda', '$') ?: '$';
+@endphp
 <style>
-.cmp-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.92rem;
-  color: #64748b;
-}
-.cmp-breadcrumb a { color: #0284c7; font-weight: 700; text-decoration: none; }
-.cmp-breadcrumb a:hover { text-decoration: underline; }
-.cmp-breadcrumb .sep { color: #94a3b8; }
-.cmp-breadcrumb .current { color: #0f172a; font-weight: 700; }
-html.dark-mode .cmp-breadcrumb .current, body.dark-mode .cmp-breadcrumb .current { color: #f1f5f9; }
+  .cmp-page { padding: 4px 0 28px; }
+  .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .cmp-head-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.7rem; font-weight: 900; letter-spacing: -.03em; color: #0f172a; line-height: 1.15; }
+  .cmp-head-title i { color: #2563eb; font-size: 1.3rem; }
+  .cmp-head-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .cmp-crumb { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: #64748b; }
+  .cmp-crumb a { color: #2563eb; font-weight: 800; text-decoration: none; }
+  .cmp-crumb a:hover { text-decoration: underline; }
+  .cmp-crumb .is-current { color: #0f172a; font-weight: 800; }
+  html.dark-mode .cmp-head-title, body.dark-mode .cmp-head-title,
+  html.dark-mode .cmp-crumb .is-current, body.dark-mode .cmp-crumb .is-current { color: #f8fafc; }
+  html.dark-mode .cmp-head-title i, body.dark-mode .cmp-head-title i,
+  html.dark-mode .cmp-crumb a, body.dark-mode .cmp-crumb a { color: #60a5fa; }
+  html.dark-mode .cmp-crumb, body.dark-mode .cmp-crumb { color: #94a3b8; }
 
-.cmp-filter-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 16px 18px;
-  margin-bottom: 18px;
-  box-shadow: 0 1px 3px rgba(15,23,42,0.04);
-}
-html.dark-mode .cmp-filter-card, body.dark-mode .cmp-filter-card {
-  background: #1a1e29;
-  border-color: #2c3244;
-}
-.cmp-filter-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 12px;
-  align-items: end;
-}
-@media (max-width: 1000px) { .cmp-filter-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px)  { .cmp-filter-grid { grid-template-columns: 1fr; } }
+  .cmp-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 38px; padding: 0 15px; border-radius: 9px; border: 1px solid #e2e8f0;
+    background: #ffffff; color: #0f172a; font-family: inherit; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; text-decoration: none; white-space: nowrap; line-height: 1;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .cmp-btn:hover { background: #f1f5f9; }
+  .cmp-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+  .cmp-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  html.dark-mode .cmp-btn, body.dark-mode .cmp-btn { background: #1c2538; border-color: #2a3650; color: #f1f5f9; }
+  html.dark-mode .cmp-btn:hover, body.dark-mode .cmp-btn:hover { background: #26324a; }
+  html.dark-mode .cmp-btn-primary, body.dark-mode .cmp-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+  html.dark-mode .cmp-btn-primary:hover, body.dark-mode .cmp-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
 
-.cmp-filter-lbl {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #334155;
-  margin-bottom: 5px;
-}
-html.dark-mode .cmp-filter-lbl, body.dark-mode .cmp-filter-lbl { color: #cbd5e1; }
+  .cmp-filter {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+    padding: 16px 18px; margin-bottom: 16px;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, .06);
+  }
+  html.dark-mode .cmp-filter, body.dark-mode .cmp-filter {
+    background: #151b2b; border-color: #2a3650; box-shadow: 0 18px 48px rgba(0, 0, 0, .35);
+  }
+  .cmp-filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(200px, 1.35fr); gap: 12px; align-items: end; }
+  @media (max-width: 1080px) { .cmp-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px)  { .cmp-filter-grid { grid-template-columns: 1fr; } }
+  .cmp-lbl { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 5px; }
+  html.dark-mode .cmp-lbl, body.dark-mode .cmp-lbl { color: #94a3b8; }
+  .cmp-input {
+    width: 100%; height: 38px; padding: 0 11px; border-radius: 9px;
+    border: 1px solid #e2e8f0; background: #ffffff; color: #0f172a;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .cmp-input::placeholder { color: #94a3b8; font-weight: 500; }
+  .cmp-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); }
+  html.dark-mode .cmp-input, body.dark-mode .cmp-input {
+    background: #101726; border-color: #2a3650; color: #f1f5f9; color-scheme: dark;
+  }
+  html.dark-mode .cmp-input:focus, body.dark-mode .cmp-input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .16); }
+  .cmp-filter-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 
-.cmp-toolbar {
-  padding: 14px 18px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  border-bottom: 1px solid #e2e8f0;
-}
-html.dark-mode .cmp-toolbar, body.dark-mode .cmp-toolbar { border-color: #2c3244; }
-.cmp-search-lbl { font-size: 0.9rem; color: #334155; font-weight: 700; }
-html.dark-mode .cmp-search-lbl, body.dark-mode .cmp-search-lbl { color: #cbd5e1; }
+  .cmp-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, .06);
+  }
+  html.dark-mode .cmp-card, body.dark-mode .cmp-card {
+    background: #151b2b; border-color: #2a3650; box-shadow: 0 18px 48px rgba(0, 0, 0, .35);
+  }
+  .cmp-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 14px 18px; border-bottom: 1px solid #e2e8f0;
+  }
+  html.dark-mode .cmp-card-head, body.dark-mode .cmp-card-head { border-color: #2a3650; }
+  .cmp-card-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #0f172a; }
+  .cmp-card-title i { color: #2563eb; }
+  html.dark-mode .cmp-card-title, body.dark-mode .cmp-card-title { color: #f1f5f9; }
+  html.dark-mode .cmp-card-title i, body.dark-mode .cmp-card-title i { color: #60a5fa; }
+  .cmp-count {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; color: #475569; background: #f1f5f9;
+  }
+  html.dark-mode .cmp-count, body.dark-mode .cmp-count { background: #1f2a3e; color: #cbd5e1; }
 
-.cmp-table { margin: 0; width: 100%; border-collapse: collapse; }
-.cmp-table thead th {
-  padding: 11px 9px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.cmp-table tbody td {
-  padding: 10px 9px;
-  font-size: 0.84rem;
-  vertical-align: middle;
-}
-.cmp-table tbody tr:hover td { background: rgba(2,132,199,0.045); }
+  .cmp-table-wrap { overflow-x: auto; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1020px; }
+  .cmp-table th {
+    text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: .05em; text-transform: uppercase;
+    color: #64748b; font-weight: 800; background: #f8fafc; border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+  }
+  .cmp-table th a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .cmp-table th a:hover { color: #2563eb; }
+  .cmp-table td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #0f172a; }
+  .cmp-table tbody tr:last-child td { border-bottom: none; }
+  .cmp-table tbody tr:hover td { background: #f8fafc; }
+  html.dark-mode .cmp-table th, body.dark-mode .cmp-table th { background: #101726; color: #94a3b8; border-color: #2a3650; }
+  html.dark-mode .cmp-table td, body.dark-mode .cmp-table td { color: #f1f5f9; border-color: #233049; }
+  html.dark-mode .cmp-table tbody tr:hover td, body.dark-mode .cmp-table tbody tr:hover td { background: #1a2234; }
+  html.dark-mode .cmp-table th a:hover, body.dark-mode .cmp-table th a:hover { color: #60a5fa; }
 
-.cmp-badge {
-  display: inline-block;
-  padding: 4px 9px;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #fff;
-  white-space: nowrap;
-}
-.cmp-badge-finalizado { background: #0284c7; }
-.cmp-badge-no         { background: #dc2626; }
-.cmp-badge-anulado    { background: #64748b; }
+  .cmp-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; font-size: 12px; color: #2563eb; white-space: nowrap; }
+  html.dark-mode .cmp-code, body.dark-mode .cmp-code { color: #60a5fa; }
+  .cmp-strong { font-weight: 700; white-space: nowrap; }
+  .cmp-row-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: #64748b; white-space: nowrap; }
+  html.dark-mode .cmp-row-sub, body.dark-mode .cmp-row-sub { color: #94a3b8; }
+  .cmp-prov { font-weight: 800; text-transform: uppercase; letter-spacing: .01em; }
+  .cmp-concept { max-width: 240px; font-weight: 600; color: #334155; }
+  html.dark-mode .cmp-concept, body.dark-mode .cmp-concept { color: #cbd5e1; }
+  .cmp-muted { color: #64748b; font-weight: 600; white-space: nowrap; }
+  html.dark-mode .cmp-muted, body.dark-mode .cmp-muted { color: #94a3b8; }
+  .cmp-total { font-weight: 900; color: #059669; white-space: nowrap; }
+  html.dark-mode .cmp-total, body.dark-mode .cmp-total { color: #34d399; }
 
-.cmp-menu-wrap { position: relative; display: inline-block; }
-.cmp-menu-btn {
-  background: #0284c7;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 16px;
-  font-weight: 700;
-  font-size: 0.82rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-.cmp-menu-btn:hover { background: #0369a1; }
+  .cmp-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+  }
+  .cmp-chip::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .cmp-chip-finalizado { color: #047857; background: rgba(16, 185, 129, .12); }
+  .cmp-chip-pendiente  { color: #b45309; background: rgba(245, 158, 11, .15); }
+  .cmp-chip-anulado    { color: #b91c1c; background: rgba(220, 38, 38, .12); }
+  html.dark-mode .cmp-chip-finalizado, body.dark-mode .cmp-chip-finalizado { color: #34d399; background: rgba(52, 211, 153, .12); }
+  html.dark-mode .cmp-chip-pendiente, body.dark-mode .cmp-chip-pendiente { color: #fbbf24; background: rgba(251, 191, 36, .14); }
+  html.dark-mode .cmp-chip-anulado, body.dark-mode .cmp-chip-anulado { color: #f87171; background: rgba(248, 113, 113, .14); }
 
-/* Menú con posición fija para que no lo recorte el scroll horizontal de la tabla */
-.cmp-menu-dropdown {
-  position: fixed;
-  top: 0;
-  left: 0;
-  min-width: 190px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(15,23,42,0.22);
-  z-index: 10050;
-  display: none;
-  overflow: hidden;
-}
-html.dark-mode .cmp-menu-dropdown, body.dark-mode .cmp-menu-dropdown {
-  background: #1a1e29;
-  border-color: #334155;
-}
-.cmp-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 9px 14px;
-  border: none;
-  background: transparent;
-  color: #1e293b;
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: none !important;
-  cursor: pointer;
-}
-.cmp-menu-item:hover { background: #f1f5f9; }
-html.dark-mode .cmp-menu-item, body.dark-mode .cmp-menu-item { color: #f1f5f9; }
-html.dark-mode .cmp-menu-item:hover, body.dark-mode .cmp-menu-item:hover { background: #242938; }
+  .cmp-actions-cell { text-align: right; white-space: nowrap; }
+  .cmp-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .cmp-more {
+    display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #e2e8f0; background: #ffffff; color: #475569; cursor: pointer; line-height: 1;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .cmp-more:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  html.dark-mode .cmp-more, body.dark-mode .cmp-more { background: #1c2538; border-color: #2a3650; color: #cbd5e1; }
+  html.dark-mode .cmp-more:hover, body.dark-mode .cmp-more:hover { background: #26324a; }
 
-.cmp-empty { text-align: center; padding: 2.5rem 1rem !important; color: #94a3b8; }
-.cmp-empty i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 8px; }
+  .cmp-menu-wrap { position: relative; display: inline-block; }
+  .cmp-menu-dropdown {
+    position: fixed; top: 0; left: 0; min-width: 190px; display: none; overflow: hidden;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, .22); z-index: 10050;
+  }
+  html.dark-mode .cmp-menu-dropdown, body.dark-mode .cmp-menu-dropdown { background: #1a2234; border-color: #334155; }
+  .cmp-menu-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px; border: none;
+    background: transparent; color: #1e293b; font-family: inherit; font-size: 12px; font-weight: 700;
+    text-align: left; text-decoration: none !important; cursor: pointer;
+  }
+  .cmp-menu-item:hover { background: #f1f5f9; }
+  .cmp-menu-item.is-primary { color: #1d4ed8; }
+  .cmp-menu-item.is-primary:hover { background: rgba(37, 99, 235, .08); }
+  .cmp-menu-item.is-danger { color: #dc2626; }
+  .cmp-menu-item.is-danger:hover { background: rgba(220, 38, 38, .08); }
+  html.dark-mode .cmp-menu-item, body.dark-mode .cmp-menu-item { color: #f1f5f9; }
+  html.dark-mode .cmp-menu-item:hover, body.dark-mode .cmp-menu-item:hover { background: #242e42; }
+  html.dark-mode .cmp-menu-item.is-primary, body.dark-mode .cmp-menu-item.is-primary { color: #93c5fd; }
+  html.dark-mode .cmp-menu-item.is-danger, body.dark-mode .cmp-menu-item.is-danger { color: #f87171; }
+  html.dark-mode .cmp-menu-item.is-danger:hover, body.dark-mode .cmp-menu-item.is-danger:hover { background: rgba(248, 113, 113, .12); }
+
+  .cmp-empty { text-align: center; padding: 40px 12px !important; color: #94a3b8 !important; font-weight: 600; }
+  .cmp-empty i { display: block; font-size: 1.8rem; opacity: .35; margin-bottom: 8px; }
+  .cmp-pagination { padding: 12px 16px; border-top: 1px solid #e2e8f0; }
+  html.dark-mode .cmp-pagination, body.dark-mode .cmp-pagination { border-color: #2a3650; }
+
+  #modalDetalleCompra {
+    position: fixed; inset: 0; z-index: 10060; display: none; align-items: flex-start; justify-content: center;
+    padding: 20px; overflow-y: auto; background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px);
+  }
+  #modalDetalleCompra > .cmpd-modal-wrap { width: 100%; max-width: 920px; margin: auto; }
+  #modalDetalleCompra .cmpd-loading {
+    background: #ffffff; color: #64748b; border-radius: 16px; padding: 46px 20px; text-align: center;
+    font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  html.dark-mode #modalDetalleCompra .cmpd-loading, body.dark-mode #modalDetalleCompra .cmpd-loading { background: #151b2b; color: #94a3b8; }
 </style>
 
-<div class="page-header" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px">
-  <div>
-    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
-      <i class="fa-solid fa-cart-shopping"></i> Compras
-    </h1>
+<div class="cmp-page">
+  <div class="cmp-head">
+    <h1 class="cmp-head-title"><i class="fa-solid fa-cart-shopping"></i> Administrar Compras</h1>
+    <div class="cmp-head-right">
+      <div class="cmp-crumb">
+        <a href="{{ route('dashboard') }}">Inicio</a>
+        <span>/</span>
+        <span class="is-current">Compras</span>
+      </div>
+      <a href="{{ route('compras.crear') }}" class="cmp-btn cmp-btn-primary">
+        <i class="fa-solid fa-plus"></i> Agregar Compra
+      </a>
+    </div>
   </div>
-  <div class="cmp-breadcrumb">
-    <a href="{{ route('dashboard') }}">Inicio</a>
-    <span class="sep">/</span>
-    <span class="current">Compras</span>
-  </div>
-</div>
 
-{{-- PANEL DE FILTROS --}}
-<div class="cmp-filter-card">
-  <form method="GET" action="{{ route('compras.index') }}">
-    <input type="hidden" name="q" value="{{ request('q') }}">
-    <input type="hidden" name="per_page" value="{{ $perPage }}">
+  <form method="GET" action="{{ route('compras.index') }}" class="cmp-filter">
     <input type="hidden" name="sort" value="{{ $sort }}">
     <input type="hidden" name="dir" value="{{ $dir }}">
-
+    <input type="hidden" name="per_page" value="{{ $perPage }}">
     <div class="cmp-filter-grid">
       <div>
-        <label class="cmp-filter-lbl">Desde</label>
-        <input type="date" name="desde" class="form-control" value="{{ request('desde') }}">
+        <label class="cmp-lbl" for="cmpDesde">Desde</label>
+        <input id="cmpDesde" type="date" name="desde" value="{{ request('desde') }}" class="cmp-input">
       </div>
       <div>
-        <label class="cmp-filter-lbl">Hasta</label>
-        <input type="date" name="hasta" class="form-control" value="{{ request('hasta') }}">
+        <label class="cmp-lbl" for="cmpHasta">Hasta</label>
+        <input id="cmpHasta" type="date" name="hasta" value="{{ request('hasta') }}" class="cmp-input">
       </div>
       <div>
-        <label class="cmp-filter-lbl">Sucursal</label>
-        <select name="sucursal" class="form-control">
+        <label class="cmp-lbl" for="cmpSucursal">Sucursal</label>
+        <select id="cmpSucursal" name="sucursal" class="cmp-input">
           <option value="">Todas</option>
           @foreach($sucursales as $suc)
             <option value="{{ $suc }}" {{ request('sucursal') === $suc ? 'selected' : '' }}>{{ $suc }}</option>
@@ -182,130 +214,133 @@ html.dark-mode .cmp-menu-item:hover, body.dark-mode .cmp-menu-item:hover { backg
         </select>
       </div>
       <div>
-        <label class="cmp-filter-lbl">Estado</label>
-        <select name="estado" class="form-control">
-          <option value="">Seleccionar</option>
+        <label class="cmp-lbl" for="cmpEstado">Estado</label>
+        <select id="cmpEstado" name="estado" class="cmp-input">
+          <option value="">Todos</option>
           <option value="completada" {{ request('estado') === 'completada' ? 'selected' : '' }}>Finalizado</option>
           <option value="pendiente"  {{ request('estado') === 'pendiente'  ? 'selected' : '' }}>No Transmitido</option>
           <option value="anulada"    {{ request('estado') === 'anulada'    ? 'selected' : '' }}>Anulado</option>
         </select>
       </div>
       <div>
-        <button type="submit" class="btn btn-primary" style="font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap">
-          <i class="fa-solid fa-magnifying-glass"></i> Mostrar
-        </button>
+        <label class="cmp-lbl" for="cmpBuscar">Buscar</label>
+        <input id="cmpBuscar" type="search" name="q" value="{{ request('q') }}" class="cmp-input" placeholder="Código, proveedor, documento...">
       </div>
     </div>
-
-    <div style="display:flex; justify-content:flex-end; margin-top:12px">
-      <a href="{{ route('compras.crear') }}" class="btn btn-primary" style="font-weight:800; background:#0284c7; border:none; display:inline-flex; align-items:center; gap:6px">
-        <i class="fa-solid fa-plus"></i> Agregar Compra
-      </a>
+    <div class="cmp-filter-actions">
+      <button type="submit" class="cmp-btn cmp-btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Mostrar</button>
+      <a href="{{ route('compras.index') }}" class="cmp-btn"><i class="fa-solid fa-rotate-left"></i> Limpiar</a>
     </div>
   </form>
-</div>
 
-<div class="card" style="border-radius:10px; overflow:visible;">
-  <div class="card-body p-0">
-    {{-- BUSCADOR --}}
-    <div class="cmp-toolbar">
-      <form method="GET" action="{{ route('compras.index') }}" style="display:flex; align-items:center; gap:9px">
-        <input type="hidden" name="desde" value="{{ request('desde') }}">
-        <input type="hidden" name="hasta" value="{{ request('hasta') }}">
-        <input type="hidden" name="sucursal" value="{{ request('sucursal') }}">
-        <input type="hidden" name="estado" value="{{ request('estado') }}">
-        <input type="hidden" name="per_page" value="{{ $perPage }}">
-        <input type="hidden" name="sort" value="{{ $sort }}">
-        <input type="hidden" name="dir" value="{{ $dir }}">
-        <span class="cmp-search-lbl">Buscar:</span>
-        <input type="search" name="q" value="{{ request('q') }}" class="form-control"
-               style="width:280px" placeholder="ID, concepto, documento, proveedor...">
-        <button type="submit" class="btn btn-secondary" title="Buscar">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-      </form>
+  @php
+    $curSort = $sort ?? 'id';
+    $curDir  = $dir ?? 'desc';
+    $sortUrl = function (string $col) use ($curSort, $curDir) {
+        $nextDir = ($curSort === $col && $curDir === 'asc') ? 'desc' : 'asc';
+        return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir]);
+    };
+    $sortIcon = function (string $col) use ($curSort, $curDir) {
+        if ($curSort !== $col) return '<i class="fa-solid fa-sort" style="opacity:0.35"></i>';
+        return $curDir === 'asc'
+            ? '<i class="fa-solid fa-sort-up" style="color:#2563eb"></i>'
+            : '<i class="fa-solid fa-sort-down" style="color:#2563eb"></i>';
+    };
+  @endphp
+
+  <div class="cmp-card">
+    <div class="cmp-card-head">
+      <div class="cmp-card-title"><i class="fa-solid fa-list"></i> Compras registradas</div>
+      <span class="cmp-count">{{ $compras->total() }} {{ $compras->total() === 1 ? 'registro' : 'registros' }}</span>
     </div>
 
-    @php
-      $curSort = $sort ?? 'id';
-      $curDir  = $dir ?? 'desc';
-      $sortUrl = function(string $col) use ($curSort, $curDir) {
-          $nextDir = ($curSort === $col && $curDir === 'asc') ? 'desc' : 'asc';
-          return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir]);
-      };
-      $sortIcon = function(string $col) use ($curSort, $curDir) {
-          if ($curSort !== $col) return '<i class="fa-solid fa-sort" style="opacity:0.35; margin-left:4px"></i>';
-          return $curDir === 'asc'
-              ? '<i class="fa-solid fa-sort-up" style="color:#0284c7; margin-left:4px"></i>'
-              : '<i class="fa-solid fa-sort-down" style="color:#0284c7; margin-left:4px"></i>';
-      };
-    @endphp
-
-    <div style="overflow-x:auto">
-      <table class="table cmp-table" id="comprasTable">
+    <div class="cmp-table-wrap">
+      <table class="cmp-table" id="comprasTable">
         <thead>
           <tr>
-            <th style="width:70px"><a href="{{ $sortUrl('id') }}" style="color:inherit; text-decoration:none; white-space:nowrap">ID {!! $sortIcon('id') !!}</a></th>
-            <th style="width:95px"><a href="{{ $sortUrl('created_at') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Fecha {!! $sortIcon('created_at') !!}</a></th>
-            <th style="width:80px"><a href="{{ $sortUrl('hora') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Hora {!! $sortIcon('hora') !!}</a></th>
-            <th><a href="{{ $sortUrl('usuario') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Registrado por {!! $sortIcon('usuario') !!}</a></th>
+            <th><a href="{{ $sortUrl('id') }}">Comprobante {!! $sortIcon('id') !!}</a></th>
+            <th><a href="{{ $sortUrl('created_at') }}">Fecha {!! $sortIcon('created_at') !!}</a></th>
+            <th><a href="{{ $sortUrl('documento') }}">Documento {!! $sortIcon('documento') !!}</a></th>
             <th>Proveedor</th>
-            <th style="width:110px"><a href="{{ $sortUrl('documento') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Documento {!! $sortIcon('documento') !!}</a></th>
-            <th style="width:105px"><a href="{{ $sortUrl('fecha_documento') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Fecha Doc {!! $sortIcon('fecha_documento') !!}</a></th>
-            <th><a href="{{ $sortUrl('concepto') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Concepto {!! $sortIcon('concepto') !!}</a></th>
-            <th style="text-align:right; width:100px"><a href="{{ $sortUrl('total') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Total {!! $sortIcon('total') !!}</a></th>
-            <th style="width:120px"><a href="{{ $sortUrl('estado') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Estado {!! $sortIcon('estado') !!}</a></th>
-            <th style="text-align:right; width:110px; white-space:nowrap">Acciones <i class="fa-solid fa-sort" style="opacity:0.35; margin-left:4px"></i></th>
+            <th><a href="{{ $sortUrl('concepto') }}">Concepto {!! $sortIcon('concepto') !!}</a></th>
+            <th><a href="{{ $sortUrl('usuario') }}">Registrado por {!! $sortIcon('usuario') !!}</a></th>
+            <th style="text-align:right"><a href="{{ $sortUrl('total') }}">Total {!! $sortIcon('total') !!}</a></th>
+            <th><a href="{{ $sortUrl('estado') }}">Estado {!! $sortIcon('estado') !!}</a></th>
+            <th style="text-align:right">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @forelse($compras as $c)
           @php
             $estadoLabel = $c->estado === 'completada' ? 'Finalizado' : ($c->estado === 'pendiente' ? 'No Transmitido' : 'Anulado');
-            $estadoClass = $c->estado === 'completada' ? 'cmp-badge-finalizado' : ($c->estado === 'pendiente' ? 'cmp-badge-no' : 'cmp-badge-anulado');
+            $estadoClass = $c->estado === 'completada' ? 'cmp-chip-finalizado' : ($c->estado === 'pendiente' ? 'cmp-chip-pendiente' : 'cmp-chip-anulado');
+
+            $tipoRaw   = trim((string) ($c->tipo_documento ?? ''));
+            $tipoCorto = match (mb_strtolower($tipoRaw)) {
+                'credito fiscal', 'comprobante de credito fiscal', 'ccf' => 'CCF',
+                'factura', 'factura electronica', 'factura de consumo' => 'FAC',
+                'comprobante de retencion' => 'CR',
+                'nota de credito' => 'NC',
+                default => $tipoRaw !== '' ? mb_strtoupper(mb_substr($tipoRaw, 0, 6)) : 'DOC',
+            };
+            $docNum   = trim((string) ($c->numero_documento ?? ''));
+            $docLabel = $tipoCorto . ($docNum !== '' ? ' · ' . $docNum : '');
+            $itemsQty = $c->items->count();
+            $udsQty   = (int) $c->items->sum('cantidad');
+            $provDoc  = $c->proveedor->nrc ?? ($c->proveedor->nit ?? null);
           @endphp
           <tr>
-            <td style="font-family:monospace; font-weight:700; color:#0284c7">{{ $c->id }}</td>
-            <td style="white-space:nowrap">{{ $c->created_at->format('d-m-Y') }}</td>
-            <td style="white-space:nowrap; color:#64748b">{{ $c->created_at->format('g:i A') }}</td>
-            <td style="white-space:nowrap">{{ $c->usuario->nombre ?? 'Sistema' }}</td>
-            <td><strong>{{ strtoupper($c->proveedor->nombre ?? 'SIN PROVEEDOR') }}</strong></td>
-            <td style="white-space:nowrap">{{ $c->numero_documento ?: '—' }}</td>
-            <td style="white-space:nowrap">
-              {{ $c->fecha_documento ? \Illuminate\Support\Carbon::parse($c->fecha_documento)->format('Y-m-d') : '—' }}
+            <td>
+              <div class="cmp-code">{{ $c->codigo }}</div>
+              <div class="cmp-row-sub">#{{ $c->id }} · {{ $itemsQty }} {{ $itemsQty === 1 ? 'ítem' : 'ítems' }} · {{ $udsQty }} uds</div>
             </td>
-            <td>{{ $c->concepto }}</td>
-            <td style="text-align:right; white-space:nowrap"><strong>US${{ number_format($c->total, 2) }}</strong></td>
-            <td><span class="cmp-badge {{ $estadoClass }}">{{ $estadoLabel }}</span></td>
-            <td style="text-align:right; white-space:nowrap">
-              <div class="cmp-menu-wrap">
-                <button type="button" class="cmp-menu-btn" onclick="toggleCmpMenu({{ $c->id }}, event)">
-                  Menu <i class="fa-solid fa-caret-down"></i>
-                </button>
-                <div id="cmpMenu-{{ $c->id }}" class="cmp-menu-dropdown">
-                  @if($c->estado === 'pendiente')
-                  <button type="button" class="cmp-menu-item" onclick="retransmitirCompra({{ $c->id }})">
-                    <i class="fa-solid fa-share-nodes" style="width:16px"></i> Retransmitir
+            <td>
+              <div class="cmp-strong">{{ $c->created_at->format('d/m/Y') }}</div>
+              <div class="cmp-row-sub">{{ $c->created_at->format('g:i A') }}</div>
+            </td>
+            <td>
+              <div class="cmp-strong">{{ $docLabel }}</div>
+              <div class="cmp-row-sub">Fecha doc: {{ $c->fecha_documento ? \Illuminate\Support\Carbon::parse($c->fecha_documento)->format('d/m/Y') : '—' }}</div>
+            </td>
+            <td>
+              <div class="cmp-prov">{{ mb_strtoupper($c->proveedor->nombre ?? 'Sin proveedor') }}</div>
+              @if($provDoc)<div class="cmp-row-sub">NRC/NIT: {{ $provDoc }}</div>@endif
+            </td>
+            <td class="cmp-concept">{{ $c->concepto ?: 'COMPRA' }}</td>
+            <td class="cmp-muted">{{ $c->usuario->nombre ?? 'Sistema' }}</td>
+            <td style="text-align:right"><span class="cmp-total">{{ $monSimbolo }}{{ number_format((float) $c->total, 2) }}</span></td>
+            <td><span class="cmp-chip {{ $estadoClass }}">{{ $estadoLabel }}</span></td>
+            <td class="cmp-actions-cell">
+              <div class="cmp-actions">
+                <div class="cmp-menu-wrap">
+                  <button type="button" class="cmp-more" onclick="toggleCmpMenu({{ $c->id }}, event)" title="Más acciones" aria-label="Más acciones">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
                   </button>
-                  @endif
-                  <button type="button" class="cmp-menu-item" onclick='closeAllCmpMenus(); mostrarDetalleCompra(@json($c))'>
-                    <i class="fa-solid fa-eye" style="width:16px"></i> Ver Detalle
-                  </button>
-                  <a href="{{ route('compras.pdf', $c->id) }}" target="_blank" class="cmp-menu-item">
-                    <i class="fa-solid fa-file-pdf" style="width:16px"></i> PDF
-                  </a>
-                  @if($c->estado === 'completada')
-                  <button type="button" class="cmp-menu-item" onclick="anularCompra({{ $c->id }})" style="color:#dc2626">
-                    <i class="fa-solid fa-ban" style="width:16px"></i> Anular
-                  </button>
-                  @endif
+                  <div id="cmpMenu-{{ $c->id }}" class="cmp-menu-dropdown">
+                    <button type="button" class="cmp-menu-item is-primary" onclick="abrirDetalleCompra({{ $c->id }})">
+                      <i class="fa-solid fa-eye" style="width:16px"></i> Ver compra
+                    </button>
+                    <a href="{{ route('compras.pdf', $c->id) }}" target="_blank" rel="noopener" class="cmp-menu-item">
+                      <i class="fa-solid fa-file-pdf" style="width:16px"></i> Imprimir PDF
+                    </a>
+                    @if($c->estado === 'pendiente')
+                    <button type="button" class="cmp-menu-item" onclick="retransmitirCompra({{ $c->id }})">
+                      <i class="fa-solid fa-share-nodes" style="width:16px"></i> Retransmitir
+                    </button>
+                    @endif
+                    @if($c->estado === 'completada')
+                    <button type="button" class="cmp-menu-item is-danger" onclick="anularCompra({{ $c->id }})">
+                      <i class="fa-solid fa-ban" style="width:16px"></i> Anular
+                    </button>
+                    @endif
+                  </div>
                 </div>
               </div>
             </td>
           </tr>
           @empty
           <tr>
-            <td colspan="11" class="cmp-empty">
+            <td colspan="9" class="cmp-empty">
               <i class="fa-solid fa-cart-shopping"></i>
               No hay compras registradas con los filtros seleccionados.
             </td>
@@ -315,245 +350,161 @@ html.dark-mode .cmp-menu-item:hover, body.dark-mode .cmp-menu-item:hover { backg
       </table>
     </div>
 
-    <div class="table-footer">
+    <div class="cmp-pagination table-footer">
       {{ $compras->links() }}
     </div>
   </div>
 </div>
 
-@include('partials.det_modal_styles')
-@php
-  $cmpLogoPath = \App\Models\Configuracion::get('logo_path', '');
-  $cmpNegocio  = \App\Models\Configuracion::get('nombre_negocio', 'Apex Technology');
-@endphp
-
-{{-- MODAL: VER DETALLE DE COMPRA --}}
-<div id="modalDetalleCompra" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCompra()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px">
-  <div class="vta-det-card" style="max-height:92vh;overflow-y:auto">
-    <div class="vta-det-head">
-      <div>
-        <div style="font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span>Comprobante de Compra</span>
-          <span>&middot;</span>
-          <strong id="modalCompraEstado" style="color:#16a34a">Finalizado</strong>
-        </div>
-        <h2 id="modalCompraCodigo" style="margin:4px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.02em">COM-00000</h2>
-        <div style="font-size:12px;color:#64748b">
-          Registro: <span id="modalCompraFecha"></span> &middot; Por: <strong id="modalCompraUsuario">Sistema</strong>
-        </div>
-      </div>
-      <div style="display:flex;align-items:flex-start;gap:12px">
-        <div class="vta-det-logo">
-          @if($cmpLogoPath && file_exists(public_path($cmpLogoPath)))
-            <img src="{{ asset($cmpLogoPath) }}" alt="{{ $cmpNegocio }}">
-          @else
-            <span style="font-weight:800;color:#0f172a;font-size:12px">{{ strtoupper($cmpNegocio) }}</span>
-          @endif
-        </div>
-        <button type="button" onclick="cerrarDetalleCompra()" style="background:transparent;border:none;font-size:20px;color:#64748b;cursor:pointer;line-height:1">&times;</button>
-      </div>
-    </div>
-
-    <div class="vta-det-parties">
-      <div>
-        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Proveedor</div>
-        <div id="modalCompraProveedor" style="font-size:14px;font-weight:800">Sin proveedor</div>
-      </div>
-      <div>
-        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Documento y Fecha</div>
-        <div style="font-size:13px;font-weight:800">Doc: <span id="modalCompraDocumento">—</span></div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:2px">Fecha Doc: <span id="modalCompraFechaDoc">—</span></div>
-      </div>
-    </div>
-
-    <div style="padding:16px 22px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <strong style="font-size:13px"><i class="fa-solid fa-cart-flatbed" style="color:#2563eb;margin-right:6px"></i> Ítems Ingresados al Inventario</strong>
-      </div>
-      <div class="vta-det-table-wrap">
-        <table class="vta-det-table">
-          <thead>
-            <tr>
-              <th>Producto</th>
-              <th style="text-align:center">Cant.</th>
-              <th style="text-align:right">Costo Unit.</th>
-              <th style="text-align:right">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody id="modalCompraItemsBody"></tbody>
-        </table>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end">
-        <div style="width:260px;font-size:12.5px;line-height:1.8">
-          <div style="display:flex;justify-content:space-between">
-            <span style="color:#64748b">Sumas:</span>
-            <strong id="modalCompraSumas">US$0.00</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between">
-            <span style="color:#64748b">IVA:</span>
-            <strong id="modalCompraIva" style="color:#2563eb">US$0.00</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:4px;align-items:center">
-            <strong style="font-size:13px">TOTAL COMPRA:</strong>
-            <strong id="modalCompraTotal" style="font-size:21px;color:#16a34a">US$0.00</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="vta-det-actions">
-      <button type="button" class="vta-det-btn vta-det-btn-blue" onclick="cmpAbrirVisor()">
-        <i class="fa-solid fa-file-pdf"></i> Imprimir Comprobante PDF
-      </button>
-      <a id="modalCompraBtnFicha" href="#" class="vta-det-btn">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Ficha Completa
-      </a>
-      <button type="button" onclick="cerrarDetalleCompra()" class="vta-det-btn vta-det-btn-dark" style="margin-left:auto">
-        Cerrar
-      </button>
-    </div>
-  </div>
+{{-- MODAL: VER COMPROBANTE DE COMPRA --}}
+<div id="modalDetalleCompra" class="cmpd-overlay" onclick="if(event.target===this)cerrarDetalleCompra()" data-base-url="{{ url('/inventario/compras') }}" role="dialog" aria-modal="true" aria-label="Comprobante de compra" aria-hidden="true">
+  <div class="cmpd-modal-wrap" id="modalDetalleCompraBody"></div>
 </div>
-
-{{-- Visor PDF Compra en la misma pantalla --}}
-<div id="cmpVisorOverlay" class="vta-cmp-overlay" onclick="if(event.target===this) cmpCerrarVisor()">
-  <div class="vta-cmp-bar">
-    <div class="vta-cmp-row">
-      <button type="button" class="vta-cmp-btn" onclick="cmpCerrarVisor()"><i class="fa-solid fa-arrow-left"></i> Volver al Detalle</button>
-      <span style="color:#4ade80;font-size:12.5px;font-weight:700"><i class="fa-regular fa-circle-check"></i> Compra &middot; <strong id="cmpVisorCodigo"></strong></span>
-      <button type="button" class="vta-cmp-btn vta-cmp-btn-blue" onclick="document.getElementById('cmpVisorFrame').contentWindow.print()"><i class="fa-solid fa-print"></i> Imprimir / Guardar PDF</button>
-    </div>
-  </div>
-  <iframe id="cmpVisorFrame" class="vta-cmp-frame" src="about:blank" title="PDF Compra"></iframe>
-</div>
+@endsection
 
 @push('scripts')
+@include('compras._detalle_scripts')
 <script>
-function closeAllCmpMenus() {
-  document.querySelectorAll('.cmp-menu-dropdown').forEach(m => m.style.display = 'none');
-}
+  var CMP_BASE_URL = @json(url('/inventario/compras'));
+  var _cmpDetalleReq = 0;
 
-function toggleCmpMenu(id, ev) {
-  if (ev) ev.stopPropagation();
-  const menu = document.getElementById('cmpMenu-' + id);
-  if (!menu) return;
-
-  const wasOpen = menu.style.display === 'block';
-  closeAllCmpMenus();
-  if (wasOpen) return;
-
-  menu.style.display = 'block';
-
-  const rect = ev.currentTarget.getBoundingClientRect();
-  const mw = menu.offsetWidth || 190;
-  const mh = menu.offsetHeight || 170;
-
-  let left = rect.right - mw;
-  if (left < 8) left = 8;
-  if (left + mw > window.innerWidth - 8) left = window.innerWidth - mw - 8;
-
-  let top = rect.bottom + 4;
-  if (window.innerHeight - rect.bottom < mh + 12) {
-    top = rect.top - mh - 4;
-    if (top < 8) top = 8;
+  function closeAllCmpMenus() {
+    document.querySelectorAll('.cmp-menu-dropdown').forEach(function (m) { m.style.display = 'none'; });
   }
 
-  menu.style.left = left + 'px';
-  menu.style.top  = top + 'px';
-}
+  function toggleCmpMenu(id, ev) {
+    if (ev) ev.stopPropagation();
+    var menu = document.getElementById('cmpMenu-' + id);
+    if (!menu) return;
 
-document.addEventListener('click', closeAllCmpMenus);
-window.addEventListener('scroll', closeAllCmpMenus, true);
-window.addEventListener('resize', closeAllCmpMenus);
+    var wasOpen = menu.style.display === 'block';
+    closeAllCmpMenus();
+    if (wasOpen) return;
 
-function anularCompra(id) {
-  if (!confirm('¿Anular esta compra? Se revertirá el stock ingresado.')) return;
-  fetch('{{ url('/inventario/compras') }}/' + id + '/anular', {
-    method: 'PATCH',
-    headers: {
-      'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-      'Accept': 'application/json'
+    menu.style.display = 'block';
+
+    var rect = ev.currentTarget.getBoundingClientRect();
+    var mw = menu.offsetWidth || 190;
+    var mh = menu.offsetHeight || 170;
+
+    var left = rect.right - mw;
+    if (left < 8) left = 8;
+    if (left + mw > window.innerWidth - 8) left = window.innerWidth - mw - 8;
+
+    var top = rect.bottom + 4;
+    if (window.innerHeight - rect.bottom < mh + 12) {
+      top = rect.top - mh - 4;
+      if (top < 8) top = 8;
     }
-  }).then(r => r.json()).then(d => {
-    if (d.ok) location.reload();
-    else alert(d.error || 'No se pudo anular la compra.');
-  }).catch(() => alert('Error de conexión al anular la compra.'));
-}
 
-function retransmitirCompra(id) {
-  if (!confirm('¿Marcar esta compra como transmitida/finalizada?')) return;
-  fetch('{{ url('/inventario/compras') }}/' + id + '/retransmitir', {
-    method: 'PATCH',
-    headers: {
-      'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-      'Accept': 'application/json'
-    }
-  }).then(r => r.json()).then(d => {
-    if (d.ok) location.reload();
-    else alert(d.error || 'No se pudo retransmitir la compra.');
-  }).catch(() => alert('Error de conexión al retransmitir la compra.'));
-}
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  }
 
-let _cmpActual = null;
-function mostrarDetalleCompra(compra) {
-  _cmpActual = compra;
-  const usd = v => 'US$' + parseFloat(v || 0).toFixed(2);
+  document.addEventListener('click', closeAllCmpMenus);
+  window.addEventListener('scroll', closeAllCmpMenus, true);
+  window.addEventListener('resize', closeAllCmpMenus);
 
-  document.getElementById('modalCompraCodigo').textContent = compra.codigo || ('#' + compra.id);
-  document.getElementById('modalCompraProveedor').textContent = (compra.proveedor && compra.proveedor.nombre) ? compra.proveedor.nombre : 'Sin proveedor';
-  document.getElementById('modalCompraDocumento').textContent = compra.numero_documento || '—';
-  document.getElementById('modalCompraFechaDoc').textContent = compra.fecha_documento || '—';
-  document.getElementById('modalCompraFecha').textContent = new Date(compra.created_at).toLocaleString('es-SV');
-  document.getElementById('modalCompraUsuario').textContent = (compra.usuario && compra.usuario.nombre) ? compra.usuario.nombre : 'Sistema';
-
-  let estado = 'Finalizado';
-  if (compra.estado === 'pendiente') estado = 'No Transmitido';
-  if (compra.estado === 'anulada')   estado = 'Anulado';
-  document.getElementById('modalCompraEstado').textContent = estado;
-
-  document.getElementById('modalCompraSumas').textContent = usd(compra.sumas);
-  document.getElementById('modalCompraIva').textContent   = usd(compra.iva);
-  document.getElementById('modalCompraTotal').textContent = usd(compra.total);
-
-  document.getElementById('modalCompraBtnFicha').href = '{{ url('/inventario/compras') }}/' + compra.id;
-
-  const tbody = document.getElementById('modalCompraItemsBody');
-  tbody.innerHTML = '';
-  if (compra.items && compra.items.length) {
-    compra.items.forEach(i => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${i.nombre_producto || (i.producto ? i.producto.nombre : 'Producto')}</strong></td>
-        <td style="text-align:center">${i.cantidad}</td>
-        <td style="text-align:right">US$${parseFloat(i.costo_unitario || i.precio_unitario || 0).toFixed(2)}</td>
-        <td style="text-align:right; font-weight:700; color:#10b981">US$${parseFloat(i.subtotal || 0).toFixed(2)}</td>
-      `;
-      tbody.appendChild(tr);
+  function pedirJson(url, method) {
+    return fetch(url, {
+      method: method,
+      credentials: 'same-origin',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo completar la operación.');
+        return d;
+      });
     });
-  } else {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem; color:#94a3b8">Sin ítems desglosados</td></tr>';
   }
 
-  abrirModalAnimado('modalDetalleCompra');
-}
+  function anularCompra(id) {
+    closeAllCmpMenus();
+    if (!confirm('¿Anular esta compra? Se revertirá el stock ingresado.')) return;
+    pedirJson(CMP_BASE_URL + '/' + id + '/anular', 'PATCH')
+      .then(function () { location.reload(); })
+      .catch(function (err) { alert(err.message || 'No se pudo anular la compra.'); });
+  }
 
-function cmpAbrirVisor() {
-  if (!_cmpActual) return;
-  document.getElementById('cmpVisorCodigo').textContent = _cmpActual.codigo || ('#' + _cmpActual.id);
-  document.getElementById('cmpVisorFrame').src = '{{ url('/inventario/compras') }}/' + _cmpActual.id + '/pdf';
-  document.getElementById('cmpVisorOverlay').classList.add('open');
-}
+  function retransmitirCompra(id) {
+    closeAllCmpMenus();
+    if (!confirm('¿Marcar esta compra como transmitida/finalizada?')) return;
+    pedirJson(CMP_BASE_URL + '/' + id + '/retransmitir', 'PATCH')
+      .then(function () { location.reload(); })
+      .catch(function (err) { alert(err.message || 'No se pudo retransmitir la compra.'); });
+  }
 
-function cmpCerrarVisor() {
-  document.getElementById('cmpVisorOverlay').classList.remove('open');
-  document.getElementById('cmpVisorFrame').src = 'about:blank';
-}
+  function abrirDetalleCompra(id, trigger) {
+    var modal = document.getElementById('modalDetalleCompra');
+    var body = document.getElementById('modalDetalleCompraBody');
+    if (!modal || !body) return;
+    closeAllCmpMenus();
 
-function cerrarDetalleCompra() {
-  cerrarModalAnimado('modalDetalleCompra');
-}
+    if (trigger) trigger.disabled = true;
+    var reqId = ++_cmpDetalleReq;
+    modal.setAttribute('aria-hidden', 'false');
+    body.innerHTML = '<div class="cmpd-loading"><i class="fa-solid fa-spinner fa-spin"></i> Cargando comprobante de compra...</div>';
+    if (typeof abrirModalAnimado === 'function') abrirModalAnimado(modal);
+    else { modal.style.display = 'flex'; modal.classList.add('visible'); }
+
+    fetch(CMP_BASE_URL + '/' + id + '?partial=1', {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (html) {
+      if (reqId !== _cmpDetalleReq) return;
+      body.innerHTML = html;
+      if (window.CmpDetalle) window.CmpDetalle.initAll();
+      modal.scrollTop = 0;
+      // Animación de entrada del comprobante (deslizar desde abajo)
+      var card = body.querySelector('.cmpd-card');
+      if (card) {
+        card.classList.add('cmpd-entering');
+        var quitarEntrada = function () { card.classList.remove('cmpd-entering'); };
+        card.addEventListener('animationend', quitarEntrada, { once: true });
+        setTimeout(quitarEntrada, 600);
+      }
+    }).catch(function (err) {
+      if (reqId !== _cmpDetalleReq) return;
+      console.error(err);
+      body.innerHTML = '<div class="cmpd-loading"><i class="fa-solid fa-triangle-exclamation"></i> No se pudo cargar el comprobante de compra.</div>';
+    }).finally(function () {
+      if (trigger) trigger.disabled = false;
+    });
+  }
+
+  function cerrarDetalleCompra() {
+    var modal = document.getElementById('modalDetalleCompra');
+    if (!modal) return;
+    _cmpDetalleReq++;
+    closeAllCmpMenus();
+    var clear = function () {
+      var body = document.getElementById('modalDetalleCompraBody');
+      if (body) body.innerHTML = '';
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    var card = document.querySelector('#modalDetalleCompraBody .cmpd-card');
+    if (card) card.classList.remove('cmpd-entering');
+    if (typeof cerrarModalAnimado === 'function') {
+      cerrarModalAnimado(modal, clear);
+    } else {
+      modal.classList.remove('visible');
+      modal.style.display = 'none';
+      clear();
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var modal = document.getElementById('modalDetalleCompra');
+      if (modal && modal.style.display === 'flex') cerrarDetalleCompra();
+    }
+  });
 </script>
 @endpush
-
-@endsection
