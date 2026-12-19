@@ -63,6 +63,26 @@ html.dark-mode .cot-card-title, body.dark-mode .cot-card-title { color: #f1f5f9;
 .cot-search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
 html.dark-mode .cot-search-input, body.dark-mode .cot-search-input { background: #12141c; border-color: #334155; color: #ffffff; }
 
+.cot-search-row { display: flex; gap: 10px; align-items: center; }
+.cot-search-row .cot-search-input { flex: 1; min-width: 0; }
+.cot-servicio-toggle {
+  display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px;
+  border: 1px solid #bfdbfe; background: #eff6ff; color: #2563eb; border-radius: 8px;
+  font-size: 0.84rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: .15s;
+}
+.cot-servicio-toggle:hover { background: #dbeafe; }
+.cot-servicio-toggle.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+.cot-servicio-panel {
+  display: grid; grid-template-columns: minmax(200px, 1fr) 90px 130px 150px 120px;
+  gap: 12px; align-items: end;
+  margin-top: 12px; padding: 14px; border: 1px solid #bfdbfe; border-radius: 10px; background: #f8fbff;
+}
+.cot-servicio-panel[hidden] { display: none; }
+@media (max-width: 900px) { .cot-servicio-panel { grid-template-columns: 1fr 1fr; } }
+html.dark-mode .cot-servicio-panel, body.dark-mode .cot-servicio-panel { background: #141822; border-color: #2c3244; }
+html.dark-mode .cot-servicio-toggle, body.dark-mode .cot-servicio-toggle { background: #1a1e29; border-color: #2c3244; color: #93c5fd; }
+html.dark-mode .cot-servicio-toggle.active, body.dark-mode .cot-servicio-toggle.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+
 .cot-dropdown {
   position: absolute; top: 60px; left: 18px; right: 18px;
   background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
@@ -180,10 +200,44 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
         <div class="cot-card" style="overflow:visible">
           <div class="cot-search-wrap">
             <i class="fa-solid fa-magnifying-glass cot-search-icon"></i>
-            <input type="search" id="inputBuscarProd" class="cot-search-input"
-                   placeholder="Buscar producto por nombre, código de barras o SKU..."
-                   autocomplete="off" autofocus>
+            <div class="cot-search-row">
+              <input type="search" id="inputBuscarProd" class="cot-search-input"
+                     placeholder="Buscar producto por nombre, código de barras o SKU..."
+                     autocomplete="off" autofocus>
+              <button type="button" class="cot-servicio-toggle" id="btnServicioLibre"
+                      onclick="toggleServicioLibre()" aria-expanded="false" aria-controls="panelServicioLibre">
+                <i class="fa-solid fa-wrench"></i> Servicio libre
+              </button>
+            </div>
             <div id="dropdownResultados" class="cot-dropdown"></div>
+
+            <div class="cot-servicio-panel" id="panelServicioLibre" hidden>
+              <div>
+                <label class="cot-lbl">Descripción del servicio o ítem bajo pedido</label>
+                <input type="text" id="srvDescripcion" class="form-control" placeholder="Ej: Instalación y configuración en sitio" autocomplete="off">
+              </div>
+              <div>
+                <label class="cot-lbl">Cant.</label>
+                <input type="number" id="srvCantidad" class="form-control" value="1" min="1" step="1">
+              </div>
+              <div>
+                <label class="cot-lbl">Precio ($)</label>
+                <input type="number" id="srvPrecio" class="form-control" placeholder="25.00" min="0" step="0.01">
+              </div>
+              <div>
+                <label class="cot-lbl">Gravado</label>
+                <select id="srvGravado" class="form-control">
+                  <option value="gravado">Gravado</option>
+                  <option value="exento">Exento</option>
+                </select>
+              </div>
+              <div>
+                <button type="button" id="btnAgregarServicio" onclick="agregarServicioLibre()"
+                        style="width:100%; height:38px; font-weight:800; background:#2563eb; border:none; color:#fff; border-radius:6px">
+                  <i class="fa-solid fa-plus"></i> Agregar
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -332,7 +386,7 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
           </div>
           <div class="cot-sum-row">
             <span style="color:#64748b">Venta Exenta</span>
-            <strong>$0.00</strong>
+            <strong id="lblVentaExenta">$0.00</strong>
           </div>
           <div class="cot-sum-row">
             <span style="color:#64748b">IVA (13%)</span>
@@ -379,6 +433,7 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
 @push('scripts')
 <script>
 const carritoCot = {};
+let servicioSeq = 0;
 let searchTimer = null;
 const inputBuscar = document.getElementById('inputBuscarProd');
 const dropdownRes = document.getElementById('dropdownResultados');
@@ -443,6 +498,58 @@ function agregarAlCarrito(prod) {
   renderizarTablaCot();
 }
 
+function agregarServicioLibre() {
+  const descEl = document.getElementById('srvDescripcion');
+  const cantEl = document.getElementById('srvCantidad');
+  const precioEl = document.getElementById('srvPrecio');
+  const gravEl = document.getElementById('srvGravado');
+
+  const nombre = (descEl.value || '').trim();
+  const cantidad = Math.max(1, parseInt(cantEl.value, 10) || 1);
+  const precio = Math.max(0, parseFloat(precioEl.value) || 0);
+  const exento = gravEl.value === 'exento';
+
+  if (!nombre) { alert('Describe el servicio o ítem que deseas cotizar.'); descEl.focus(); return; }
+  if (precio <= 0) { alert('Ingresa un precio mayor a 0 para el servicio.'); precioEl.focus(); return; }
+
+  const key = 'srv-' + (++servicioSeq);
+  carritoCot[key] = {
+    id: null,
+    nombre,
+    sku: 'Servicio libre',
+    stock: 'N/A',
+    precio,
+    desc: 0,
+    cantidad,
+    servicio: true,
+    exento
+  };
+
+  descEl.value = '';
+  cantEl.value = 1;
+  precioEl.value = '';
+  gravEl.value = 'gravado';
+  renderizarTablaCot();
+  descEl.focus();
+}
+
+function toggleServicioLibre(force) {
+  const panel = document.getElementById('panelServicioLibre');
+  const btn = document.getElementById('btnServicioLibre');
+  if (!panel || !btn) return;
+  const abrir = (typeof force === 'boolean') ? force : panel.hidden;
+  panel.hidden = !abrir;
+  btn.classList.toggle('active', abrir);
+  btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if (abrir) document.getElementById('srvDescripcion').focus();
+}
+
+['srvDescripcion', 'srvCantidad', 'srvPrecio'].forEach(id => {
+  document.getElementById(id)?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); agregarServicioLibre(); }
+  });
+});
+
 function cambiarCantidadCot(id, delta) {
   if (!carritoCot[id]) return;
   carritoCot[id].cantidad += delta;
@@ -493,19 +600,20 @@ function renderizarTablaCot() {
       </tr>`;
     document.getElementById('badgeLineas').textContent = '0 líneas · 0 unidades';
     document.getElementById('statItemsUds').textContent = '0 ítems · 0 uds';
-    actualizarTotalesCot(0);
+    actualizarTotalesCot(0, 0);
     return;
   }
 
   let html = '';
   let idx = 1;
   let totalSub = 0;
+  let totalExento = 0;
   let totalUds = 0;
 
   ids.forEach(id => {
     const it = carritoCot[id];
     const sub = Math.max(0, (it.cantidad * it.precio) - it.desc);
-    totalSub += sub;
+    if (it.exento) totalExento += sub; else totalSub += sub;
     totalUds += it.cantidad;
 
     html += `
@@ -513,19 +621,19 @@ function renderizarTablaCot() {
         <td style="color:#64748b; font-weight:700">${idx++}</td>
         <td>
           <strong>${it.nombre}</strong>
-          <div style="font-size:0.72rem; color:#64748b">SKU: ${it.sku}</div>
+          <div style="font-size:0.72rem; color:#64748b">${it.servicio ? ('Servicio libre · ' + (it.exento ? 'Exento' : 'Gravado')) : ('SKU: ' + it.sku)}</div>
         </td>
         <td style="text-align:center"><span class="badge badge-info">${it.stock}</span></td>
         <td style="text-align:center; white-space:nowrap">
-          <button type="button" class="qty-btn" onclick="cambiarCantidadCot(${id}, -1)">-</button>
-          <input type="number" class="qty-input" value="${it.cantidad}" min="1" onchange="setCantidadDirecta(${id}, this.value)">
-          <button type="button" class="qty-btn" onclick="cambiarCantidadCot(${id}, 1)">+</button>
+          <button type="button" class="qty-btn" onclick="cambiarCantidadCot('${id}', -1)">-</button>
+          <input type="number" class="qty-input" value="${it.cantidad}" min="1" onchange="setCantidadDirecta('${id}', this.value)">
+          <button type="button" class="qty-btn" onclick="cambiarCantidadCot('${id}', 1)">+</button>
         </td>
-        <td><input type="number" step="0.01" min="0" class="form-control" style="height:28px; font-size:0.8rem; text-align:right" value="${it.precio.toFixed(2)}" onchange="setPrecioDirecto(${id}, this.value)"></td>
-        <td><input type="number" step="0.01" min="0" class="form-control" style="height:28px; font-size:0.8rem; text-align:right" value="${it.desc.toFixed(2)}" onchange="setDescDirecto(${id}, this.value)"></td>
+        <td><input type="number" step="0.01" min="0" class="form-control" style="height:28px; font-size:0.8rem; text-align:right" value="${it.precio.toFixed(2)}" onchange="setPrecioDirecto('${id}', this.value)"></td>
+        <td><input type="number" step="0.01" min="0" class="form-control" style="height:28px; font-size:0.8rem; text-align:right" value="${it.desc.toFixed(2)}" onchange="setDescDirecto('${id}', this.value)"></td>
         <td style="text-align:right; font-weight:800; color:#10b981">$${sub.toFixed(2)}</td>
         <td style="text-align:center">
-          <button type="button" onclick="eliminarItemCot(${id})" style="background:none; border:none; color:#ef4444; cursor:pointer">
+          <button type="button" onclick="eliminarItemCot('${id}')" style="background:none; border:none; color:#ef4444; cursor:pointer">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </td>
@@ -535,28 +643,37 @@ function renderizarTablaCot() {
   tbody.innerHTML = html;
   document.getElementById('badgeLineas').textContent = `${ids.length} líneas · ${totalUds} unidades`;
   document.getElementById('statItemsUds').textContent = `${ids.length} ítems · ${totalUds} uds`;
-  actualizarTotalesCot(totalSub);
+  actualizarTotalesCot(totalSub, totalExento);
 }
 
-function actualizarTotalesCot(subtotal) {
+function actualizarTotalesCot(subtotalGravado = 0, subtotalExento = 0) {
   const desc = Math.max(0, parseFloat(document.getElementById('inputDescuentoGlobal').value) || 0);
-  const total = Math.max(0, subtotal - desc);
-  const gravado = total > 0 ? (total / 1.13) : 0;
-  const iva = total - gravado;
+  const bruto = subtotalGravado + subtotalExento;
+  const total = Math.max(0, bruto - desc);
+  const factor = bruto > 0 ? (total / bruto) : 0;
+  const gravadoConIva = subtotalGravado * factor;
+  const exento = subtotalExento * factor;
+  const base = gravadoConIva > 0 ? (gravadoConIva / 1.13) : 0;
+  const iva = gravadoConIva - base;
 
-  document.getElementById('lblBaseGravada').textContent = '$' + gravado.toFixed(2);
+  document.getElementById('lblBaseGravada').textContent = '$' + base.toFixed(2);
+  const lblExento = document.getElementById('lblVentaExenta');
+  if (lblExento) lblExento.textContent = '$' + exento.toFixed(2);
   document.getElementById('lblIvaCalculado').textContent = '$' + iva.toFixed(2);
   document.getElementById('lblTotalFinal').textContent = '$' + total.toFixed(2);
 
-  document.getElementById('subtotalInput').value = subtotal.toFixed(2);
+  document.getElementById('subtotalInput').value = bruto.toFixed(2);
   document.getElementById('descuentoInput').value = desc.toFixed(2);
   document.getElementById('totalInput').value = total.toFixed(2);
 }
 
 document.getElementById('inputDescuentoGlobal').addEventListener('input', function() {
-  const ids = Object.keys(carritoCot);
-  const sub = ids.reduce((s, id) => s + Math.max(0, (carritoCot[id].cantidad * carritoCot[id].precio) - carritoCot[id].desc), 0);
-  actualizarTotalesCot(sub);
+  let g = 0, e = 0;
+  Object.values(carritoCot).forEach(it => {
+    const sub = Math.max(0, (it.cantidad * it.precio) - it.desc);
+    if (it.exento) e += sub; else g += sub;
+  });
+  actualizarTotalesCot(g, e);
 });
 
 function setValidezDias(dias, btn) {

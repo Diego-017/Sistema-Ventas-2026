@@ -87,7 +87,7 @@ class CotizacionController extends Controller
             foreach ($items as $item) {
                 CotizacionItem::create([
                     'cotizacion_id'   => $cotizacion->id,
-                    'producto_id'     => $item['producto_id'],
+                    'producto_id'     => $item['producto_id'] ?? null,
                     'nombre_producto' => $item['nombre'],
                     'cantidad'        => (int) $item['cantidad'],
                     'precio_unitario' => (float) $item['precio'],
@@ -170,7 +170,9 @@ class CotizacionController extends Controller
                     'descuento'       => 0,
                     'subtotal'        => $item->subtotal,
                 ]);
-                Producto::where('id', $item->producto_id)->decrement('stock', $item->cantidad);
+                if ($item->producto_id) {
+                    Producto::where('id', $item->producto_id)->decrement('stock', $item->cantidad);
+                }
             }
 
             $cotizacion->update(['estado' => 'convertida']);
