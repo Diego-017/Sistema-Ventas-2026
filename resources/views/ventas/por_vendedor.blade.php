@@ -125,8 +125,8 @@
   .vp-comp-row.is-active { border-color:#7dd3fc; background:#f0f9ff; box-shadow:0 0 0 1px rgba(125,211,252,.3); }
   .vp-avatar {
     width:30px; height:30px; border-radius:50%; background:#e0f2fe; color:#0369a1;
-    display:inline-flex; align-items:center; justify-content:center; font-weight:900; font-size:.78rem;
-    flex-shrink:0;
+    display:inline-flex !important; align-items:center; justify-content:center;
+    font-weight:900; font-size:.78rem; line-height:1; flex-shrink:0; margin-top:0 !important;
   }
   .vp-comp-main { min-width:0; }
   .vp-comp-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -153,9 +153,9 @@
   .vp-ficha { background:#fff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 1px 2px rgba(15,23,42,.04); overflow:hidden; }
   .vp-ficha-body { padding:12px 16px 16px; }
   .vp-ficha-user { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
-  .vp-ficha-user .vp-avatar { width:38px; height:38px; font-size:.95rem; }
-  .vp-ficha-user strong { display:block; font-size:.95rem; color:#0f172a; font-weight:800; line-height:1.2; }
-  .vp-ficha-user span { display:block; font-size:.71rem; color:#94a3b8; font-weight:600; margin-top:2px; }
+  .vp-ficha-user .vp-avatar { width:38px; height:38px; font-size:.95rem; line-height:1; }
+  .vp-ficha-user > div > strong { display:block; font-size:.95rem; color:#0f172a; font-weight:800; line-height:1.2; }
+  .vp-ficha-user > div > span { display:block; font-size:.71rem; color:#94a3b8; font-weight:600; margin-top:2px; }
   .vp-ficha-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:13px; }
   .vp-tag { display:inline-flex; align-items:center; gap:5px; font-size:.66rem; font-weight:800; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px; padding:4px 7px; }
   .vp-tag-matutino { background:#fef3c7; border-color:#fde68a; color:#b45309; }
@@ -210,8 +210,8 @@
   .vp-table .center { text-align:center; }
   .vp-table .right { text-align:right; }
   .vp-seller-cell { display:flex; align-items:center; gap:8px; min-width:170px; }
-  .vp-seller-cell strong { display:block; font-size:.79rem; font-weight:800; color:#0f172a; line-height:1.2; }
-  .vp-seller-cell span { display:block; font-size:.66rem; color:#94a3b8; font-weight:600; margin-top:2px; }
+  .vp-seller-cell > div > strong { display:block; font-size:.79rem; font-weight:800; color:#0f172a; line-height:1.2; }
+  .vp-seller-cell > div > span { display:block; font-size:.66rem; color:#94a3b8; font-weight:600; margin-top:2px; }
   .vp-muted { color:#94a3b8; font-size:.7rem; font-weight:600; white-space:nowrap; }
   .vp-strong { font-weight:900; color:#0f172a; white-space:nowrap; }
   .vp-pos { color:#15803d; font-weight:800; }
@@ -625,7 +625,7 @@
                   data-periodo="{{ $rangoLabel }}"
                   onclick="vpAbrirLiquidacion(this)"
                   {{ $seleccionado['ventas'] > 0 ? '' : 'disabled' }}>
-            <i class="fa-solid fa-money-check-dollar"></i> Aumentar y Liquidar Comisiones
+            <i class="fa-solid fa-money-check-dollar"></i> Liquidar Comisiones
           </button>
         </div>
       @else

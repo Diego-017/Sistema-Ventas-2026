@@ -266,7 +266,7 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
                 </button>
                 <div id="cliMenu-{{ $c->id }}" class="cli-menu-dropdown">
                   <button type="button" class="cli-menu-item" onclick='closeAllCliMenus(); mostrarDetalleCliente(@json($c))'>
-                    <i class="fa-solid fa-address-card" style="width:16px"></i> Ver Ficha
+                    <i class="fa-solid fa-eye" style="width:16px"></i> Ver
                   </button>
                   <a href="{{ route('clientes.show', $c->id) }}" class="cli-menu-item">
                     <i class="fa-solid fa-clock-rotate-left" style="width:16px"></i> Historial y Saldo
@@ -307,6 +307,70 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
 @endphp
 
 {{-- MODAL INLINE: VER FICHA DE CLIENTE EN LA MISMA PANTALLA --}}
+<style>
+  .cli-det-kpis {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    border-bottom:1px solid #e2e8f0; background:#f8fafc;
+  }
+  @media (max-width:720px) { .cli-det-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .cli-det-kpi {
+    padding:12px 18px; border-right:1px solid #e2e8f0;
+  }
+  .cli-det-kpi:last-child { border-right:none; }
+  .cli-det-kpi-lbl { font-size:11.5px; color:#64748b; font-weight:600; margin-bottom:4px; }
+  .cli-det-kpi-val { font-size:18px; font-weight:800; color:#0f172a; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .cli-det-kpi-sub { font-size:11px; color:#64748b; margin-top:3px; }
+  .cli-det-copy {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:24px; height:24px; border-radius:6px; border:1px solid transparent;
+    background:transparent; color:#64748b; cursor:pointer; vertical-align:middle; margin-left:4px;
+    transition:.15s;
+  }
+  .cli-det-copy:hover { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
+  .cli-det-wa {
+    display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:7px;
+    border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11.5px;
+    font-weight:700; text-decoration:none; margin-left:6px; vertical-align:middle;
+  }
+  .cli-det-wa:hover { background:#dcfce7; }
+  .cli-det-addr {
+    padding:14px 22px; font-size:12.5px; color:#475569; border-bottom:1px solid #e2e8f0;
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  }
+  .cli-det-map {
+    display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px;
+    border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:12px; font-weight:700;
+    text-decoration:none; white-space:nowrap; transition:.15s;
+  }
+  .cli-det-map:hover { border-color:#2563eb; color:#2563eb; }
+  .cli-det-recent { padding:14px 22px 6px; }
+  .cli-det-recent-head {
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;
+  }
+  .cli-det-recent-title { font-size:13px; font-weight:800; color:#0f172a; display:inline-flex; align-items:center; gap:7px; }
+  .cli-det-recent-title i { color:#64748b; }
+  .cli-det-ver-todas { font-size:12px; font-weight:700; color:#2563eb; text-decoration:none; }
+  .cli-det-ver-todas:hover { text-decoration:underline; }
+  .cli-det-btn-green {
+    background:#ecfdf5 !important; color:#15803d !important; border-color:#bbf7d0 !important;
+  }
+  .cli-det-btn-green:hover { background:#dcfce7 !important; }
+  .cli-det-st-pagada { color:#16a34a; font-weight:700; }
+  .cli-det-st-pendiente { color:#d97706; font-weight:700; }
+
+  html.dark-mode .cli-det-kpis, body.dark-mode .cli-det-kpis { background:#111827; border-color:#334155; }
+  html.dark-mode .cli-det-kpi, body.dark-mode .cli-det-kpi { border-color:#334155; }
+  html.dark-mode .cli-det-kpi-lbl, body.dark-mode .cli-det-kpi-lbl,
+  html.dark-mode .cli-det-kpi-sub, body.dark-mode .cli-det-kpi-sub { color:#94a3b8; }
+  html.dark-mode .cli-det-kpi-val, body.dark-mode .cli-det-kpi-val { color:#f1f5f9; }
+  html.dark-mode .cli-det-copy:hover, body.dark-mode .cli-det-copy:hover { background:#334155; border-color:#475569; color:#f1f5f9; }
+  html.dark-mode .cli-det-wa, body.dark-mode .cli-det-wa { background:#064e3b; border-color:#065f46; color:#6ee7b7; }
+  html.dark-mode .cli-det-addr, body.dark-mode .cli-det-addr { border-color:#334155; color:#cbd5e1; }
+  html.dark-mode .cli-det-map, body.dark-mode .cli-det-map { background:#0f172a; border-color:#334155; color:#e2e8f0; }
+  html.dark-mode .cli-det-recent-title, body.dark-mode .cli-det-recent-title { color:#f1f5f9; }
+  html.dark-mode .cli-det-btn-green, body.dark-mode .cli-det-btn-green { background:#064e3b !important; border-color:#065f46 !important; color:#6ee7b7 !important; }
+</style>
+
 <div id="modalDetalleCliente" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCliente()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px">
   <div class="vta-det-card" style="max-height:92vh;overflow-y:auto">
     <div class="vta-det-head">
@@ -315,14 +379,16 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
           <span>Ficha de Cliente</span>
           <span>&middot;</span>
           <strong id="modalClienteTipo">Contado</strong>
+          <span>&middot;</span>
+          <span id="modalClienteDocTipo">Consumidor Final</span>
         </div>
         <h2 id="modalClienteNombre" style="margin:4px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.02em">Cliente</h2>
         <div style="font-size:12px;color:#64748b">
-          Comercial: <strong id="modalClienteComercial">—</strong> &middot; NRC: <strong id="modalClienteNrc">—</strong>
+          Comercial: <strong id="modalClienteComercial">—</strong> &middot; NRC: <strong id="modalClienteNrc">No inscrito</strong>
         </div>
       </div>
       <div style="display:flex;align-items:flex-start;gap:12px">
-        <div class="vta-det-logo">
+        <div class="vta-det-logo" style="min-width:120px;padding:8px 12px">
           @if($cliLogoPath && file_exists(public_path($cliLogoPath)))
             <img src="{{ asset($cliLogoPath) }}" alt="{{ $cliNegocio }}">
           @else
@@ -333,33 +399,104 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
       </div>
     </div>
 
-    <div class="vta-det-parties">
-      <div>
-        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Identificación Fiscal</div>
-        <div style="font-size:13px;font-weight:800">DUI / NIT: <span id="modalClienteDoc" style="color:#2563eb">—</span></div>
-        <div style="font-size:12px;color:#64748b;margin-top:4px">Giro: <span id="modalClienteGiro">—</span></div>
+    <div class="cli-det-kpis">
+      <div class="cli-det-kpi">
+        <div class="cli-det-kpi-lbl">Total comprado</div>
+        <div class="cli-det-kpi-val" id="modalKpiTotal">$0.00</div>
+        <div class="cli-det-kpi-sub" id="modalKpiTotalSub">0 ventas &middot; 0 cotiz.</div>
       </div>
-      <div>
-        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:4px">Contacto y Ubicación</div>
-        <div style="font-size:13px;font-weight:800">Tel: <span id="modalClienteTel">—</span></div>
-        <div style="font-size:12px;color:#64748b;margin-top:2px" id="modalClienteEmail">—</div>
+      <div class="cli-det-kpi">
+        <div class="cli-det-kpi-lbl">Saldo pendiente</div>
+        <div class="cli-det-kpi-val" id="modalKpiSaldo" style="color:#d97706">$0.00</div>
+        <div class="cli-det-kpi-sub" id="modalKpiSaldoSub">Sin saldo pendiente</div>
+      </div>
+      <div class="cli-det-kpi">
+        <div class="cli-det-kpi-lbl">Crédito disponible</div>
+        <div class="cli-det-kpi-val" id="modalKpiDisp" style="color:#2563eb">$0.00</div>
+        <div class="cli-det-kpi-sub" id="modalKpiDispSub">Contado</div>
+      </div>
+      <div class="cli-det-kpi">
+        <div class="cli-det-kpi-lbl">Última compra</div>
+        <div class="cli-det-kpi-val" id="modalKpiUltima" style="font-size:16px">Sin compras</div>
+        <div class="cli-det-kpi-sub" id="modalKpiUltimaSub">—</div>
       </div>
     </div>
 
-    <div style="padding:14px 22px;font-size:12.5px;color:#475569">
-      <div><strong>Dirección:</strong> <span id="modalClienteDir">—</span></div>
-      <div style="margin-top:4px"><strong>Departamento / Municipio:</strong> <span id="modalClienteDepto">—</span> / <span id="modalClienteMun">—</span></div>
+    <div class="vta-det-parties">
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:5px">Identificación Fiscal</div>
+        <div style="font-size:13px;font-weight:800">
+          DUI / NIT: <span id="modalClienteDoc" style="color:#2563eb">—</span>
+          <button type="button" class="cli-det-copy" title="Copiar documento" onclick="cliCopyText('modalClienteDoc', this)">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">Giro: <span id="modalClienteGiro">—</span></div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">Reglas: <span id="modalClienteReglas">Régimen estándar</span></div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:5px">Contacto y Envío DTE</div>
+        <div style="font-size:13px;font-weight:800;display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+          <span>Tel: <span id="modalClienteTel">—</span></span>
+          <a id="modalClienteWa" href="#" target="_blank" rel="noopener" class="cli-det-wa" style="display:none">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;display:flex;align-items:center;gap:4px">
+          <span id="modalClienteEmail">—</span>
+          <button type="button" id="modalClienteEmailCopy" class="cli-det-copy" title="Copiar correo" onclick="cliCopyText('modalClienteEmail', this)" style="display:none">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">Envío automático DTE: <strong id="modalClienteDte">Sin correo</strong></div>
+      </div>
+    </div>
+
+    <div class="cli-det-addr">
+      <div>
+        <div><strong>Dirección:</strong> <span id="modalClienteDir">—</span></div>
+        <div style="margin-top:4px"><strong>Departamento / Municipio:</strong> <span id="modalClienteDepto">—</span> / <span id="modalClienteMun">—</span></div>
+      </div>
+      <a id="modalClienteMapa" href="#" target="_blank" rel="noopener" class="cli-det-map">
+        <i class="fa-solid fa-location-dot"></i> Ver mapa
+      </a>
+    </div>
+
+    <div class="cli-det-recent">
+      <div class="cli-det-recent-head">
+        <span class="cli-det-recent-title"><i class="fa-regular fa-clock"></i> Últimas compras</span>
+        <a id="modalClienteVerTodas" href="#" class="cli-det-ver-todas">Ver todas (0)</a>
+      </div>
+      <div class="vta-det-table-wrap">
+        <table class="vta-det-table">
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Fecha</th>
+              <th>Pago</th>
+              <th>Estado</th>
+              <th class="r">Total</th>
+            </tr>
+          </thead>
+          <tbody id="modalClienteComprasBody">
+            <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:16px">Sin compras registradas.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="vta-det-actions">
       <a id="modalClienteBtnFicha" href="#" class="vta-det-btn vta-det-btn-blue">
-        <i class="fa-solid fa-chart-line"></i> Ver Historial y Saldo
+        <i class="fa-solid fa-file-invoice-dollar"></i> Ver Historial y Saldo
       </a>
       <a id="modalClienteBtnPdf" href="#" target="_blank" class="vta-det-btn">
         <i class="fa-solid fa-file-pdf"></i> Estado de Cuenta PDF
       </a>
       <a id="modalClienteBtnEditar" href="#" class="vta-det-btn">
         <i class="fa-solid fa-pen"></i> Editar Ficha
+      </a>
+      <a id="modalClienteBtnVender" href="#" class="vta-det-btn cli-det-btn-green">
+        <i class="fa-solid fa-cart-plus"></i> Vender
       </a>
       <button type="button" onclick="cerrarDetalleCliente()" class="vta-det-btn vta-det-btn-dark" style="margin-left:auto">Cerrar</button>
     </div>
@@ -397,24 +534,119 @@ function toggleCliMenu(id, ev) {
 }
 document.addEventListener('click', closeAllCliMenus);
 
+function cliCopyText(elId, btn) {
+  const txt = (document.getElementById(elId)?.textContent || '').trim();
+  if (!txt || txt === '—') return;
+  navigator.clipboard?.writeText(txt).then(() => {
+    const icon = btn.querySelector('i');
+    if (icon) {
+      const prev = icon.className;
+      icon.className = 'fa-solid fa-check';
+      btn.style.color = '#16a34a';
+      setTimeout(() => { icon.className = prev; btn.style.color = ''; }, 1300);
+    }
+  });
+}
+
+function cliFmtMoney(n) {
+  return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function mostrarDetalleCliente(c) {
-  document.getElementById('modalClienteNombre').textContent = c.nombre;
+  document.getElementById('modalClienteNombre').textContent = c.nombre || 'Cliente';
   document.getElementById('modalClienteComercial').textContent = c.nombre_comercial || '—';
   document.getElementById('modalClienteTipo').innerHTML = c.tipo === 'credito'
-    ? '<span style="color:#f59e0b"><i class="fa-solid fa-credit-card"></i> Crédito</span>'
+    ? '<span style="color:#2563eb"><i class="fa-solid fa-credit-card"></i> Crédito</span>'
     : '<span style="color:#10b981"><i class="fa-solid fa-money-bill-wave"></i> Contado</span>';
+  document.getElementById('modalClienteDocTipo').textContent = c.facturar_con || (c.nrc ? 'Contribuyente' : 'Consumidor Final');
   document.getElementById('modalClienteDoc').textContent = c.dui || c.nit || c.documento || '—';
-  document.getElementById('modalClienteNrc').textContent = c.nrc || '—';
-  document.getElementById('modalClienteTel').textContent = c.telefono || '—';
-  document.getElementById('modalClienteEmail').textContent = c.email || '—';
+  document.getElementById('modalClienteNrc').textContent = c.nrc || 'No inscrito';
   document.getElementById('modalClienteGiro').textContent = c.giro || '—';
-  document.getElementById('modalClienteDir').textContent = c.direccion || '—';
-  document.getElementById('modalClienteDepto').textContent = c.departamento || '—';
-  document.getElementById('modalClienteMun').textContent = c.municipio || '—';
+
+  const reglas = [];
+  if (c.retiene_iva) reglas.push('Retiene IVA');
+  if (c.retiene_renta) reglas.push('Retiene Renta');
+  if (c.aplica_percepcion) reglas.push('Percepción');
+  document.getElementById('modalClienteReglas').textContent = reglas.length ? reglas.join(' · ') : 'Régimen estándar';
+
+  const tel = c.telefono || '';
+  document.getElementById('modalClienteTel').textContent = tel || '—';
+  const waBtn = document.getElementById('modalClienteWa');
+  const digits = tel.replace(/\D/g, '');
+  if (digits.length >= 8) {
+    const waNum = digits.length === 8 ? '503' + digits : digits;
+    waBtn.href = 'https://wa.me/' + waNum;
+    waBtn.style.display = 'inline-flex';
+  } else {
+    waBtn.style.display = 'none';
+  }
+
+  const email = c.email || '';
+  document.getElementById('modalClienteEmail').textContent = email || '—';
+  document.getElementById('modalClienteEmailCopy').style.display = email ? 'inline-flex' : 'none';
+  document.getElementById('modalClienteDte').textContent = email ? 'Activado' : 'Sin correo';
+
+  const dir = c.direccion || '';
+  const depto = c.departamento || '';
+  const mun = c.municipio || '';
+  document.getElementById('modalClienteDir').textContent = dir || '—';
+  document.getElementById('modalClienteDepto').textContent = depto || '—';
+  document.getElementById('modalClienteMun').textContent = mun || '—';
+  const mapQuery = [dir, mun, depto, 'El Salvador'].filter(Boolean).join(', ');
+  const mapBtn = document.getElementById('modalClienteMapa');
+  mapBtn.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery);
+
+  // KPIs reales
+  const vCount = Number(c.ventas_count || 0);
+  const cCount = Number(c.cotiz_count || 0);
+  document.getElementById('modalKpiTotal').textContent = cliFmtMoney(c.total_comprado || 0);
+  document.getElementById('modalKpiTotalSub').textContent = `${vCount} ${vCount === 1 ? 'venta' : 'ventas'} · ${cCount} cotiz.`;
+
+  const saldoPend = Number(c.saldo_pendiente || 0);
+  const saldoEl = document.getElementById('modalKpiSaldo');
+  saldoEl.textContent = cliFmtMoney(saldoPend);
+  saldoEl.style.color = saldoPend > 0 ? '#d97706' : '#16a34a';
+  document.getElementById('modalKpiSaldoSub').textContent = saldoPend > 0 ? 'Con crédito activo' : 'Sin saldo pendiente';
+
+  const lim = Number(c.limite_credito || 0);
+  const dias = Number(c.dias_credito || 0);
+  const disp = Number(c.credito_disponible || 0);
+  document.getElementById('modalKpiDisp').textContent = cliFmtMoney(disp);
+  document.getElementById('modalKpiDispSub').textContent = (c.tipo === 'credito' && lim > 0)
+    ? `Cupo ${cliFmtMoney(lim)} · ${dias}d`
+    : 'Contado';
+
+  const ultFecha = c.ultima_compra ? String(c.ultima_compra).slice(0, 10) : '';
+  document.getElementById('modalKpiUltima').textContent = ultFecha || 'Sin compras';
+  document.getElementById('modalKpiUltimaSub').textContent = c.ultima_venta_doc
+    ? `${c.ultima_venta_doc} · ${cliFmtMoney(c.ultima_venta_total || 0)}`
+    : '—';
+
+  // Últimas compras
+  document.getElementById('modalClienteVerTodas').textContent = `Ver todas (${vCount})`;
+  document.getElementById('modalClienteVerTodas').href = `/clientes/${c.id}`;
+
+  const tbody = document.getElementById('modalClienteComprasBody');
+  const compras = Array.isArray(c.ultimas_compras) ? c.ultimas_compras : [];
+  if (compras.length) {
+    tbody.innerHTML = compras.map(v => {
+      const stCls = v.estado === 'Pendiente' ? 'cli-det-st-pendiente' : 'cli-det-st-pagada';
+      return `<tr>
+        <td><a href="/ventas/${v.id}" style="color:#2563eb;font-weight:700;text-decoration:none">${v.codigo || '—'}</a></td>
+        <td>${v.fecha || '—'}</td>
+        <td>${v.pago || 'Efectivo'}</td>
+        <td class="${stCls}">${v.estado || 'Pagada'}</td>
+        <td class="r" style="font-weight:700">${cliFmtMoney(v.total)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:16px">Sin compras registradas.</td></tr>';
+  }
 
   document.getElementById('modalClienteBtnFicha').href = `/clientes/${c.id}`;
   document.getElementById('modalClienteBtnPdf').href = `/clientes/${c.id}/estado-cuenta-pdf`;
   document.getElementById('modalClienteBtnEditar').href = `/clientes/${c.id}/editar`;
+  document.getElementById('modalClienteBtnVender').href = `/ventas/nueva?cliente_id=${c.id}`;
 
   abrirModalAnimado('modalDetalleCliente');
 }

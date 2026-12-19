@@ -81,6 +81,61 @@ class ClienteController extends Controller
 
         $clientes = $query->paginate($perPage)->withQueryString();
 
+        $ids = $clientes->pluck('id')->all();
+        if (!empty($ids)) {
+            $ventasStats = Venta::whereIn('cliente_id', $ids)
+                ->where('estado', 'completada')
+                ->select('cliente_id', DB::raw('COUNT(*) as cnt'), DB::raw('COALESCE(SUM(total),0) as total'))
+                ->groupBy('cliente_id')
+                ->get()
+                ->keyBy('cliente_id');
+
+            $cotizStats = Cotizacion::whereIn('cliente_id', $ids)
+                ->select('cliente_id', DB::raw('COUNT(*) as cnt'))
+                ->groupBy('cliente_id')
+                ->pluck('cnt', 'cliente_id');
+
+            $saldos = Credito::whereIn('cliente_id', $ids)
+                ->whereIn('estado', ['pendiente', 'vencido'])
+                ->select('cliente_id', DB::raw('COALESCE(SUM(saldo),0) as saldo'))
+                ->groupBy('cliente_id')
+                ->pluck('saldo', 'cliente_id');
+
+            $ultimasVentas = Venta::with('credito:id,venta_id,estado')
+                ->whereIn('cliente_id', $ids)
+                ->where('estado', 'completada')
+                ->latest('created_at')
+                ->get(['id', 'cliente_id', 'codigo', 'metodo_pago', 'total', 'created_at'])
+                ->groupBy('cliente_id');
+
+            foreach ($clientes->getCollection() as $c) {
+                $st = $ventasStats->get($c->id);
+                $saldoPend = round((float) ($saldos[$c->id] ?? 0), 2);
+                $lim = (float) ($c->limite_credito ?? 0);
+                $recientes = ($ultimasVentas->get($c->id) ?? collect())->take(3)->values();
+                $primera = $recientes->first();
+
+                $c->setAttribute('ventas_count', (int) ($st->cnt ?? 0));
+                $c->setAttribute('total_comprado', round((float) ($st->total ?? 0), 2));
+                $c->setAttribute('cotiz_count', (int) ($cotizStats[$c->id] ?? 0));
+                $c->setAttribute('saldo_pendiente', $saldoPend);
+                $c->setAttribute('credito_disponible', ($c->tipo === 'credito' && $lim > 0) ? round(max(0, $lim - $saldoPend), 2) : 0.0);
+                $c->setAttribute('ultima_venta_doc', $primera?->codigo);
+                $c->setAttribute('ultima_venta_total', $primera ? round((float) $primera->total, 2) : null);
+                $c->setAttribute('ultimas_compras', $recientes->map(function ($v) {
+                    $pend = $v->credito && in_array($v->credito->estado, ['pendiente', 'vencido'], true);
+                    return [
+                        'id'          => $v->id,
+                        'codigo'      => $v->codigo,
+                        'fecha'       => optional($v->created_at)->format('Y-m-d'),
+                        'pago'        => ucfirst((string) ($v->metodo_pago ?: 'Efectivo')),
+                        'estado'      => $pend ? 'Pendiente' : 'Pagada',
+                        'total'       => round((float) $v->total, 2),
+                    ];
+                })->all());
+            }
+        }
+
         $departamentos = Cliente::whereNotNull('departamento')
             ->where('departamento', '<>', '')
             ->distinct()
