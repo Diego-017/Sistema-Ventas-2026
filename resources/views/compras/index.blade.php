@@ -279,6 +279,8 @@
             $tipoCorto = match (mb_strtolower($tipoRaw)) {
                 'credito fiscal', 'comprobante de credito fiscal', 'ccf' => 'CCF',
                 'factura', 'factura electronica', 'factura de consumo' => 'FAC',
+                'nota de remision', 'remision' => 'NR',
+                'sin documento', 'sin doc' => 'SD',
                 'comprobante de retencion' => 'CR',
                 'nota de credito' => 'NC',
                 default => $tipoRaw !== '' ? mb_strtoupper(mb_substr($tipoRaw, 0, 6)) : 'DOC',
@@ -500,6 +502,11 @@
     }
   }
 
+  @if (session('success'))
+    <script>
+      try { localStorage.removeItem('digitalspos_compra_borrador_v1'); } catch (e) {}
+    </script>
+  @endif
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       var modal = document.getElementById('modalDetalleCompra');

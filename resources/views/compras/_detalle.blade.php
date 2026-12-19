@@ -19,6 +19,8 @@
   $cmpTipoCorto = match (mb_strtolower($cmpTipoRaw)) {
       'credito fiscal', 'comprobante de credito fiscal', 'ccf' => 'CCF',
       'factura', 'factura electronica', 'factura de consumo' => 'FAC',
+      'nota de remision', 'remision' => 'NR',
+      'sin documento', 'sin doc' => 'SD',
       'comprobante de retencion' => 'CR',
       'nota de credito' => 'NC',
       default => $cmpTipoRaw !== '' ? mb_strtoupper(mb_substr($cmpTipoRaw, 0, 6)) : 'DOC',
@@ -38,9 +40,15 @@
   $cmpFechaCompra = $compra->fecha_documento
       ? \Illuminate\Support\Carbon::parse($compra->fecha_documento)->format('Y-m-d')
       : ($compra->created_at ? $compra->created_at->format('Y-m-d') : '—');
-  $cmpFechaIngreso = $compra->created_at
-      ? $compra->created_at->format('d/m/Y') . ' · ' . $compra->created_at->format('g:i A')
-      : '—';
+  $cmpFechaIngreso = $compra->fecha_ingreso
+      ? \Illuminate\Support\Carbon::parse($compra->fecha_ingreso)->format('d/m/Y')
+      : ($compra->created_at ? $compra->created_at->format('d/m/Y') . ' · ' . $compra->created_at->format('g:i A') : '—');
+  $cmpModoDoc       = ($compra->modo_documento ?? 'fisico') === 'dte' ? 'DTE' : 'Físico';
+  $cmpCodigoGen     = trim((string) ($compra->codigo_generacion ?? ''));
+  $cmpOrdenCompra   = trim((string) ($compra->orden_compra ?? ''));
+  $cmpRecibe        = trim((string) ($compra->recibe_bodega ?? ''));
+  $cmpAdjuntoPath   = trim((string) ($compra->adjunto ?? ''));
+  $cmpAdjuntoUrl    = ($cmpAdjuntoPath !== '' && file_exists(public_path($cmpAdjuntoPath))) ? asset($cmpAdjuntoPath) : null;
 
   $cmpSucursal = trim((string) ($compra->usuario->sucursal ?? '')) ?: 'Sucursal Central';
   $cmpBodega   = trim((string) ($compra->bodega ?? '')) ?: (\App\Models\Lote::where('compra_id', $compra->id)->value('bodega') ?: 'Bodega Principal');
@@ -508,6 +516,9 @@
         <div class="cmpd-foot-info">
           <div class="cmpd-info-line"><span>Bodega destino:</span> <strong>{{ $cmpDestino }}</strong></div>
           <div class="cmpd-info-line"><span>Notas:</span> {{ $cmpNotas }}</div>
+          @if($cmpAdjuntoUrl)
+            <div class="cmpd-info-line"><span>Factura adjunta:</span> <a href="{{ $cmpAdjuntoUrl }}" target="_blank" rel="noopener">{{ basename($cmpAdjuntoPath) }}</a></div>
+          @endif
           <p class="cmpd-note">Los subtotales por línea muestran costo neto sin IVA; el impuesto se detalla en el resumen derecho.</p>
         </div>
         <div class="cmpd-totals">
@@ -580,6 +591,31 @@
           <span class="cmpd-lbl">Vencimiento / Plazo</span>
           <span class="cmpd-val">{{ $cmpPlazo }}</span>
         </div>
+      </div>
+
+      <div class="cmpd-grid" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--cmpd-border)">
+        <div class="cmpd-field">
+          <span class="cmpd-lbl">Tipo de comprobante</span>
+          <span class="cmpd-val">{{ $cmpModoDoc }}@if($cmpModoDoc === 'DTE' && $cmpCodigoGen) · {{ $cmpCodigoGen }}@endif</span>
+        </div>
+        @if($cmpOrdenCompra !== '')
+          <div class="cmpd-field">
+            <span class="cmpd-lbl">Orden de Compra (OC)</span>
+            <span class="cmpd-val">{{ $cmpOrdenCompra }}</span>
+          </div>
+        @endif
+        @if($cmpRecibe !== '')
+          <div class="cmpd-field">
+            <span class="cmpd-lbl">Recibe en bodega</span>
+            <span class="cmpd-val">{{ $cmpRecibe }}</span>
+          </div>
+        @endif
+        @if($cmpAdjuntoUrl)
+          <div class="cmpd-field">
+            <span class="cmpd-lbl">Factura adjunta</span>
+            <span class="cmpd-val"><a href="{{ $cmpAdjuntoUrl }}" target="_blank" rel="noopener">Abrir archivo adjunto</a></span>
+          </div>
+        @endif
       </div>
 
       <div class="cmpd-obs">

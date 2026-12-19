@@ -6,9 +6,14 @@ class Compra extends Model
 {
     protected $table    = 'compras';
     protected $fillable = [
-        'codigo', 'concepto', 'tipo_documento', 'numero_documento', 'fecha_documento',
-        'condicion_pago', 'bodega', 'sumas', 'iva', 'percepcion', 'retencion',
-        'proveedor_id', 'usuario_id', 'total', 'estado', 'notas'
+        'codigo', 'concepto', 'tipo_documento', 'modo_documento', 'numero_documento', 'codigo_generacion',
+        'fecha_documento', 'fecha_ingreso', 'condicion_pago', 'orden_compra', 'recibe_bodega', 'bodega',
+        'sumas', 'iva', 'percepcion', 'retencion',
+        'proveedor_id', 'usuario_id', 'total', 'total_factura', 'estado', 'notas', 'adjunto',
+    ];
+    protected $casts = [
+        'fecha_ingreso' => 'date',
+        'total_factura' => 'float',
     ];
     const UPDATED_AT    = null;
 

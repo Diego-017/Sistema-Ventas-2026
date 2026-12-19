@@ -135,88 +135,140 @@ class CompraController extends Controller
             return back()->with('error', 'Agrega al menos un producto a la entrada.');
         }
 
-        $compraId = null;
-        DB::transaction(function () use ($request, $items, &$compraId) {
-            $tipoDoc    = $request->input('tipo_documento', 'Credito Fiscal');
-            $sumas      = round(collect($items)->sum('subtotal'), 2);
-            $iva        = ($tipoDoc === 'Credito Fiscal') ? round($sumas * 0.13, 2) : 0;
-            $percepcion = round((float) $request->input('percepcion', 0), 2);
-            $retencion  = round((float) $request->input('retencion', 0), 2);
-            $total      = max(0, round($sumas + $iva + $percepcion - $retencion, 2));
-            $bodega     = trim((string) $request->input('bodega', '')) ?: 'Bodega Principal';
-
-            $compra = Compra::create([
-                'codigo'           => 'COM-' . strtoupper(uniqid()),
-                'concepto'         => $request->input('concepto', 'COMPRA'),
-                'tipo_documento'   => $tipoDoc,
-                'numero_documento' => $request->input('numero_documento'),
-                'fecha_documento'  => $request->input('fecha_documento') ?: today()->toDateString(),
-                'condicion_pago'   => $request->input('condicion_pago', 'Contado'),
-                'bodega'           => $bodega,
-                'sumas'            => $sumas,
-                'iva'              => $iva,
-                'percepcion'       => $percepcion,
-                'retencion'        => $retencion,
-                'proveedor_id'     => $request->input('proveedor_id') ?: null,
-                'usuario_id'       => $this->userId(),
-                'total'            => $total,
-                'estado'           => 'completada',
-                'notas'            => $request->input('notas'),
+        if ($request->hasFile('adjunto')) {
+            $request->validate([
+                'adjunto' => 'file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            ], [
+                'adjunto.mimes' => 'El adjunto debe ser un archivo PDF o una imagen (JPG, PNG o WEBP).',
+                'adjunto.max'   => 'El adjunto no puede superar los 10 MB.',
             ]);
+        }
 
-            foreach ($items as $item) {
-                $cantidad   = max(1, (int) ($item['cantidad'] ?? 1));
-                $costo      = (float) ($item['costo'] ?? $item['precio'] ?? 0);
-                $costoIva   = (float) ($item['costo_iva'] ?? round($costo * 1.13, 4));
-                $margen     = (float) ($item['margen'] ?? 0);
-                $pVenta     = (float) ($item['precio_venta'] ?? 0);
-                $subtotal   = (float) ($item['subtotal'] ?? ($costo * $cantidad));
-                $loteNum    = !empty($item['lote']) ? trim($item['lote']) : null;
-                $venc       = !empty($item['vencimiento']) ? $item['vencimiento'] : null;
+        $adjunto = null;
+        if ($request->hasFile('adjunto')) {
+            $file = $request->file('adjunto');
+            $dir  = public_path('uploads/compras');
+            if (!is_dir($dir)) @mkdir($dir, 0755, true);
+            $ext  = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+            $name = 'compra-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+            try {
+                $file->move($dir, $name);
+                $adjunto = 'uploads/compras/' . $name;
+            } catch (\Throwable $e) {
+                report($e);
+                $adjunto = null;
+            }
+        }
 
-                CompraItem::create([
-                    'compra_id'       => $compra->id,
-                    'producto_id'     => $item['producto_id'],
-                    'nombre_producto' => $item['nombre'],
-                    'cantidad'        => $cantidad,
-                    'presentacion'    => $item['presentacion'] ?? 'Unidad',
-                    'precio_unitario' => $costo,
-                    'costo_iva'       => $costoIva,
-                    'margen'          => $margen,
-                    'precio_venta'    => $pVenta,
-                    'subtotal'        => $subtotal,
-                    'lote'            => $loteNum,
-                    'vencimiento'     => $venc,
-                    'verificado'      => 1,
+        $compraId = null;
+        try {
+            DB::transaction(function () use ($request, $items, &$compraId, $adjunto) {
+                $modoDoc    = $request->input('modo_documento') === 'dte' ? 'dte' : 'fisico';
+                $tipoDoc    = $request->input('tipo_documento', 'Credito Fiscal');
+                $sumas      = round(collect($items)->sum('subtotal'), 2);
+                $iva        = in_array($tipoDoc, ['Credito Fiscal', 'Factura'], true) ? round($sumas * 0.13, 2) : 0;
+                $percepcion = round((float) $request->input('percepcion', 0), 2);
+                $retencion  = round((float) $request->input('retencion', 0), 2);
+                $total      = max(0, round($sumas + $iva + $percepcion - $retencion, 2));
+                $bodega     = trim((string) $request->input('bodega', '')) ?: 'Bodega Principal';
+                $modoCostos = $request->input('actualizar_costo', 'ultimo');
+                if (!in_array($modoCostos, ['ultimo', 'promedio', 'no'], true)) $modoCostos = 'ultimo';
+                $totalFactura = $request->filled('total_factura') ? round((float) $request->input('total_factura'), 2) : null;
+                if ($totalFactura !== null && $totalFactura <= 0) $totalFactura = null;
+
+                $compra = Compra::create([
+                    'codigo'            => 'COM-' . strtoupper(uniqid()),
+                    'concepto'          => $request->input('concepto', 'COMPRA'),
+                    'tipo_documento'    => $tipoDoc,
+                    'modo_documento'    => $modoDoc,
+                    'numero_documento'  => trim((string) $request->input('numero_documento', '')) ?: null,
+                    'codigo_generacion' => $modoDoc === 'dte' ? (trim((string) $request->input('codigo_generacion', '')) ?: null) : null,
+                    'fecha_documento'   => $request->input('fecha_documento') ?: today()->toDateString(),
+                    'fecha_ingreso'     => $request->input('fecha_ingreso') ?: today()->toDateString(),
+                    'condicion_pago'    => $request->input('condicion_pago', 'Contado'),
+                    'orden_compra'      => trim((string) $request->input('orden_compra', '')) ?: null,
+                    'recibe_bodega'     => trim((string) $request->input('recibe_bodega', '')) ?: null,
+                    'bodega'            => $bodega,
+                    'sumas'             => $sumas,
+                    'iva'               => $iva,
+                    'percepcion'        => $percepcion,
+                    'retencion'         => $retencion,
+                    'proveedor_id'      => $request->input('proveedor_id') ?: null,
+                    'usuario_id'        => $this->userId(),
+                    'total'             => $total,
+                    'total_factura'     => $totalFactura,
+                    'estado'            => 'completada',
+                    'notas'             => $request->input('notas'),
+                    'adjunto'           => $adjunto,
                 ]);
 
-                // Actualizar stock, precio_compra y precio_venta (si se ajustó)
-                $updateData = [
-                    'stock'         => DB::raw('stock + ' . $cantidad),
-                    'precio_compra' => $costo,
-                ];
-                if ($pVenta > 0) {
-                    $updateData['precio_venta'] = $pVenta;
-                }
-                Producto::where('id', $item['producto_id'])->update($updateData);
+                foreach ($items as $item) {
+                    $cantidad   = max(1, (int) ($item['cantidad'] ?? 1));
+                    $costo      = (float) ($item['costo'] ?? $item['precio'] ?? 0);
+                    $costoIva   = (float) ($item['costo_iva'] ?? round($costo * 1.13, 4));
+                    $margen     = (float) ($item['margen'] ?? 0);
+                    $pVenta     = (float) ($item['precio_venta'] ?? 0);
+                    $subtotal   = (float) ($item['subtotal'] ?? ($costo * $cantidad));
+                    $loteNum    = !empty($item['lote']) ? trim($item['lote']) : null;
+                    $venc       = !empty($item['vencimiento']) ? $item['vencimiento'] : null;
 
-                // Registrar lote si se especificó número de lote o vencimiento
-                if ($loteNum || $venc) {
-                    Lote::create([
-                        'producto_id'       => $item['producto_id'],
-                        'compra_id'         => $compra->id,
-                        'numero_lote'       => $loteNum ?: ('LOT-' . $compra->id . '-' . $item['producto_id']),
-                        'bodega'            => $bodega,
-                        'cantidad_inicial'  => $cantidad,
-                        'cantidad_actual'   => $cantidad,
-                        'costo_unitario'    => $costo,
-                        'fecha_vencimiento' => $venc,
+                    CompraItem::create([
+                        'compra_id'       => $compra->id,
+                        'producto_id'     => $item['producto_id'],
+                        'nombre_producto' => $item['nombre'],
+                        'cantidad'        => $cantidad,
+                        'presentacion'    => $item['presentacion'] ?? 'Unidad',
+                        'precio_unitario' => $costo,
+                        'costo_iva'       => $costoIva,
+                        'margen'          => $margen,
+                        'precio_venta'    => $pVenta,
+                        'subtotal'        => $subtotal,
+                        'lote'            => $loteNum,
+                        'vencimiento'     => $venc,
+                        'verificado'      => 1,
                     ]);
-                }
-            }
 
-            $compraId = $compra->id;
-        });
+                    // Actualizar stock, costo (según modo elegido) y precio_venta (si se ajustó)
+                    $updateData = ['stock' => DB::raw('stock + ' . $cantidad)];
+                    if ($modoCostos === 'ultimo') {
+                        $updateData['precio_compra'] = $costo;
+                    } elseif ($modoCostos === 'promedio') {
+                        $prodActual = DB::table('productos')->where('id', $item['producto_id'])->first(['stock', 'precio_compra']);
+                        $stockPrev  = (int) ($prodActual->stock ?? 0);
+                        $costoPrev  = (float) ($prodActual->precio_compra ?? 0);
+                        $totalUnds  = $stockPrev + $cantidad;
+                        $updateData['precio_compra'] = $totalUnds > 0
+                            ? round((($stockPrev * $costoPrev) + ($cantidad * $costo)) / $totalUnds, 2)
+                            : $costo;
+                    }
+                    if ($pVenta > 0) {
+                        $updateData['precio_venta'] = $pVenta;
+                    }
+                    Producto::where('id', $item['producto_id'])->update($updateData);
+
+                    // Registrar lote si se especificó número de lote o vencimiento
+                    if ($loteNum || $venc) {
+                        Lote::create([
+                            'producto_id'       => $item['producto_id'],
+                            'compra_id'         => $compra->id,
+                            'numero_lote'       => $loteNum ?: ('LOT-' . $compra->id . '-' . $item['producto_id']),
+                            'bodega'            => $bodega,
+                            'cantidad_inicial'  => $cantidad,
+                            'cantidad_actual'   => $cantidad,
+                            'costo_unitario'    => $costo,
+                            'fecha_vencimiento' => $venc,
+                        ]);
+                    }
+                }
+
+                $compraId = $compra->id;
+            });
+        } catch (\Throwable $e) {
+            if ($adjunto && is_file(public_path($adjunto))) {
+                @unlink(public_path($adjunto));
+            }
+            throw $e;
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['ok' => true, 'id' => $compraId]);
