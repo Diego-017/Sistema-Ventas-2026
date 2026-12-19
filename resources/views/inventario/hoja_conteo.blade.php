@@ -184,11 +184,6 @@
 <div class="hc-head">
   <div>
     <h1 class="hc-title">Hoja de Conteo de Inventario</h1>
-    <div class="hc-sub">
-      {{ now()->format('d/m/Y') }}
-      · Responsable: {{ session('user.nombre', 'Administrador') }}
-      · {{ $bodega }}
-    </div>
   </div>
 
   <div class="hc-head-actions">

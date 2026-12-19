@@ -98,7 +98,6 @@ html.dark-mode .prv-doc, body.dark-mode .prv-doc { color: #cbd5e1; }
     <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-truck-field"></i> Proveedores
     </h1>
-    <p class="page-sub" style="margin-top:4px">Directorio de proveedores, datos fiscales y última compra</p>
   </div>
   <div style="font-size:0.9rem; color:#64748b; align-self:center">
     <a href="{{ route('dashboard') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>

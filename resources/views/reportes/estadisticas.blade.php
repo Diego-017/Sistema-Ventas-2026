@@ -5,7 +5,6 @@
 <div class="page-header" style="margin-bottom: 22px">
   <div>
     <h1 style="color: #38bdf8; font-size: 1.75rem; font-weight: 800; margin:0"><i class="fa-solid fa-chart-pie"></i> Análisis y Estadísticas</h1>
-    <p class="page-sub" style="color: #94a3b8; margin-top:4px">Visualización gráfica avanzada, métricas de rendimiento y tendencias comerciales</p>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
     <a href="{{ route('reportes.imprimir') }}" target="_blank" class="btn btn-primary" style="font-size:0.82rem; font-weight:700; padding:6px 12px; border-radius:8px; text-decoration:none">

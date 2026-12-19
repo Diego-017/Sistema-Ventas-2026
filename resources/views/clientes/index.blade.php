@@ -110,7 +110,6 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
     <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-users"></i> Clientes
     </h1>
-    <p class="page-sub" style="margin-top:4px">Directorio de clientes, datos fiscales y última compra</p>
   </div>
   <div style="font-size:0.9rem; color:#64748b; align-self:center">
     <a href="{{ route('dashboard') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>

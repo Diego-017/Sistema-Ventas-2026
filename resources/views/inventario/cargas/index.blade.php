@@ -304,7 +304,6 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
         <span class="ci-title-ico"><i class="fa-solid fa-boxes-packing"></i></span>
         Cargas de Inventario
       </h1>
-      <p class="ci-sub">Registra y controla los ingresos de inventario por compras, remisiones, traslados o inventario inicial.</p>
     </div>
     <div class="ci-head-actions">
       <a href="{{ route('inventario.cargas.exportar', $parametrosBase + (request('estado') ? ['estado' => request('estado')] : [])) }}" class="ci-btn ci-btn-ghost">

@@ -151,7 +151,6 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
   <div class="cot-header">
     <div>
       <h1 class="cot-title">Nueva Cotización</h1>
-      <div class="cot-sub">Presupuesto comercial · Control de stock en vivo, descuentos por línea, vigencia y conversión a POS</div>
     </div>
     <div class="cot-nav-pills">
       <span class="cot-pill-btn active"><i class="fa-solid fa-plus"></i> Nueva Cotización</span>

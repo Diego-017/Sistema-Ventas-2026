@@ -7,9 +7,6 @@
     <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0; display:flex; align-items:center; gap:10px">
       <i class="fa-solid fa-folder-open" style="color:#eab308"></i> Contenido del Sistema
     </h1>
-    <p class="page-sub" style="color:#94a3b8; margin-top:4px">
-      Métricas y catálogos globales registrados en la plataforma
-    </p>
   </div>
   <div style="display:flex; gap:10px">
     <a href="{{ route('dashboard') }}" class="btn btn-secondary" style="font-weight:700">

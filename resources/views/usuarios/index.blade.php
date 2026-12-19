@@ -290,7 +290,6 @@ html.dark-mode .um-perm{background:#101c2f}
       <div class="um-head-icon"><i class="fa-solid fa-user-gear"></i></div>
       <div>
         <h1>Gestión de Usuarios y Permisos</h1>
-        <p>Control de accesos, roles operativos, cajas asignadas, topes de descuento y PIN rápido POS.</p>
       </div>
     </div>
     <div class="um-head-actions">
@@ -547,7 +546,6 @@ html.dark-mode .um-perm{background:#101c2f}
     <div class="um-modal-head">
       <div>
         <h2 id="umModalTitulo">Registrar Nuevo Usuario</h2>
-        <p id="umModalSub">Configura credenciales, rol operativo, caja asignada y permisos granulares.</p>
       </div>
       <button type="button" class="um-modal-x" onclick="umCerrar('umModalUsuario')" aria-label="Cerrar">&times;</button>
     </div>
@@ -858,7 +856,6 @@ html.dark-mode .um-perm{background:#101c2f}
     document.getElementById('umFormMethod').disabled = true;
     document.getElementById('umFormModal').value = id ? 'editar:' + id : 'crear';
     document.getElementById('umModalTitulo').textContent = id ? 'Editar perfil: ' + ((porId[id] || {}).nombre || 'Usuario') : 'Registrar Nuevo Usuario';
-    document.getElementById('umModalSub').textContent = 'Configura credenciales, rol operativo, caja asignada y permisos granulares.';
     document.getElementById('umSubmit').textContent = id ? 'Guardar Cambios' : 'Crear Usuario';
     document.getElementById('umPin').value = '';
     document.getElementById('umPin').placeholder = '••••';

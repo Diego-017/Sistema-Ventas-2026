@@ -28,7 +28,6 @@
       <span class="ca-title-icon"><i class="fa-solid {{ $titleIcon ?? 'fa-cash-register' }}"></i></span>
       <div>
         <h1 class="ca-title">{{ $title ?? 'Corte de Caja y Control de Turno' }}</h1>
-        <p class="ca-subtitle">{{ $subtitle ?? 'Consulta tu apertura vigente, realiza cortes de caja (Caja, X, Z), movimientos y consulta el historial.' }}</p>
       </div>
     </div>
   </div>

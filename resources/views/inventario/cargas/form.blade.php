@@ -228,13 +228,6 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
         {{ $tituloPagina }}
         <span class="cf-code-pill">{{ $codigoVisible }}</span>
       </h1>
-      <p class="cf-sub">
-        @if($esEdicion)
-          Actualiza los datos del borrador. El stock no se modifica hasta que apliques la carga.
-        @else
-          Ingresa productos al inventario. Puedes guardar como borrador o aplicar la carga al stock de inmediato.
-        @endif
-      </p>
     </div>
     <div class="cf-head-actions">
       <a href="{{ route('inventario.cargas.index') }}" class="cf-btn cf-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Volver al listado</a>
@@ -247,7 +240,6 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
       <div class="cf-card-head">
         <div>
           <h2><i class="fa-solid fa-clipboard-list"></i> Datos de la Carga</h2>
-          <p>Completa la información general y agrega los productos que ingresan al inventario.</p>
         </div>
         <div class="cf-mode-switch" id="modoSwitch" role="group" aria-label="Modo de costos">
           <button type="button" class="cf-mode-btn" data-modo="con_iva">

@@ -5,7 +5,6 @@
 <div class="page-header">
   <div>
     <h1><i class="fa-solid fa-coins"></i> Gestión de Caja</h1>
-    <p class="page-sub">Control de apertura, cierre y movimientos del día</p>
   </div>
   <a href="{{ route('caja.historial') }}" class="btn btn-light"><i class="fa-solid fa-clipboard-list"></i> Historial de Cortes</a>
 </div>

@@ -5,7 +5,6 @@
 <div class="page-header">
   <div>
     <h1><i class="fa-solid fa-chart-line"></i> Reporte de Kardex</h1>
-    <p class="page-sub">Selecciona un producto y un rango de fechas para ver sus movimientos de inventario</p>
   </div>
   <a href="{{ route('reportes.index') }}" class="btn btn-secondary">← Reportes</a>
 </div>

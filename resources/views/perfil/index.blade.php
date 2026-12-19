@@ -157,7 +157,6 @@
       <div class="pf-head-icon"><i class="fa-regular fa-user"></i></div>
       <div>
         <h1>Mi Perfil y Estación de Trabajo</h1>
-        <p>Firma digital DTE, estado de turno, estación POS, metas personales y accesos directos.</p>
       </div>
     </div>
     <div class="pf-head-actions">

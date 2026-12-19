@@ -340,7 +340,6 @@
 <div class="vp-head">
   <div>
     <h1 class="vp-title">Ventas por Vendedor</h1>
-    <p class="vp-sub">Control de ventas, comisiones y metas por vendedor · {{ $periodoTitulo }}</p>
   </div>
   <div class="vp-head-actions">
     <a href="{{ route('ventas.vendedor.csv', request()->query()) }}" class="vp-btn">
@@ -761,7 +760,6 @@
     <div class="vp-receipts-head">
       <div>
         <h2>Comprobantes en el corte de {{ $seleccionado['nombre'] }}</h2>
-        <p>Últimas ventas registradas en el período seleccionado.</p>
       </div>
       <span>Auditoría del corte · {{ now()->format('H:i') }}</span>
     </div>

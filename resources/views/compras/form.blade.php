@@ -247,7 +247,6 @@ html.dark-mode .compra-total-row, body.dark-mode .compra-total-row { border-colo
   <div class="compra-header">
     <div>
       <h1 class="compra-title"><i class="fa-solid fa-cart-flatbed" style="color:#2563eb; margin-right:6px"></i> Nueva Compra / Entrada de Inventario</h1>
-      <div class="compra-sub">Ingresa mercancía por presentación, calcula costo con IVA, ajusta margen de venta y asigna lote</div>
     </div>
     <div style="display:flex; gap:8px">
       <a href="{{ route('compras.index') }}" class="btn btn-dark" style="font-weight:700">

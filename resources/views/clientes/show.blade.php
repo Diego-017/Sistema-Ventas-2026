@@ -137,15 +137,6 @@
   <header class="cl-head">
     <div>
       <h1>{{ $cliente->nombre }}</h1>
-      <div class="cl-head-sub">
-        <span>{{ $cliente->nombre_comercial ?: ($cliente->giro ?: 'Cliente General') }}</span>
-        <span>&middot;</span>
-        <span>{{ $cliente->nrc ? 'Contribuyente' : 'Consumidor Final' }}</span>
-        <span>&middot;</span>
-        <span>Condición: {{ $cliente->tipo === 'credito' ? 'Crédito (' . ((int)($cliente->dias_credito ?: 15)) . ' días)' : 'Contado' }}</span>
-        <span>&middot;</span>
-        <strong style="color:{{ $cliente->activo ? '#16a34a' : '#dc2626' }}">{{ $cliente->activo ? 'Activo' : 'Inactivo' }}</strong>
-      </div>
     </div>
     <div class="cl-head-actions">
       <a href="{{ route('clientes.index') }}" class="cl-btn"><i class="fa-solid fa-arrow-left"></i> Volver al Directorio</a>

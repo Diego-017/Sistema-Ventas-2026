@@ -182,7 +182,6 @@ html.dark-mode .cli-check-tile strong, body.dark-mode .cli-check-tile strong { c
   <div class="cli-header">
     <div>
       <h1 class="cli-title">{{ $cliente ? 'Editar Cliente' : 'Nuevo Cliente' }}</h1>
-      <div class="cli-sub">Directorio comercial · Documentos tributarios DTE, tarifas y líneas de crédito</div>
     </div>
     <div class="cli-nav-pills">
       <a href="{{ route('clientes.index') }}" class="cli-pill-btn">

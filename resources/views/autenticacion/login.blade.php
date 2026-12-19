@@ -14,11 +14,9 @@
       <div class="auth-brand-logo">
         <img src="{{ $logoUrl }}" alt="Logo de {{ $negocio }}">
       </div>
-      <p class="auth-brand-sub">Sistema de Punto de Venta</p>
     @else
       <div class="auth-brand-fallback"><i class="fa-solid fa-store"></i></div>
       <div class="auth-brand-name">{{ $negocio }}</div>
-      <p class="auth-brand-sub">Sistema de Punto de Venta</p>
     @endif
   </div>
 

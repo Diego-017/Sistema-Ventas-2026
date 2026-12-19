@@ -213,7 +213,6 @@
   <div class="imp-head">
     <div>
       <h1 class="imp-title">Administrar Impresoras y Periféricos</h1>
-      <p class="imp-sub">Gestión de equipos térmicos ESC/POS (58mm/80mm), impresoras de facturación Carta, ruteo por comprobante y pulso de gaveta.</p>
     </div>
     <div class="imp-head-actions">
       <button type="button" class="imp-btn" id="btnVerificarConexiones" onclick="impVerificarConexiones()">

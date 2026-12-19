@@ -260,12 +260,6 @@
 <div class="vc-head">
   <div>
     <h1 class="vc-title">Control de Vencimientos</h1>
-    <div class="vc-sub">
-      {{ now()->format('d/m/Y') }}
-      · Responsable: {{ session('user.nombre', 'Administrador') }}
-      · {{ $filtros['bodega'] !== '' ? $filtros['bodega'] : 'Todas las bodegas' }}
-      · {{ $resumen['total'] }} lotes en control
-    </div>
   </div>
 
   <div class="vc-head-actions">

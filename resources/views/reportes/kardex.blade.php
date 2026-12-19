@@ -298,7 +298,6 @@
 <div class="kx-head">
   <div>
     <h1 class="kx-title">Reporte de Kardex</h1>
-    <p class="kx-sub">Control físico y valorado del inventario · {{ $periodoLabel }}</p>
   </div>
   <div class="kx-head-actions">
     <a href="{{ route('reportes.index') }}" class="kx-btn"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
@@ -687,7 +686,6 @@
   <div class="kx-table-head">
     <div>
       <h2>Libro Auxiliar de Kardex</h2>
-      <p>Detalle cronológico de entradas, salidas y saldos valorizados.</p>
     </div>
     <div class="kx-table-tools">
       <span class="kx-chip"><i class="fa-solid fa-list-ol"></i> {{ $num($kpis['movimientos']) }} filas</span>

@@ -7,9 +7,6 @@
     <h1 style="color: #38bdf8; font-size: 1.6rem; font-weight: 800; margin:0">
       {!! $categoria ? '<i class="fa-solid fa-pen"></i> Editar Categoría' : '<i class="fa-solid fa-plus"></i> Registrar Nueva Categoría' !!}
     </h1>
-    <p class="page-sub" style="color: #94a3b8; margin-top:4px">
-      {{ $categoria ? 'Modifica la ficha técnica, márgenes y configuración de la categoría' : 'Crea una nueva clasificación completa para organizar los productos' }}
-    </p>
   </div>
   <div>
     <a href="{{ route('categorias.index') }}" class="btn btn-secondary" style="font-weight:700">

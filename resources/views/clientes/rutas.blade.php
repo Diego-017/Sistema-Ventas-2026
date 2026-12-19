@@ -300,7 +300,6 @@ body.dark-mode .rt-wrap .rt-hoja-body, html.dark-mode .rt-wrap .rt-hoja-body { b
         <span class="rt-title-icon"><i class="fa-solid fa-route"></i></span>
         <div>
           <h1 class="rt-title">Administrar Rutas de Reparto</h1>
-          <p class="rt-sub">Organiza zonas de cobertura, asigna responsables y vehículos, ordena paradas de clientes e imprime hojas de ruta.</p>
         </div>
       </div>
     </div>

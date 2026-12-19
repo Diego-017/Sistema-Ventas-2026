@@ -4,7 +4,6 @@
 @section('content')
 <div class="page-header" style="margin-bottom: 20px;">
   <h1 style="margin: 0; font-size: 1.8rem; font-weight: 800; color: #1e293b;">⚖️ Cuadraturas y Arqueos de Caja</h1>
-  <p style="color: #64748b; font-size: 0.9rem; margin-top: 4px;">Conciliación entre ventas del sistema, dinero en efectivo contado y vouchers POS bancarios.</p>
 </div>
 
 <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 25px;">

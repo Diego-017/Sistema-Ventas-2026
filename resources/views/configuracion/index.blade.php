@@ -167,7 +167,6 @@
       <div class="cfg-head-icon"><i class="fa-solid fa-gear"></i></div>
       <div>
         <h1>Configuración del Negocio</h1>
-        <p>Centro maestro de marca blanca, logo PDF, reglas POS/pagos, cuentas bancarias, auditoría de cajas, sucursales y folios DTE.</p>
       </div>
     </div>
     <div class="cfg-head-actions">

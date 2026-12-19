@@ -235,7 +235,6 @@
       <span class="rs-head-icon"><i class="fa-solid fa-chart-column"></i></span>
       <div>
         <h1 class="rs-title">Reportes y Estadísticas</h1>
-        <p class="rs-sub">Centro unificado de ingresos, márgenes, flujo mensual y rendimiento de inventario.</p>
       </div>
     </div>
     <div class="rs-actions">

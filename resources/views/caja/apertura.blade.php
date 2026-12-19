@@ -9,7 +9,6 @@
       <span class="corte-main-icon" style="color:#10b981; font-size:1.8rem"><i class="fa-solid fa-lock-open"></i></span>
       <div>
         <h1 class="corte-main-title" style="font-size:1.6rem; font-weight:800; margin:0">Apertura de Caja y Turno</h1>
-        <p style="color:#94a3b8; font-size:0.88rem; margin-top:3px">Habilite la caja registradora especificando sucursal, turno y fondo inicial</p>
       </div>
     </div>
     <div class="corte-breadcrumb" style="font-size:0.85rem">

@@ -99,7 +99,6 @@ html.dark-mode .cgr-name, body.dark-mode .cgr-name { color: #f1f5f9; }
     <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-tags"></i> Categorías de Productos
     </h1>
-    <p class="page-sub" style="margin-top:4px">Familias y departamentos para clasificar tu inventario</p>
   </div>
   <div style="font-size:0.9rem; color:#64748b; align-self:center">
     <a href="{{ route('dashboard') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>

@@ -5,7 +5,6 @@
 <div class="page-header" style="margin-bottom: 20px">
   <div>
     <h1 style="color: #ef4444; font-size: 1.6rem; font-weight: 800; margin:0"><i class="fa-solid fa-triangle-exclamation"></i> Confirmar Eliminación de Subcategoría</h1>
-    <p class="page-sub" style="color: #94a3b8; margin-top:4px">Verifica los productos asociados antes de eliminar</p>
   </div>
   <div>
     <a href="{{ route('subcategorias.index') }}" class="btn btn-light" style="font-weight:700">← Cancelar y Volver</a>

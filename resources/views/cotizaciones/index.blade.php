@@ -115,7 +115,6 @@ html.dark-mode .cot-menu-item:hover, body.dark-mode .cot-menu-item:hover { backg
     <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-file-lines"></i> Administrar Cotizaciones
     </h1>
-    <p class="page-sub" style="color:#94a3b8; margin-top:4px">Listado de presupuestos y propuestas comerciales emitidas a clientes</p>
   </div>
 </div>
 

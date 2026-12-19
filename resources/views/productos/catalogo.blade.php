@@ -86,7 +86,6 @@
 <div class="page-header" style="margin-bottom:16px">
   <div>
     <h1><i class="fa-solid fa-images"></i> Catálogo de Productos</h1>
-    <p class="page-sub" style="margin-top:4px">Imágenes, descripción, stock y fechas de tus productos registrados</p>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap">
     <a href="{{ route('productos.catalogo.pdf', request()->query()) }}" target="_blank" class="btn btn-secondary"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</a>

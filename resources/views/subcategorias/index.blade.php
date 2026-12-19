@@ -111,7 +111,6 @@ html.dark-mode .sgr-parent, body.dark-mode .sgr-parent { background: #0c4a6e; co
     <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-folder-tree"></i> Subcategorías de Productos
     </h1>
-    <p class="page-sub" style="margin-top:4px">Subclasificación específica agrupada por categoría principal</p>
   </div>
   <div style="font-size:0.9rem; color:#64748b; align-self:center">
     <a href="{{ route('dashboard') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>

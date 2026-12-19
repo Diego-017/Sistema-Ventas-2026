@@ -243,7 +243,6 @@
 <div class="mg-head">
   <div>
     <h1 class="mg-title">Tabla de Márgenes y Rentabilidad</h1>
-    <p class="mg-sub">Análisis neto por SKU (costo vs PVP), control fiscal de IVA, utilidad potencial en inventario y ajuste directo de precios.</p>
   </div>
 
   <div class="mg-head-actions">

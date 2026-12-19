@@ -124,7 +124,6 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
     <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-cart-shopping"></i> Productos
     </h1>
-    <p class="page-sub" style="margin-top:4px">Inventario, precios, proveedores y estado de tus productos</p>
   </div>
   <div style="font-size:0.9rem; color:#64748b; align-self:center">
     <a href="{{ url('/') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>

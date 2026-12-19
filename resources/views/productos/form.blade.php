@@ -209,7 +209,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
     <div class="prod-header">
       <div>
         <h1 class="prod-title">{{ $producto ? 'Editar Producto' : 'Nuevo Producto' }}</h1>
-        <div class="prod-sub">Registro de catálogo · Precios con cálculo de margen, IVA, presentaciones y stock inicial</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap">
         <a href="{{ route('productos.index') }}" class="btn btn-light" style="font-weight:700">
