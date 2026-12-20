@@ -4,29 +4,19 @@
 @section('content')
 <style>
 .cot-page { padding: 6px 0 30px; }
-.cot-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.cot-title { font-size: 1.55rem; font-weight: 800; margin: 0; color: #0f172a; }
-.cot-sub { font-size: 0.85rem; color: #64748b; margin-top: 2px; }
-html.dark-mode .cot-title, body.dark-mode .cot-title { color: #f8fafc; }
-
-.cot-nav-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cot-nav-pills { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cot-pill-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+  height: 34px; padding: 0 14px; border-radius: var(--radius, 6px); font-size: 0.82rem; font-weight: 800;
   border: 1px solid #e2e8f0; background: #ffffff; color: #334155;
   text-decoration: none !important; cursor: pointer; transition: .15s;
 }
-.cot-pill-btn:hover { background: #f8fafc; color: #0f172a; }
-.cot-pill-btn.active { background: #0f172a; color: #ffffff !important; border-color: #0f172a; }
+.cot-pill-btn:hover { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+.cot-pill-btn.active, .cot-pill-btn.active:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
 html.dark-mode .cot-pill-btn, body.dark-mode .cot-pill-btn { background: #1a1e29; border-color: #2c3244; color: #cbd5e1; }
-html.dark-mode .cot-pill-btn.active, body.dark-mode .cot-pill-btn.active { background: #2563eb; border-color: #2563eb; color: #ffffff !important; }
+html.dark-mode .cot-pill-btn:hover, body.dark-mode .cot-pill-btn:hover { background: #242938; border-color: #334155; color: #f1f5f9; }
+html.dark-mode .cot-pill-btn.active, html.dark-mode .cot-pill-btn.active:hover,
+body.dark-mode .cot-pill-btn.active, body.dark-mode .cot-pill-btn.active:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
 
 .cot-layout {
   display: grid;
@@ -39,7 +29,7 @@ html.dark-mode .cot-pill-btn.active, body.dark-mode .cot-pill-btn.active { backg
 .cot-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 10px;
   margin-bottom: 18px;
   box-shadow: 0 1px 3px rgba(15,23,42,0.04);
 }
@@ -51,6 +41,7 @@ html.dark-mode .cot-card, body.dark-mode .cot-card { background: #1a1e29; border
 }
 html.dark-mode .cot-card-head, body.dark-mode .cot-card-head { border-color: #2c3244; }
 .cot-card-title { font-size: 0.96rem; font-weight: 800; margin: 0; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+.cot-card-title i { color: #0284c7; }
 html.dark-mode .cot-card-title, body.dark-mode .cot-card-title { color: #f1f5f9; }
 
 .cot-search-wrap { position: relative; padding: 14px 18px; }
@@ -60,28 +51,28 @@ html.dark-mode .cot-card-title, body.dark-mode .cot-card-title { color: #f1f5f9;
   border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; outline: none;
   background: #ffffff; color: #0f172a;
 }
-.cot-search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+.cot-search-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.14); }
 html.dark-mode .cot-search-input, body.dark-mode .cot-search-input { background: #12141c; border-color: #334155; color: #ffffff; }
 
 .cot-search-row { display: flex; gap: 10px; align-items: center; }
 .cot-search-row .cot-search-input { flex: 1; min-width: 0; }
 .cot-servicio-toggle {
   display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px;
-  border: 1px solid #bfdbfe; background: #eff6ff; color: #2563eb; border-radius: 8px;
-  font-size: 0.84rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: .15s;
+  border: 1px solid #bae6fd; background: #f0f9ff; color: #0284c7; border-radius: 8px;
+  font-size: 0.84rem; font-weight: 800; white-space: nowrap; cursor: pointer; transition: .15s;
 }
-.cot-servicio-toggle:hover { background: #dbeafe; }
-.cot-servicio-toggle.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+.cot-servicio-toggle:hover { background: #e0f2fe; border-color: #7dd3fc; }
+.cot-servicio-toggle.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
 .cot-servicio-panel {
   display: grid; grid-template-columns: minmax(200px, 1fr) 90px 130px 150px 120px;
   gap: 12px; align-items: end;
-  margin-top: 12px; padding: 14px; border: 1px solid #bfdbfe; border-radius: 10px; background: #f8fbff;
+  margin-top: 12px; padding: 14px; border: 1px solid #bae6fd; border-radius: 10px; background: #f8fbff;
 }
 .cot-servicio-panel[hidden] { display: none; }
 @media (max-width: 900px) { .cot-servicio-panel { grid-template-columns: 1fr 1fr; } }
 html.dark-mode .cot-servicio-panel, body.dark-mode .cot-servicio-panel { background: #141822; border-color: #2c3244; }
-html.dark-mode .cot-servicio-toggle, body.dark-mode .cot-servicio-toggle { background: #1a1e29; border-color: #2c3244; color: #93c5fd; }
-html.dark-mode .cot-servicio-toggle.active, body.dark-mode .cot-servicio-toggle.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+html.dark-mode .cot-servicio-toggle, body.dark-mode .cot-servicio-toggle { background: #1a1e29; border-color: #2c3244; color: #38bdf8; }
+html.dark-mode .cot-servicio-toggle.active, body.dark-mode .cot-servicio-toggle.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
 
 .cot-dropdown {
   position: absolute; top: 60px; left: 18px; right: 18px;
@@ -98,12 +89,15 @@ html.dark-mode .cot-drop-item, body.dark-mode .cot-drop-item { border-color: #28
 .cot-drop-item:hover { background: #f8fafc; }
 html.dark-mode .cot-drop-item:hover, body.dark-mode .cot-drop-item:hover { background: #202534; }
 
-.cot-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.cot-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
 .cot-table thead th {
-  background: #0f172a; color: #f8fafc; font-weight: 700;
-  padding: 10px 12px; text-align: left; font-size: 0.78rem;
+  background: #f8f9fc; color: #858796; font-weight: 700; letter-spacing: .05em;
+  padding: 10px 12px; text-align: left; font-size: 0.74rem; text-transform: uppercase;
+  border-bottom: 2px solid #e2e8f0; white-space: nowrap;
 }
-.cot-table tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.cot-table tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f3f8; vertical-align: middle; color: #0f172a; }
+.cot-table tbody tr:last-child td { border-bottom: none; }
+html.dark-mode .cot-table thead th, body.dark-mode .cot-table thead th { background: #202534; color: #94a3b8; border-color: #2c3244; }
 html.dark-mode .cot-table tbody td, body.dark-mode .cot-table tbody td { border-color: #282d3c; color: #f1f5f9; }
 
 .freq-grid {
@@ -139,13 +133,13 @@ html.dark-mode .cot-lbl, body.dark-mode .cot-lbl { color: #cbd5e1; }
   border: 1px solid #cbd5e1; background: #f8fafc; color: #475569;
   font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; cursor: pointer;
 }
-.days-pill.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+.days-pill.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
 
 .note-chip {
   border: 1px solid #cbd5e1; background: #f8fafc; color: #475569;
   font-size: 0.74rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; cursor: pointer;
 }
-.note-chip:hover { border-color: #2563eb; color: #2563eb; }
+.note-chip:hover { border-color: #7dd3fc; color: #0284c7; background: #f0f9ff; }
 html.dark-mode .note-chip, body.dark-mode .note-chip { background: #141822; border-color: #334155; color: #cbd5e1; }
 
 .cot-seg-group {
@@ -157,8 +151,24 @@ html.dark-mode .cot-seg-group, body.dark-mode .cot-seg-group { background: #1214
   border: none; background: transparent; padding: 6px 8px; border-radius: 6px;
   font-size: 0.78rem; font-weight: 700; color: #64748b; cursor: pointer;
 }
-.cot-seg-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { background: #2563eb; color: #ffffff; }
+.cot-seg-btn.active { background: #0284c7; color: #ffffff; box-shadow: 0 1px 2px rgba(2,132,199,0.25); }
+html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { background: #0284c7; color: #ffffff; }
+
+.cot-btn-main { background: #0284c7; border: none; color: #ffffff; transition: .15s; }
+.cot-btn-main:hover:not(:disabled) { background: #0369a1; color: #ffffff; }
+.cot-btn-main:disabled { opacity: .7; }
+.cot-total { color: #10b981; }
+.cot-iva { color: #0284c7; }
+html.dark-mode .cot-iva, body.dark-mode .cot-iva { color: #38bdf8; }
+.cot-link, .cot-link-btn { color: #0284c7; }
+.cot-link:hover, .cot-link-btn:hover { color: #0369a1; }
+html.dark-mode .cot-link, html.dark-mode .cot-link-btn,
+body.dark-mode .cot-link, body.dark-mode .cot-link-btn { color: #38bdf8; }
+
+.cot-btn-soft { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; transition: .15s; }
+.cot-btn-soft:hover:not(:disabled) { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+html.dark-mode .cot-btn-soft, body.dark-mode .cot-btn-soft { background: #0c2433; border-color: #1e4e6e; color: #7dd3fc; }
+html.dark-mode .cot-btn-soft:hover:not(:disabled), body.dark-mode .cot-btn-soft:hover:not(:disabled) { background: #0e2c3f; border-color: #0369a1; color: #bae6fd; }
 
 .cot-sum-row {
   display: flex; justify-content: space-between; align-items: center;
@@ -168,9 +178,11 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
 
 <div class="cot-page">
   {{-- CABECERA --}}
-  <div class="cot-header">
+  <div class="page-header" style="margin-bottom:16px">
     <div>
-      <h1 class="cot-title">Nueva Cotización</h1>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-file-circle-plus"></i> Nueva Cotización
+      </h1>
     </div>
     <div class="cot-nav-pills">
       <span class="cot-pill-btn active"><i class="fa-solid fa-plus"></i> Nueva Cotización</span>
@@ -178,7 +190,7 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
         <i class="fa-solid fa-list"></i> Listado ({{ $totalCotizaciones ?? \App\Models\Cotizacion::count() }})
       </a>
       <button type="button" class="cot-pill-btn" onclick="limpiarCarritoCot()">
-        <i class="fa-regular fa-trash-can"></i> Limpiar
+        <i class="fa-solid fa-trash-can"></i> Limpiar
       </button>
     </div>
   </div>
@@ -203,7 +215,7 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
                      autocomplete="off" autofocus>
               <button type="button" class="cot-servicio-toggle" id="btnServicioLibre"
                       onclick="toggleServicioLibre()" aria-expanded="false" aria-controls="panelServicioLibre">
-                <i class="fa-solid fa-wrench"></i> Servicio libre
+                <i class="fa-solid fa-screwdriver-wrench"></i> Servicio libre
               </button>
             </div>
             <div id="dropdownResultados" class="cot-dropdown"></div>
@@ -229,8 +241,8 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
                 </select>
               </div>
               <div>
-                <button type="button" id="btnAgregarServicio" onclick="agregarServicioLibre()"
-                        style="width:100%; height:38px; font-weight:800; background:#2563eb; border:none; color:#fff; border-radius:6px">
+                <button type="button" id="btnAgregarServicio" onclick="agregarServicioLibre()" class="cot-btn-main"
+                        style="width:100%; height:38px; font-weight:800; border-radius:var(--radius, 6px)">
                   <i class="fa-solid fa-plus"></i> Agregar
                 </button>
               </div>
@@ -242,7 +254,7 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
         <div class="cot-card" style="overflow:hidden">
           <div class="cot-card-head">
             <h3 class="cot-card-title">
-              <i class="fa-solid fa-layer-group" style="color:#2563eb"></i> Productos y Servicios en Cotización
+              <i class="fa-solid fa-boxes-stacked"></i> Productos y Servicios en Cotización
             </h3>
             <span id="badgeLineas" style="font-size:0.78rem; color:#64748b; font-weight:700">0 líneas · 0 unidades</span>
           </div>
@@ -274,9 +286,9 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
                               <strong style="display:block; font-size:0.82rem">{{ $pf->nombre }}</strong>
                               <span style="font-size:0.74rem; color:#64748b">Stock: {{ $pf->stock }} · ${{ number_format($pf->precio_venta, 2) }}</span>
                             </div>
-                            <button type="button" class="btn btn-sm" style="color:#2563eb; font-weight:800; background:none; border:none"
+                            <button type="button" class="btn btn-sm cot-link-btn" style="font-weight:800; background:none; border:none"
                                     onclick='agregarAlCarrito(@json($pf))'>
-                              + Agregar
+                              <i class="fa-solid fa-plus"></i> Agregar
                             </button>
                           </div>
                         @endforeach
@@ -292,8 +304,10 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
         {{-- DATOS DEL CLIENTE Y CONDICIONES COMERCIALES --}}
         <div class="cot-card" style="padding:18px 20px">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
-            <h3 class="cot-card-title" style="font-size:0.98rem">Datos del Cliente y Condiciones Comerciales</h3>
-            <a href="{{ route('clientes.crear') }}" target="_blank" style="font-size:0.8rem; font-weight:700; color:#2563eb; text-decoration:none">
+            <h3 class="cot-card-title" style="font-size:0.98rem">
+              <i class="fa-solid fa-address-card"></i> Datos del Cliente y Condiciones Comerciales
+            </h3>
+            <a href="{{ route('clientes.crear') }}" target="_blank" class="cot-link" style="font-size:0.8rem; font-weight:700; text-decoration:none">
               <i class="fa-solid fa-user-plus"></i> + Nuevo cliente / prospecto
             </a>
           </div>
@@ -365,7 +379,9 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
       <div style="position:sticky; top:20px">
         <div class="cot-card" style="padding:18px">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
-            <h3 class="cot-card-title" style="font-size:1rem">Resumen de Cotización</h3>
+            <h3 class="cot-card-title" style="font-size:1rem">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Resumen de Cotización
+            </h3>
             <span id="statItemsUds" style="font-size:0.78rem; color:#64748b; font-weight:700">0 ítems · 0 uds</span>
           </div>
 
@@ -387,7 +403,7 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
           </div>
           <div class="cot-sum-row">
             <span style="color:#64748b">IVA (13%)</span>
-            <strong id="lblIvaCalculado" style="color:#2563eb">$0.00</strong>
+            <strong id="lblIvaCalculado" class="cot-iva">$0.00</strong>
           </div>
           <div class="cot-sum-row">
             <span style="color:#64748b">Descuento global</span>
@@ -400,12 +416,12 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
 
           <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0 12px">
             <strong style="font-size:0.95rem">TOTAL COTIZADO</strong>
-            <strong id="lblTotalFinal" style="font-size:1.75rem; font-weight:900">$0.00</strong>
+            <strong id="lblTotalFinal" class="cot-total" style="font-size:1.75rem; font-weight:900">$0.00</strong>
           </div>
 
-          <button type="submit" id="btnEmitirCot" class="btn btn-success btn-block"
-                  style="width:100%; height:44px; font-weight:800; background:#059669; border:none; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:8px">
-            <i class="fa-regular fa-file-lines"></i> Emitir y Guardar Cotización
+          <button type="submit" id="btnEmitirCot" class="btn btn-block cot-btn-main"
+                  style="width:100%; height:44px; font-weight:800; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:8px">
+            <i class="fa-solid fa-floppy-disk"></i> Emitir y Guardar Cotización
           </button>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px">
@@ -417,8 +433,8 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
             </button>
           </div>
 
-          <button type="button" class="btn btn-light btn-block" onclick="guardarYConvertir()"
-                  style="width:100%; font-weight:700; font-size:0.82rem; color:#2563eb; background:#eff6ff; border:1px solid #bfdbfe">
+          <button type="button" class="btn cot-btn-soft btn-block" onclick="guardarYConvertir()"
+                  style="width:100%; font-weight:800; font-size:0.82rem">
             <i class="fa-solid fa-cart-shopping"></i> Convertir directo a Venta (POS)
           </button>
         </div>
@@ -742,12 +758,12 @@ async function enviarCotizacion(convertirDespues = false) {
     } else {
       alert(data.error || 'Error al guardar la cotización.');
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-regular fa-file-lines"></i> Emitir y Guardar Cotización';
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Emitir y Guardar Cotización';
     }
   } catch (err) {
     console.error(err);
     btn.disabled = false;
-    btn.innerHTML = '<i class="fa-regular fa-file-lines"></i> Emitir y Guardar Cotización';
+    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Emitir y Guardar Cotización';
   }
 }
 
