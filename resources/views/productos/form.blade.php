@@ -230,10 +230,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
       <div>
         {{-- 1. IDENTIFICACIÓN Y CLASIFICACIÓN --}}
         <div class="prod-card">
-          <div class="prod-card-head">
-            <h3 class="prod-card-title">
-              <i class="fa-solid fa-cube" style="color:#2563eb"></i> 1. Identificación y Clasificación
-            </h3>
+          <div class="prod-card-head" style="justify-content:flex-end">
             <button type="button" class="prod-link-action" onclick="toggleBarcode2()">+ Código de barras alterno</button>
           </div>
 
@@ -241,9 +238,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <div>
               <div class="prod-lbl-row">
                 <label class="prod-lbl">SKU / Código interno</label>
-                <button type="button" class="prod-link-action" onclick="autogenerarSku()">
-                  <i class="fa-solid fa-arrows-rotate"></i> Autogenerar
-                </button>
               </div>
               <input type="text" name="sku" id="skuInput" class="form-control"
                      value="{{ old('sku', $producto->sku ?? '') }}" placeholder="TECH-001" oninput="syncFicha()">
@@ -253,9 +247,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <div>
               <div class="prod-lbl-row">
                 <label class="prod-lbl">Código de barras</label>
-                <button type="button" class="prod-link-action" onclick="generarEan()">
-                  <i class="fa-solid fa-barcode"></i> Generar EAN
-                </button>
               </div>
               <input type="text" name="codigo_barras" id="barcodeInput" class="form-control"
                      value="{{ old('codigo_barras', $producto->codigo_barras ?? '') }}" placeholder="Escanea o genera un código...">
@@ -325,10 +316,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
         {{-- 2. PRECIOS, IVA Y MARGEN DE GANANCIA --}}
         @php $esExento = (bool) old('exento', $producto->exento ?? false); @endphp
         <div class="prod-card">
-          <div class="prod-card-head">
-            <h3 class="prod-card-title">
-              <i class="fa-solid fa-percent" style="color:#2563eb"></i> 2. Precios, IVA y Margen de Ganancia
-            </h3>
+          <div class="prod-card-head" style="justify-content:flex-end">
             <div class="tax-toggle-group">
               <input type="checkbox" name="exento" id="exentoCheck" value="1" style="display:none" {{ $esExento ? 'checked' : '' }}>
               <button type="button" class="tax-pill {{ !$esExento ? 'active' : '' }}" id="btnGravado" onclick="setExento(false)">Gravado (IVA 13%)</button>
@@ -404,12 +392,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
 
         {{-- 3. INVENTARIO, TRAZABILIDAD Y PRESENTACIONES --}}
         <div class="prod-card">
-          <div class="prod-card-head">
-            <h3 class="prod-card-title">
-              <i class="fa-solid fa-boxes-stacked" style="color:#2563eb"></i> 3. Inventario, Trazabilidad y Presentaciones
-            </h3>
-          </div>
-
           <div class="prod-grid-3">
             <div>
               <label class="prod-lbl" style="display:block; margin-bottom:5px">Stock inicial</label>
@@ -479,7 +461,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
           <div style="border-top:1px solid rgba(148,163,184,0.2); padding-top:14px">
             <div style="margin-bottom:10px">
               <strong style="font-size:0.86rem; display:block"><i class="fa-solid fa-layer-group" style="color:#64748b; margin-right:5px"></i> Presentaciones adicionales (empaques de venta)</strong>
-              <span class="prod-hint" style="margin-top:1px">Define cajas o paquetes con su equivalencia en unidades base y precio propio</span>
             </div>
 
             <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr 110px; gap:8px; align-items:end">

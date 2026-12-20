@@ -48,6 +48,32 @@ html.dark-mode .cli-filter-lbl, body.dark-mode .cli-filter-lbl { color: #cbd5e1;
   white-space: nowrap;
 }
 .cli-menu-btn:hover { background: #0369a1; }
+.cli-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius, 6px);
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .15s;
+}
+.cli-btn:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+.cli-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+.cli-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #ffffff; }
+html.dark-mode .cli-btn, body.dark-mode .cli-btn { background: #1a1e29; border-color: #334155; color: #e2e8f0; }
+html.dark-mode .cli-btn:hover, body.dark-mode .cli-btn:hover { background: #242938; border-color: #475569; color: #f1f5f9; }
+html.dark-mode .cli-btn-primary, body.dark-mode .cli-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+html.dark-mode .cli-btn-primary:hover, body.dark-mode .cli-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #ffffff; }
 .cli-menu-dropdown {
   position: absolute;
   top: 100%;
@@ -82,8 +108,12 @@ html.dark-mode .cli-menu-dropdown, body.dark-mode .cli-menu-dropdown {
   cursor: pointer;
 }
 .cli-menu-item:hover { background: #f1f5f9; }
-html.dark-mode .cli-menu-item, body.dark-mode .cli-menu-item { color: #f1f5f9; }
-html.dark-mode .cli-menu-item:hover, body.dark-mode .cli-menu-item:hover { background: #242938; }
+html.dark-mode .cli-menu-dropdown .cli-menu-item, body.dark-mode .cli-menu-dropdown .cli-menu-item { color: #f1f5f9 !important; }
+html.dark-mode .cli-menu-dropdown .cli-menu-item:hover, body.dark-mode .cli-menu-dropdown .cli-menu-item:hover { background: #242938; }
+.cli-menu-item.danger { color: #dc2626; }
+.cli-menu-item.danger:hover { background: #fef2f2; color: #b91c1c; }
+html.dark-mode .cli-menu-dropdown .cli-menu-item.danger, body.dark-mode .cli-menu-dropdown .cli-menu-item.danger { color: #f87171 !important; }
+html.dark-mode .cli-menu-dropdown .cli-menu-item.danger:hover, body.dark-mode .cli-menu-dropdown .cli-menu-item.danger:hover { background: #3b1a1a; color: #fca5a5 !important; }
 
 .cli-name { font-weight: 800; color: #0f172a; line-height: 1.25; }
 html.dark-mode .cli-name, body.dark-mode .cli-name { color: #f1f5f9; }
@@ -107,14 +137,9 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
 
 <div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-users"></i> Clientes
     </h1>
-  </div>
-  <div style="font-size:0.9rem; color:#64748b; align-self:center">
-    <a href="{{ route('dashboard') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>
-    <span style="margin:0 6px">/</span>
-    <span style="color:#0f172a; font-weight:700">Clientes</span>
   </div>
 </div>
 
@@ -157,11 +182,11 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
 
       <div style="display:flex; gap:8px; align-items:center">
         @if(request()->hasAny(['q','departamento','tipo','estado']))
-          <a href="{{ route('clientes.index') }}" class="btn btn-secondary" title="Limpiar filtros">
+          <a href="{{ route('clientes.index') }}" class="cli-btn" title="Limpiar filtros" aria-label="Limpiar filtros">
             <i class="fa-solid fa-eraser"></i>
           </a>
         @endif
-        <a href="{{ route('clientes.crear') }}" class="btn btn-primary" style="font-weight:800; background:#0284c7; border:none">
+        <a href="{{ route('clientes.crear') }}" class="cli-btn cli-btn-primary">
           <i class="fa-solid fa-user-plus"></i> Agregar Cliente
         </a>
       </div>
@@ -193,7 +218,7 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
         <div style="display:flex; align-items:center; gap:8px">
           <span style="font-size:0.85rem; color:#94a3b8; font-weight:700">Buscar:</span>
           <input type="search" name="q" value="{{ request('q') }}" placeholder="Nombre, correo, teléfono, NIT/DUI..." class="form-control" style="width:280px">
-          <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <button type="submit" class="cli-btn" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
         </div>
       </form>
     </div>
@@ -275,7 +300,7 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
                     <i class="fa-solid fa-pen-to-square" style="width:16px"></i> Editar
                   </a>
                   @if(session('user.rol') === 'admin')
-                  <a href="{{ route('clientes.confirmar_eliminar', $c->id) }}" class="cli-menu-item" style="color:#dc2626">
+                  <a href="{{ route('clientes.confirmar_eliminar', $c->id) }}" class="cli-menu-item danger">
                     <i class="fa-solid fa-trash" style="width:16px"></i> Eliminar
                   </a>
                   @endif
@@ -342,23 +367,36 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
     border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:12px; font-weight:700;
     text-decoration:none; white-space:nowrap; transition:.15s;
   }
-  .cli-det-map:hover { border-color:#2563eb; color:#2563eb; }
+  .cli-det-map:hover { border-color:#0284c7; color:#0284c7; }
   .cli-det-recent { padding:14px 22px 6px; }
   .cli-det-recent-head {
     display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;
   }
   .cli-det-recent-title { font-size:13px; font-weight:800; color:#0f172a; display:inline-flex; align-items:center; gap:7px; }
-  .cli-det-recent-title i { color:#64748b; }
-  .cli-det-ver-todas { font-size:12px; font-weight:700; color:#2563eb; text-decoration:none; }
+  .cli-det-recent-title i { color:#0284c7; }
+  .cli-det-ver-todas { font-size:12px; font-weight:700; color:#0284c7; text-decoration:none; }
   .cli-det-ver-todas:hover { text-decoration:underline; }
   .cli-det-btn-green {
-    background:#ecfdf5 !important; color:#15803d !important; border-color:#bbf7d0 !important;
+    background:#f0f9ff !important; color:#0369a1 !important; border-color:#bae6fd !important;
   }
-  .cli-det-btn-green:hover { background:#dcfce7 !important; }
-  .cli-det-st-pagada { color:#16a34a; font-weight:700; }
+  .cli-det-btn-green:hover { background:#e0f2fe !important; border-color:#7dd3fc !important; }
+  .cli-det-st-pagada { color:#10b981; font-weight:700; }
   .cli-det-st-pendiente { color:#d97706; font-weight:700; }
+  .cli-kpi-blue { color:#0284c7; }
+  .cli-link { color:#0284c7; }
+  .cli-venta-link { color:#0284c7; font-weight:700; text-decoration:none; }
+  .cli-venta-link:hover { color:#0369a1; text-decoration:underline; }
+  .cli-det-recent .vta-det-table th {
+    background:#f8f9fc; color:#858796; font-size:.74rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em; border-bottom:2px solid #e2e8f0;
+  }
+  .cli-det-recent .vta-det-table td { border-bottom-color:#f1f3f8; }
+  .vta-det-card .vta-det-btn-blue { background:#0284c7; border-color:#0284c7; }
+  .vta-det-card .vta-det-btn-blue:hover { background:#0369a1; border-color:#0369a1; }
+  html.dark-mode .vta-det-card .vta-det-btn-blue, body.dark-mode .vta-det-card .vta-det-btn-blue { background:#0284c7 !important; border-color:#0284c7 !important; color:#fff !important; }
+  html.dark-mode .vta-det-card .vta-det-btn-blue:hover, body.dark-mode .vta-det-card .vta-det-btn-blue:hover { background:#0369a1 !important; border-color:#0369a1 !important; }
 
-  html.dark-mode .cli-det-kpis, body.dark-mode .cli-det-kpis { background:#111827; border-color:#334155; }
+  html.dark-mode .cli-det-kpis, body.dark-mode .cli-det-kpis { background:#202534; border-color:#2c3244; }
   html.dark-mode .cli-det-kpi, body.dark-mode .cli-det-kpi { border-color:#334155; }
   html.dark-mode .cli-det-kpi-lbl, body.dark-mode .cli-det-kpi-lbl,
   html.dark-mode .cli-det-kpi-sub, body.dark-mode .cli-det-kpi-sub { color:#94a3b8; }
@@ -368,7 +406,15 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
   html.dark-mode .cli-det-addr, body.dark-mode .cli-det-addr { border-color:#334155; color:#cbd5e1; }
   html.dark-mode .cli-det-map, body.dark-mode .cli-det-map { background:#0f172a; border-color:#334155; color:#e2e8f0; }
   html.dark-mode .cli-det-recent-title, body.dark-mode .cli-det-recent-title { color:#f1f5f9; }
-  html.dark-mode .cli-det-btn-green, body.dark-mode .cli-det-btn-green { background:#064e3b !important; border-color:#065f46 !important; color:#6ee7b7 !important; }
+  html.dark-mode .cli-det-recent-title i, body.dark-mode .cli-det-recent-title i,
+  html.dark-mode .cli-det-ver-todas, body.dark-mode .cli-det-ver-todas,
+  html.dark-mode .cli-link, body.dark-mode .cli-link,
+  html.dark-mode .cli-venta-link, body.dark-mode .cli-venta-link,
+  html.dark-mode .cli-kpi-blue, body.dark-mode .cli-kpi-blue { color:#38bdf8 !important; }
+  html.dark-mode .cli-det-btn-green, body.dark-mode .cli-det-btn-green { background:#0c2433 !important; border-color:#1e4e6e !important; color:#7dd3fc !important; }
+  html.dark-mode .cli-det-btn-green:hover, body.dark-mode .cli-det-btn-green:hover { background:#0e2c3f !important; border-color:#0369a1 !important; }
+  html.dark-mode .cli-det-recent .vta-det-table th, body.dark-mode .cli-det-recent .vta-det-table th { background:#202534; color:#94a3b8; border-color:#2c3244; }
+  html.dark-mode .cli-det-recent .vta-det-table td, body.dark-mode .cli-det-recent .vta-det-table td { border-color:#2c3244; }
 </style>
 
 <div id="modalDetalleCliente" class="modal-overlay modal-slide-up" onclick="if(event.target===this)cerrarDetalleCliente()" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:15px">
@@ -407,12 +453,12 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
       </div>
       <div class="cli-det-kpi">
         <div class="cli-det-kpi-lbl">Saldo pendiente</div>
-        <div class="cli-det-kpi-val" id="modalKpiSaldo" style="color:#d97706">$0.00</div>
+        <div class="cli-det-kpi-val" id="modalKpiSaldo" style="color:#f59e0b">$0.00</div>
         <div class="cli-det-kpi-sub" id="modalKpiSaldoSub">Sin saldo pendiente</div>
       </div>
       <div class="cli-det-kpi">
         <div class="cli-det-kpi-lbl">Crédito disponible</div>
-        <div class="cli-det-kpi-val" id="modalKpiDisp" style="color:#2563eb">$0.00</div>
+        <div class="cli-det-kpi-val cli-kpi-blue" id="modalKpiDisp">$0.00</div>
         <div class="cli-det-kpi-sub" id="modalKpiDispSub">Contado</div>
       </div>
       <div class="cli-det-kpi">
@@ -426,9 +472,9 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
       <div>
         <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:5px">Identificación Fiscal</div>
         <div style="font-size:13px;font-weight:800">
-          DUI / NIT: <span id="modalClienteDoc" style="color:#2563eb">—</span>
+          DUI / NIT: <span id="modalClienteDoc" class="cli-link">—</span>
           <button type="button" class="cli-det-copy" title="Copiar documento" onclick="cliCopyText('modalClienteDoc', this)">
-            <i class="fa-regular fa-copy"></i>
+            <i class="fa-solid fa-copy"></i>
           </button>
         </div>
         <div style="font-size:12px;color:#64748b;margin-top:4px">Giro: <span id="modalClienteGiro">—</span></div>
@@ -445,7 +491,7 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
         <div style="font-size:12px;color:#64748b;margin-top:4px;display:flex;align-items:center;gap:4px">
           <span id="modalClienteEmail">—</span>
           <button type="button" id="modalClienteEmailCopy" class="cli-det-copy" title="Copiar correo" onclick="cliCopyText('modalClienteEmail', this)" style="display:none">
-            <i class="fa-regular fa-copy"></i>
+            <i class="fa-solid fa-copy"></i>
           </button>
         </div>
         <div style="font-size:12px;color:#64748b;margin-top:4px">Envío automático DTE: <strong id="modalClienteDte">Sin correo</strong></div>
@@ -464,7 +510,7 @@ html.dark-mode .cli-fac, body.dark-mode .cli-fac { background: #0c4a6e; color: #
 
     <div class="cli-det-recent">
       <div class="cli-det-recent-head">
-        <span class="cli-det-recent-title"><i class="fa-regular fa-clock"></i> Últimas compras</span>
+        <span class="cli-det-recent-title"><i class="fa-solid fa-clock"></i> Últimas compras</span>
         <a id="modalClienteVerTodas" href="#" class="cli-det-ver-todas">Ver todas (0)</a>
       </div>
       <div class="vta-det-table-wrap">
@@ -542,7 +588,7 @@ function cliCopyText(elId, btn) {
     if (icon) {
       const prev = icon.className;
       icon.className = 'fa-solid fa-check';
-      btn.style.color = '#16a34a';
+      btn.style.color = '#10b981';
       setTimeout(() => { icon.className = prev; btn.style.color = ''; }, 1300);
     }
   });
@@ -556,7 +602,7 @@ function mostrarDetalleCliente(c) {
   document.getElementById('modalClienteNombre').textContent = c.nombre || 'Cliente';
   document.getElementById('modalClienteComercial').textContent = c.nombre_comercial || '—';
   document.getElementById('modalClienteTipo').innerHTML = c.tipo === 'credito'
-    ? '<span style="color:#2563eb"><i class="fa-solid fa-credit-card"></i> Crédito</span>'
+    ? '<span style="color:#0284c7"><i class="fa-solid fa-credit-card"></i> Crédito</span>'
     : '<span style="color:#10b981"><i class="fa-solid fa-money-bill-wave"></i> Contado</span>';
   document.getElementById('modalClienteDocTipo').textContent = c.facturar_con || (c.nrc ? 'Contribuyente' : 'Consumidor Final');
   document.getElementById('modalClienteDoc').textContent = c.dui || c.nit || c.documento || '—';
@@ -605,7 +651,7 @@ function mostrarDetalleCliente(c) {
   const saldoPend = Number(c.saldo_pendiente || 0);
   const saldoEl = document.getElementById('modalKpiSaldo');
   saldoEl.textContent = cliFmtMoney(saldoPend);
-  saldoEl.style.color = saldoPend > 0 ? '#d97706' : '#16a34a';
+  saldoEl.style.color = saldoPend > 0 ? '#f59e0b' : '#10b981';
   document.getElementById('modalKpiSaldoSub').textContent = saldoPend > 0 ? 'Con crédito activo' : 'Sin saldo pendiente';
 
   const lim = Number(c.limite_credito || 0);
@@ -632,7 +678,7 @@ function mostrarDetalleCliente(c) {
     tbody.innerHTML = compras.map(v => {
       const stCls = v.estado === 'Pendiente' ? 'cli-det-st-pendiente' : 'cli-det-st-pagada';
       return `<tr>
-        <td><a href="/ventas/${v.id}" style="color:#2563eb;font-weight:700;text-decoration:none">${v.codigo || '—'}</a></td>
+        <td><a href="/ventas/${v.id}" class="cli-venta-link">${v.codigo || '—'}</a></td>
         <td>${v.fecha || '—'}</td>
         <td>${v.pago || 'Efectivo'}</td>
         <td class="${stCls}">${v.estado || 'Pagada'}</td>

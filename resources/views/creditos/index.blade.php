@@ -111,11 +111,12 @@
   }
 @endphp
 
-<div class="cred-page-head">
-  <h1 class="cred-title"><i class="fa-solid fa-wallet"></i> Créditos</h1>
-  <nav class="cred-breadcrumb">
-    <a href="{{ route('dashboard') }}">Inicio</a> <span>/</span> <span>Créditos</span>
-  </nav>
+<div class="page-header" style="margin-bottom:16px">
+  <div>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+      <i class="fa-solid fa-wallet"></i> Créditos
+    </h1>
+  </div>
 </div>
 
 <div class="card cred-card">
