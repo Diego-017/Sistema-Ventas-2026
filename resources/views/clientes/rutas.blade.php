@@ -295,7 +295,6 @@ body.dark-mode .rt-wrap .rt-hoja-body, html.dark-mode .rt-wrap .rt-hoja-body { b
 <div class="rt-wrap">
   <div class="rt-head">
     <div>
-      <a href="{{ route('dashboard') }}" class="rt-back"><i class="fa-solid fa-arrow-left"></i> Volver al Panel</a>
       <div class="rt-title-row">
         <span class="rt-title-icon"><i class="fa-solid fa-route"></i></span>
         <div>

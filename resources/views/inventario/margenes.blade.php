@@ -238,8 +238,6 @@
   body.dark-mode .mg-prod-meta, html.dark-mode .mg-prod-meta { color:#94a3b8; }
 </style>
 
-<a href="{{ route('dashboard') }}" class="mg-back"><i class="fa-solid fa-arrow-left"></i> Volver al Panel</a>
-
 <div class="mg-head">
   <div>
     <h1 class="mg-title">Tabla de Márgenes y Rentabilidad</h1>

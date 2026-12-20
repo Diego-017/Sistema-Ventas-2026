@@ -206,10 +206,6 @@
     </div>
   @endif
 
-  <a href="{{ route('dashboard') }}" class="imp-back">
-    <i class="fa-solid fa-arrow-left"></i> Volver al Panel
-  </a>
-
   <div class="imp-head">
     <div>
       <h1 class="imp-title">Administrar Impresoras y Periféricos</h1>

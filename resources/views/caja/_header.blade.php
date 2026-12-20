@@ -16,14 +16,9 @@
       'realizar'    => route('caja.realizar_corte_form'),
       default       => route('caja.administrar_corte'),
   };
-  $backHref = $backUrl ?? route('caja.administrar_corte', $baseParams);
 @endphp
-<div class="ca-topline">
-  <span>{{ $empresa }}</span><span class="ca-sep">/</span><span>Cajas y Finanzas</span><span class="ca-sep">/</span><strong>{{ $crumbLabel ?? 'Administrar Corte' }}</strong>
-</div>
 <div class="ca-head">
   <div class="ca-head-left">
-    <a href="{{ $backHref }}" class="ca-back"><i class="fa-solid fa-arrow-left"></i> {{ $backText ?? 'Volver al Panel' }}</a>
     <div class="ca-title-row">
       <span class="ca-title-icon"><i class="fa-solid {{ $titleIcon ?? 'fa-cash-register' }}"></i></span>
       <div>

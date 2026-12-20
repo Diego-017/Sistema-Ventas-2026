@@ -25,8 +25,6 @@
 
 <style>
   /* ── Encabezado ─────────────────────────────────────── */
-  .vp-back { display:inline-flex; align-items:center; gap:7px; color:#0284c7; font-size:.84rem; font-weight:700; text-decoration:none; margin-bottom:10px; }
-  .vp-back:hover { text-decoration:underline; }
   .vp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
   .vp-title { font-size:1.85rem; font-weight:800; color:#0f172a; margin:0; letter-spacing:-.4px; }
   .vp-sub { margin-top:6px; color:#64748b; font-size:.86rem; font-weight:600; }
@@ -335,8 +333,6 @@
   body.dark-mode .vp-modal-actions button.confirm, html.dark-mode .vp-modal-actions button.confirm { background:#0284c7; border-color:#0284c7; color:#fff; }
 </style>
 
-<a href="{{ route('ventas.index') }}" class="vp-back"><i class="fa-solid fa-arrow-left"></i> Volver a Ventas</a>
-
 <div class="vp-head">
   <div>
     <h1 class="vp-title">Ventas por Vendedor</h1>
@@ -347,9 +343,6 @@
     </a>
     <a href="{{ route('ventas.vendedor.pdf', request()->query()) }}" target="_blank" class="vp-btn">
       <i class="fa-solid fa-print"></i> Imprimir
-    </a>
-    <a href="{{ route('ventas.index') }}" class="vp-btn vp-btn-primary">
-      <i class="fa-solid fa-arrow-left"></i> Volver
     </a>
   </div>
 </div>

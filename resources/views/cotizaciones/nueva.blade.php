@@ -180,9 +180,6 @@ html.dark-mode .cot-seg-btn.active, body.dark-mode .cot-seg-btn.active { backgro
       <button type="button" class="cot-pill-btn" onclick="limpiarCarritoCot()">
         <i class="fa-regular fa-trash-can"></i> Limpiar
       </button>
-      <a href="{{ route('dashboard') }}" class="cot-pill-btn">
-        <i class="fa-solid fa-arrow-left"></i> Inicio
-      </a>
     </div>
   </div>
 

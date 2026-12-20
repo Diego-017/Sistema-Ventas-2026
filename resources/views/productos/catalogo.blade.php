@@ -90,7 +90,6 @@
   <div style="display:flex; gap:8px; flex-wrap:wrap">
     <a href="{{ route('productos.catalogo.pdf', request()->query()) }}" target="_blank" class="btn btn-secondary"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</a>
     <a href="{{ route('productos.index') }}" class="btn btn-secondary"><i class="fa-solid fa-table-list"></i> Administrar</a>
-    <a href="{{ route('ventas.nueva') }}" class="btn btn-primary"><i class="fa-solid fa-cash-register"></i> Ir al POS</a>
   </div>
 </div>
 
