@@ -76,6 +76,58 @@ class InventarioController extends Controller
         ));
     }
 
+    // ── Detalle de stock de un producto (modal en Consultar Stock) ──
+    public function stockDetalle(int $id)
+    {
+        $producto = Producto::with(['categoria', 'subcategoria', 'proveedor'])->findOrFail($id);
+
+        $lotes = Lote::where('producto_id', $producto->id)
+            ->orderByRaw('CASE WHEN cantidad_actual > 0 THEN 0 ELSE 1 END')
+            ->orderByRaw('fecha_vencimiento IS NULL')
+            ->orderBy('fecha_vencimiento')
+            ->orderBy('id')
+            ->get();
+
+        $bodegas = $lotes
+            ->groupBy(fn ($l) => trim((string) ($l->bodega ?: '')) ?: 'Sin bodega')
+            ->map(fn ($grupo, $bodega) => [
+                'bodega'     => $bodega,
+                'lotes'      => $grupo->count(),
+                'existencia' => round((float) $grupo->sum('cantidad_actual'), 2),
+            ])
+            ->sortByDesc('existencia')
+            ->values();
+
+        return response()->json([
+            'id'            => $producto->id,
+            'nombre'        => $producto->nombre,
+            'sku'           => $producto->sku,
+            'codigo_barras' => $producto->codigo_barras ?: $producto->codigo_barras2,
+            'categoria'     => $producto->categoria->nombre ?? null,
+            'subcategoria'  => $producto->subcategoria->nombre ?? null,
+            'proveedor'     => $producto->proveedor->nombre ?? null,
+            'unidad'        => $producto->unidad ?: 'unidad',
+            'exento'        => (bool) $producto->exento,
+            'activo'        => (bool) $producto->activo,
+            'stock'         => (float) $producto->stock,
+            'stock_minimo'  => (float) $producto->stock_minimo,
+            'precio_compra' => (float) $producto->precio_compra,
+            'precio_venta'  => (float) $producto->precio_venta,
+            'precio_mayoreo'=> (float) $producto->precio_mayoreo,
+            'total_lotes'   => round((float) $lotes->sum('cantidad_actual'), 2),
+            'bodegas'       => $bodegas,
+            'lotes'         => $lotes->map(fn ($l) => [
+                'numero'      => $l->numero_lote,
+                'bodega'      => trim((string) ($l->bodega ?: '')) ?: 'Sin bodega',
+                'inicial'     => (float) $l->cantidad_inicial,
+                'existencia'  => (float) $l->cantidad_actual,
+                'costo'       => (float) $l->costo_unitario,
+                'vence'       => $l->fecha_vencimiento ? \Carbon\Carbon::parse($l->fecha_vencimiento)->format('d/m/Y') : null,
+                'promocion'   => (bool) $l->promocion_activa,
+            ])->values(),
+        ]);
+    }
+
     public function stockPdf(Request $request)
     {
         $sort = (string) $request->input('sort', 'nombre');

@@ -115,6 +115,7 @@ Route::middleware('auth.session')->group(function () {
         Route::patch('/inventario/compras/{id}/verificacion', [CompraController::class, 'verificacion'])->name('compras.verificacion')->middleware('permiso:compras_ver,compras');
 
         Route::get('/inventario/stock',                  [InventarioController::class, 'stock'])->name('inventario.stock')->middleware('permiso:inventario,productos_ver');
+Route::get('/inventario/stock/{id}/detalle',     [InventarioController::class, 'stockDetalle'])->whereNumber('id')->name('inventario.stock.detalle')->middleware('permiso:inventario,productos_ver');
         Route::get('/inventario/stock/pdf',              [InventarioController::class, 'stockPdf'])->name('inventario.stock.pdf')->middleware('permiso:inventario,productos_ver');
         Route::get('/inventario/stock-lote',             [InventarioController::class, 'stockLote'])->name('inventario.stock_lote')->middleware('permiso:inventario,inventario_ajustar');
         Route::get('/inventario/stock-lote/pdf',         [InventarioController::class, 'stockLotePdf'])->name('inventario.stock_lote.pdf')->middleware('permiso:inventario,inventario_ajustar');
