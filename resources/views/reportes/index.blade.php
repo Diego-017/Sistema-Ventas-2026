@@ -230,12 +230,11 @@
 
 <div class="rs-page">
 
-  <div class="rs-head">
-    <div class="rs-head-main">
-      <span class="rs-head-icon"><i class="fa-solid fa-chart-column"></i></span>
-      <div>
-        <h1 class="rs-title">Reportes y Estadísticas</h1>
-      </div>
+  <div class="page-header" style="margin-bottom:16px">
+    <div>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-chart-column"></i> Reportes y Estadísticas
+      </h1>
     </div>
     <div class="rs-actions">
       <a href="{{ route('dashboard') }}" class="rs-btn"><i class="fa-solid fa-house"></i> Inicio</a>
@@ -260,13 +259,13 @@
     <form method="GET" action="{{ route('reportes.index') }}" class="rs-range">
       <input type="hidden" name="dias" id="rsDias" value="{{ $rangoPersonalizado ? '' : $dias }}">
       <label class="rs-date">
-        <i class="fa-regular fa-calendar"></i>
+        <i class="fa-solid fa-calendar"></i>
         <input type="date" name="desde" value="{{ $desdeStr }}" aria-label="Desde"
                onchange="document.getElementById('rsDias').value=''; this.form.submit()">
       </label>
       <span style="color:var(--rs-soft);font-size:.7rem">a</span>
       <label class="rs-date">
-        <i class="fa-regular fa-calendar"></i>
+        <i class="fa-solid fa-calendar"></i>
         <input type="date" name="hasta" value="{{ $hastaStr }}" aria-label="Hasta"
                onchange="document.getElementById('rsDias').value=''; this.form.submit()">
       </label>
@@ -323,7 +322,7 @@
     </div>
 
     <div class="rs-kpi">
-      <div class="rs-kpi-head"><span>Créditos Pendientes</span><i class="fa-regular fa-credit-card"></i></div>
+      <div class="rs-kpi-head"><span>Créditos Pendientes</span><i class="fa-solid fa-credit-card"></i></div>
       <div class="rs-kpi-value"><strong>${{ $fmt($creditosPendientes) }}</strong></div>
       <div class="rs-kpi-sub">
         <a href="{{ route('creditos.index') }}" class="rs-link">{{ $num($cuentasActivas) }} {{ $plural($cuentasActivas, 'cuenta activa', 'cuentas activas') }} <i class="fa-solid fa-arrow-right"></i></a>
@@ -357,7 +356,7 @@
     <div class="rs-card">
       <div class="rs-card-head">
         <div>
-          <h2 class="rs-card-title"><i class="fa-regular fa-credit-card"></i> Métodos de Pago</h2>
+          <h2 class="rs-card-title"><i class="fa-solid fa-credit-card"></i> Métodos de Pago</h2>
           <p class="rs-card-sub">Distribución porcentual y monto recaudado</p>
         </div>
       </div>
@@ -391,7 +390,7 @@
     <div class="rs-card">
       <div class="rs-card-head">
         <div>
-          <h2 class="rs-card-title"><i class="fa-regular fa-calendar-days"></i> Comparativa Mensual: Ventas vs Compras</h2>
+          <h2 class="rs-card-title"><i class="fa-solid fa-calendar-days"></i> Comparativa Mensual: Ventas vs Compras</h2>
           <p class="rs-card-sub">Ventas y compras agrupadas por mes</p>
         </div>
         <div class="rs-seg" role="group" aria-label="Rango mensual">
@@ -437,7 +436,7 @@
                   <td class="rs-right"><span class="rs-balance {{ $m['balance'] < 0 ? 'neg' : '' }}">{{ $m['balance'] < 0 ? '-' : '+' }}${{ $fmt(abs($m['balance'])) }}</span></td>
                 </tr>
               @empty
-                <tr><td colspan="5" class="rs-empty"><i class="fa-regular fa-calendar"></i>Sin historial mensual</td></tr>
+                <tr><td colspan="5" class="rs-empty"><i class="fa-solid fa-calendar"></i>Sin historial mensual</td></tr>
               @endforelse
             </tbody>
             @if($resumenMensual->count())

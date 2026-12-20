@@ -103,7 +103,7 @@
   {{-- 4. Comparativa Mensual Ventas vs Compras --}}
   <div class="card">
     <div class="card-header" style="display:flex; justify-content:space-between; align-items:center">
-      <h3><i class="fa-regular fa-calendar-days"></i> Comparativa Mensual: Ventas vs Compras (Último Año)</h3>
+      <h3><i class="fa-solid fa-calendar-days"></i> Comparativa Mensual: Ventas vs Compras (Último Año)</h3>
       <span style="font-size:0.8rem; color:#94a3b8">Flujo comercial ($)</span>
     </div>
     <div class="card-body">

@@ -1,4 +1,4 @@
-﻿@extends('layouts.main')
+@extends('layouts.main')
 @section('title', 'Mi Perfil y Estación de Trabajo')
 
 @section('content')
@@ -25,7 +25,7 @@
 <style>
   .pf-page {
     --pf-card:#ffffff; --pf-soft:#f8fafc; --pf-border:#e2e8f0; --pf-text:#0f172a;
-    --pf-muted:#64748b; --pf-faint:#94a3b8; --pf-blue:#2563eb; --pf-blue-soft:#eff6ff;
+    --pf-muted:#64748b; --pf-faint:#94a3b8; --pf-blue:#0284c7; --pf-blue-soft:#eff6ff;
     --pf-green:#16a34a; --pf-green-soft:#ecfdf5;
     max-width:1440px; margin:0 auto; padding:12px 16px 32px; color:var(--pf-text); font-size:13px;
   }
@@ -52,7 +52,7 @@
   .pf-btn { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 13px; border-radius:9px; border:1px solid var(--pf-border); background:var(--pf-card); color:var(--pf-text); font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none; transition:.15s; white-space:nowrap; }
   .pf-btn:hover { background:var(--pf-soft); border-color:#94a3b8; }
   .pf-btn-primary { background:var(--pf-blue); border-color:var(--pf-blue); color:#fff; }
-  .pf-btn-primary:hover { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  .pf-btn-primary:hover { background:#0369a1; border-color:#0369a1; color:#fff; }
   .pf-btn-sm { height:30px; padding:0 10px; font-size:12px; border-radius:7px; }
 
   .pf-strip { background:var(--pf-card); border:1px solid var(--pf-border); border-radius:12px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
@@ -144,12 +144,11 @@
     </div>
   @endif
 
-  <header class="pf-head">
-    <div class="pf-head-main">
-      <div class="pf-head-icon"><i class="fa-regular fa-user"></i></div>
-      <div>
-        <h1>Mi Perfil y Estación de Trabajo</h1>
-      </div>
+  <div class="page-header" style="margin-bottom:16px">
+    <div>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-user"></i> Mi Perfil y Estación de Trabajo
+      </h1>
     </div>
     <div class="pf-head-actions">
       <button type="button" class="pf-btn" onclick="location.reload()"><i class="fa-solid fa-rotate-left"></i> Descartar</button>
@@ -157,7 +156,7 @@
         <i class="fa-solid fa-floppy-disk"></i> Guardar Perfil
       </button>
     </div>
-  </header>
+  </div>
 
   <form id="pfMainForm" method="POST" action="{{ route('perfil.update') }}" enctype="multipart/form-data">
     @csrf
@@ -179,7 +178,7 @@
         </div>
 
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:12px;color:var(--pf-muted);font-weight:600"><i class="fa-regular fa-user"></i> Operador activo:</span>
+          <span style="font-size:12px;color:var(--pf-muted);font-weight:600"><i class="fa-solid fa-user"></i> Operador activo:</span>
           @if($esAdmin)
             <select class="pf-op-select" onchange="location.href='{{ route('perfil') }}?operador_id=' + this.value">
               @foreach($operadores as $op)
@@ -208,7 +207,7 @@
 
     {{-- 3 Pestañas --}}
     <div class="pf-tabs" role="tablist">
-      <button type="button" class="pf-tab is-active" data-tab="identidad"><i class="fa-regular fa-id-card"></i> Identidad, DUI y Firma</button>
+      <button type="button" class="pf-tab is-active" data-tab="identidad"><i class="fa-solid fa-id-card"></i> Identidad, DUI y Firma</button>
       <button type="button" class="pf-tab" data-tab="estacion"><i class="fa-solid fa-sliders"></i> Estación POS y Accesos</button>
       <button type="button" class="pf-tab" data-tab="metas"><i class="fa-solid fa-bullseye"></i> Metas, Ventas y Turno</button>
     </div>
@@ -218,7 +217,7 @@
       <div class="pf-grid-2">
         <div class="pf-card">
           <div class="pf-card-h">
-            <h2 class="pf-card-t"><i class="fa-regular fa-user" style="color:var(--pf-muted)"></i> Información Personal y Documento DTE</h2>
+            <h2 class="pf-card-t"><i class="fa-solid fa-user" style="color:var(--pf-muted)"></i> Información Personal y Documento DTE</h2>
             <span style="font-size:11.5px;font-weight:700;color:#16a34a">
               {{ $user->activo ? 'Cuenta Activa' : 'Suspendida' }} &middot; {{ $user->etiquetaSucursal() }}
             </span>
@@ -348,7 +347,7 @@
               <div class="pf-field">
                 <label>Tema de tu sesión</label>
                 <div class="pf-theme-box">
-                  <span id="pfThemeLabel" style="font-size:12.5px;font-weight:700"><i class="fa-regular fa-sun"></i> Modo Claro activo</span>
+                  <span id="pfThemeLabel" style="font-size:12.5px;font-weight:700"><i class="fa-solid fa-sun"></i> Modo Claro activo</span>
                   <button type="button" class="pf-btn pf-btn-sm" onclick="pfToggleTheme()">Cambiar</button>
                 </div>
               </div>
@@ -619,10 +618,10 @@
                     {{ optional($user->ultima_conexion)->format('d/m H:i') ?: 'Hoy' }} &middot; IP {{ $user->ultima_ip ?: request()->ip() }}
                   </div>
                 </div>
-                <span style="font-size:11.5px;font-weight:800;color:#16a34a"><i class="fa-regular fa-circle-check"></i> Activa</span>
+                <span style="font-size:11.5px;font-weight:800;color:#16a34a"><i class="fa-solid fa-circle-check"></i> Activa</span>
               </div>
 
-              <div style="font-size:11.5px;color:var(--pf-muted);font-weight:700;margin-bottom:6px"><i class="fa-regular fa-clock"></i> Últimos eventos registrados</div>
+              <div style="font-size:11.5px;color:var(--pf-muted);font-weight:700;margin-bottom:6px"><i class="fa-solid fa-clock"></i> Últimos eventos registrados</div>
               @forelse($eventos as $ev)
                 <div class="pf-event-row">
                   <div>
@@ -642,7 +641,7 @@
               @endforelse
 
               <div style="font-size:11.5px;color:var(--pf-muted);margin-top:8px">
-                <i class="fa-regular fa-bell"></i> Alertas administrativas: <strong>{{ $config['email_negocio'] ?? 'gerencia@apextech.sv' }}</strong>
+                <i class="fa-solid fa-bell"></i> Alertas administrativas: <strong>{{ $config['email_negocio'] ?? 'gerencia@apextech.sv' }}</strong>
               </div>
             </div>
           </div>
@@ -765,8 +764,8 @@
     const el = document.getElementById('pfThemeLabel');
     if (el) {
       el.innerHTML = dark
-        ? '<i class="fa-regular fa-moon"></i> Modo Oscuro activo'
-        : '<i class="fa-regular fa-sun"></i> Modo Claro activo';
+        ? '<i class="fa-solid fa-moon"></i> Modo Oscuro activo'
+        : '<i class="fa-solid fa-sun"></i> Modo Claro activo';
     }
   }
   pfUpdateThemeLabel();

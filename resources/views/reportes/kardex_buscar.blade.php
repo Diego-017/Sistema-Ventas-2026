@@ -2,9 +2,9 @@
 @section('title','Reporte Kardex')
 @section('content')
 
-<div class="page-header">
+<div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1><i class="fa-solid fa-chart-line"></i> Reporte de Kardex</h1>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0"><i class="fa-solid fa-chart-line"></i> Reporte de Kardex</h1>
   </div>
   <a href="{{ route('reportes.index') }}" class="btn btn-secondary">← Reportes</a>
 </div>

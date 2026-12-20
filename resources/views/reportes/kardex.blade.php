@@ -293,9 +293,11 @@
   body.dark-mode .kx-min-line, html.dark-mode .kx-min-line { stroke:#fbbf24; }
 </style>
 
-<div class="kx-head">
+<div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 class="kx-title">Reporte de Kardex</h1>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+      <i class="fa-solid fa-chart-line"></i> Reporte de Kardex
+    </h1>
   </div>
   <div class="kx-head-actions">
     <a href="{{ route('reportes.index') }}" class="kx-btn"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
@@ -313,7 +315,7 @@
     <i class="fa-solid fa-list-check"></i> Bitácora Global
   </a>
   <span class="kx-tab-meta">
-    <i class="fa-regular fa-clock"></i> {{ $num($kpis['movimientos']) }} movimientos · {{ $periodoLabel }}
+    <i class="fa-solid fa-clock"></i> {{ $num($kpis['movimientos']) }} movimientos · {{ $periodoLabel }}
   </span>
 </div>
 
@@ -801,7 +803,7 @@
 
   <div class="kx-table-foot">
     <span>
-      <i class="fa-regular fa-calendar"></i>
+      <i class="fa-solid fa-calendar"></i>
       {{ $desde->format('d/m/Y') }} — {{ $hasta->format('d/m/Y') }} ·
       {{ $num($kpis['movimientos']) }} movimientos
     </span>

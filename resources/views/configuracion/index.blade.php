@@ -16,7 +16,7 @@
   $moneda        = $v('moneda', 'USD');
   $simbolo       = $v('simbolo_moneda', '$');
   $iva           = $v('iva', '13');
-  $colorPrimario = $v('color_primario', '#2563eb');
+  $colorPrimario = $v('color_primario', '#0284c7');
   $pieDoc        = $v('pie_documento', 'Documento emitido conforme a normativa tributaria vigente. Precios expresados en USD. Garantía limitada de fábrica según factura original.');
   $banco1Nombre  = $v('banco1_nombre', 'Banco Agrícola');
   $banco1Tipo    = $v('banco1_tipo', 'Corriente');
@@ -29,7 +29,7 @@
 <style>
   .cfg-page {
     --cfg-card:#ffffff; --cfg-soft:#f8fafc; --cfg-border:#e2e8f0; --cfg-text:#0f172a;
-    --cfg-muted:#64748b; --cfg-faint:#94a3b8; --cfg-blue:#2563eb; --cfg-blue-soft:#eff6ff;
+    --cfg-muted:#64748b; --cfg-faint:#94a3b8; --cfg-blue:#0284c7; --cfg-blue-soft:#eff6ff;
     max-width:1460px; margin:0 auto; padding:12px 16px 32px; color:var(--cfg-text); font-size:13px;
   }
   html.dark-mode .cfg-page, body.dark-mode .cfg-page {
@@ -52,7 +52,7 @@
   .cfg-btn { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 13px; border-radius:9px; border:1px solid var(--cfg-border); background:var(--cfg-card); color:var(--cfg-text); font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none; transition:.15s; white-space:nowrap; }
   .cfg-btn:hover { background:var(--cfg-soft); border-color:#94a3b8; }
   .cfg-btn-primary { background:var(--cfg-blue); border-color:var(--cfg-blue); color:#fff; }
-  .cfg-btn-primary:hover { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  .cfg-btn-primary:hover { background:#0369a1; border-color:#0369a1; color:#fff; }
   .cfg-btn-danger { color:#dc2626; border-color:#fecaca; }
   .cfg-btn-danger:hover { background:#fef2f2; border-color:#f87171; }
   .cfg-btn-sm { height:30px; padding:0 10px; font-size:12px; border-radius:7px; }
@@ -156,12 +156,11 @@
     </div>
   @endif
 
-  <header class="cfg-head">
-    <div class="cfg-head-main">
-      <div class="cfg-head-icon"><i class="fa-solid fa-gear"></i></div>
-      <div>
-        <h1>Configuración del Negocio</h1>
-      </div>
+  <div class="page-header" style="margin-bottom:16px">
+    <div>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-gear"></i> Configuración del Negocio
+      </h1>
     </div>
     <div class="cfg-head-actions">
       <a href="{{ route('configuracion.respaldo') }}" class="cfg-btn"><i class="fa-solid fa-download"></i> Respaldar JSON</a>
@@ -169,19 +168,19 @@
         <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
       </button>
     </div>
-  </header>
+  </div>
 
   {{-- Barra de Pestañas --}}
   <div class="cfg-tabs-bar">
     <div class="cfg-tabs" role="tablist">
-      <button type="button" class="cfg-tab is-active" data-tab="empresa"><i class="fa-regular fa-building"></i> Empresa y Logo</button>
+      <button type="button" class="cfg-tab is-active" data-tab="empresa"><i class="fa-solid fa-building"></i> Empresa y Logo</button>
       <button type="button" class="cfg-tab" data-tab="apariencia"><i class="fa-solid fa-palette"></i> Apariencia y PDFs</button>
-      <button type="button" class="cfg-tab" data-tab="pos"><i class="fa-regular fa-credit-card"></i> POS, Pagos y Bancos</button>
+      <button type="button" class="cfg-tab" data-tab="pos"><i class="fa-solid fa-credit-card"></i> POS, Pagos y Bancos</button>
       <button type="button" class="cfg-tab" data-tab="cajas"><i class="fa-solid fa-location-dot"></i> Cajas y Sucursales</button>
-      <button type="button" class="cfg-tab" data-tab="folios"><i class="fa-regular fa-file-lines"></i> Folios y DTE</button>
+      <button type="button" class="cfg-tab" data-tab="folios"><i class="fa-solid fa-file-lines"></i> Folios y DTE</button>
     </div>
     <div class="cfg-sync">
-      <span class="cfg-sync-ok"><i class="fa-regular fa-circle-check"></i> Configuración sincronizada</span>
+      <span class="cfg-sync-ok"><i class="fa-solid fa-circle-check"></i> Configuración sincronizada</span>
       <form method="POST" action="{{ route('configuracion.restaurar') }}" style="margin:0" onsubmit="return confirm('¿Restaurar los valores predeterminados de impuestos, PDF y reglas POS?')">
         @csrf
         <button type="submit" class="cfg-reset-btn">Restaurar predeterminados</button>
@@ -213,7 +212,7 @@
               <div class="cfg-card-b">
                 <div class="cfg-logo-grid">
                   <label class="cfg-dropzone" for="inpLogoFile">
-                    <div class="cfg-dropzone-icon"><i class="fa-regular fa-image"></i></div>
+                    <div class="cfg-dropzone-icon"><i class="fa-solid fa-image"></i></div>
                     <div>
                       <div style="font-weight:700;color:var(--cfg-text);font-size:13px">Haz clic o arrastra tu logo aquí</div>
                       <div style="font-size:11.5px;color:var(--cfg-muted);margin-top:2px">Cualquier formato de imagen &middot; Fondo transparente recomendado</div>
@@ -238,7 +237,7 @@
                         <img src="{{ asset($logoPath) }}" alt="Logo empresa" id="cfgLogoImg">
                       @else
                         <div id="cfgLogoFallback" style="display:flex;align-items:center;gap:10px">
-                          <span style="width:38px;height:38px;border-radius:9px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">A</span>
+                          <span style="width:38px;height:38px;border-radius:9px;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">A</span>
                           <div style="text-align:left;line-height:1.15">
                             <div style="font-weight:800;font-size:13px;color:#0f172a">APEX TECH</div>
                             <div style="font-size:10px;color:#64748b">POS &amp; RETAIL</div>
@@ -251,7 +250,7 @@
                         <i class="fa-solid fa-arrow-up-from-bracket"></i> Cambiar imagen
                       </button>
                       <button type="button" class="cfg-btn cfg-btn-sm cfg-btn-danger" onclick="cfgRemoveLogo()">
-                        <i class="fa-regular fa-trash-can"></i> Quitar
+                        <i class="fa-solid fa-trash-can"></i> Quitar
                       </button>
                     </div>
                   </div>
@@ -696,7 +695,7 @@
                       <img src="{{ asset($logoPath) }}" alt="Logo" id="pvLogoImg" class="sz-{{ $logoTamano }}">
                     @else
                       <div id="pvLogoFallback" style="display:flex;align-items:center;gap:6px">
-                        <span style="width:26px;height:26px;border-radius:6px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">A</span>
+                        <span style="width:26px;height:26px;border-radius:6px;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">A</span>
                         <div style="line-height:1.1;text-align:left">
                           <div style="font-weight:800;font-size:10px;color:#0f172a">APEX TECH</div>
                           <div style="font-size:8px;color:#64748b">POS &amp; RETAIL</div>
@@ -835,7 +834,7 @@
     document.getElementById('inpEliminarLogo').value = '1';
     document.getElementById('inpLogoFile').value = '';
     document.getElementById('cfgLogoFilename').textContent = 'Sin logo personalizado (predeterminado)';
-    const fallbackHtml = `<div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:7px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">A</span><div style="text-align:left;line-height:1.1"><div style="font-weight:800;font-size:11px;color:#0f172a">APEX TECH</div><div style="font-size:8.5px;color:#64748b">POS &amp; RETAIL</div></div></div>`;
+    const fallbackHtml = `<div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:7px;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">A</span><div style="text-align:left;line-height:1.1"><div style="font-weight:800;font-size:11px;color:#0f172a">APEX TECH</div><div style="font-size:8.5px;color:#64748b">POS &amp; RETAIL</div></div></div>`;
     document.getElementById('cfgLogoBox').innerHTML = fallbackHtml;
     document.getElementById('pvLogoContainer').innerHTML = fallbackHtml;
   }
@@ -849,7 +848,7 @@
     const simbolo = document.getElementById('inpSimbolo')?.value.trim() || '$';
     const iva = document.getElementById('inpIva')?.value || '13';
     const inclIva = document.getElementById('chkPrecioIva')?.checked;
-    const color = document.getElementById('inpColorPrimario')?.value || '#2563eb';
+    const color = document.getElementById('inpColorPrimario')?.value || '#0284c7';
     const pie = document.getElementById('inpPieDoc')?.value.trim() || '';
     const verBancos = document.getElementById('chkPdfBancos')?.checked;
 

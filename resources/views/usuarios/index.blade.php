@@ -31,7 +31,7 @@
 .um-page{
   --um-card:#ffffff; --um-soft:#f8fafc; --um-border:#e5e9f2; --um-text:#0f172a;
   --um-muted:#64748b; --um-faint:#94a3b8;
-  --um-blue:#2563eb; --um-blue-soft:#eff6ff; --um-green:#16a34a; --um-green-soft:#ecfdf5;
+  --um-blue:#0284c7; --um-blue-soft:#eff6ff; --um-green:#16a34a; --um-green-soft:#ecfdf5;
   --um-orange:#e8890c; --um-orange-soft:#fff7ed; --um-purple:#7c3aed; --um-purple-soft:#f5f3ff;
   --um-red:#dc2626; --um-red-soft:#fef2f2;
   color:var(--um-text);
@@ -67,7 +67,7 @@ html.dark-mode .um-page{
 html.dark-mode .um-btn:hover{border-color:#2b3d5c;background:#0d1a2c}
 .um-btn-primary{background:var(--um-blue);border-color:var(--um-blue);color:#fff}
 .um-btn-primary i{color:#fff}
-.um-btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.um-btn-primary:hover{background:#0369a1;border-color:#0369a1;color:#fff}
 
 /* ── KPIs ─────────────────────────────────────────────────── */
 .um-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -139,7 +139,7 @@ html.dark-mode .um-btn:hover{border-color:#2b3d5c;background:#0d1a2c}
 .um-role i{font-size:11px}
 .um-role.admin{color:#e8890c !important}
 .um-role.supervisor{color:#7c3aed !important}
-.um-role.cajero{color:#2563eb !important}
+.um-role.cajero{color:#0284c7 !important}
 .um-role.vendedor{color:#16a34a !important}
 .um-role.bodeguero{color:#0891b2 !important}
 .um-role.contador{color:#64748b !important}
@@ -149,7 +149,7 @@ html.dark-mode .um-btn:hover{border-color:#2b3d5c;background:#0d1a2c}
 .um-pin.off{color:#d97706 !important}
 .um-pin i{font-size:11px}
 .um-code-chip{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 8px;border-radius:6px;
-  background:#eef4ff;color:#2563eb;font-size:10.8px;font-weight:800;letter-spacing:.5px}
+  background:#eef4ff;color:#0284c7;font-size:10.8px;font-weight:800;letter-spacing:.5px}
 .um-code-chip i{font-size:9.5px}
 html.dark-mode .um-code-chip{background:rgba(37,99,235,.18);color:#93c5fd}
 
@@ -247,7 +247,7 @@ html.dark-mode .um-perms{background:#0b1526}
 .um-perm{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--um-border);
   border-radius:7px;padding:7px 9px;font-size:11.2px;color:var(--um-text);cursor:pointer;line-height:1.25}
 html.dark-mode .um-perm{background:#101c2f}
-.um-perm input{width:14px;height:14px;accent-color:#2563eb;flex-shrink:0;margin:0}
+.um-perm input{width:14px;height:14px;accent-color:#0284c7;flex-shrink:0;margin:0}
 .um-perm:hover{border-color:#bfd3f8}
 
 .um-alert{margin:12px 20px 0;border-radius:8px;padding:9px 11px;font-size:11.5px;font-weight:600;
@@ -258,7 +258,7 @@ html.dark-mode .um-perm{background:#101c2f}
 .um-tmp-label{font-size:10.6px;color:var(--um-muted);margin-bottom:3px}
 .um-tmp-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .um-tmp-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:800;color:var(--um-text);letter-spacing:.4px}
-.um-copy{border:none;background:transparent;color:#2563eb;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.um-copy{border:none;background:transparent;color:#0284c7;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .um-copy:hover{text-decoration:underline}
 
 .um-toast{position:fixed;right:20px;bottom:20px;z-index:1300;background:#0f9d58;color:#fff;border-radius:9px;
@@ -279,12 +279,11 @@ html.dark-mode .um-perm{background:#101c2f}
 
 <div class="um-page">
 
-  <header class="um-head">
-    <div class="um-head-main">
-      <div class="um-head-icon"><i class="fa-solid fa-user-gear"></i></div>
-      <div>
-        <h1>Gestión de Usuarios y Permisos</h1>
-      </div>
+  <div class="page-header" style="margin-bottom:16px">
+    <div>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-user-gear"></i> Gestión de Usuarios y Permisos
+      </h1>
     </div>
     <div class="um-head-actions">
       <a href="{{ route('usuarios.exportar') }}" class="um-btn"><i class="fa-solid fa-download"></i> Exportar CSV</a>
@@ -292,7 +291,7 @@ html.dark-mode .um-perm{background:#101c2f}
         <i class="fa-solid fa-user-plus"></i> Nuevo Usuario
       </button>
     </div>
-  </header>
+  </div>
 
   <section class="um-kpis">
     <div class="um-kpi">
@@ -623,7 +622,7 @@ html.dark-mode .um-perm{background:#101c2f}
             <div class="um-eye" style="flex:1">
               <input type="text" name="pin" id="umPin" inputmode="numeric" maxlength="6" autocomplete="off"
                      value="{{ old('pin') }}" placeholder="••••">
-              <button type="button" onclick="umVerPin('umPin', this)" title="Mostrar / ocultar PIN"><i class="fa-regular fa-eye"></i></button>
+              <button type="button" onclick="umVerPin('umPin', this)" title="Mostrar / ocultar PIN"><i class="fa-solid fa-eye"></i></button>
             </div>
             <button type="button" class="um-mini" onclick="umGenerarPin('umPin')"><i class="fa-solid fa-dice"></i> Generar</button>
           </div>
@@ -634,7 +633,7 @@ html.dark-mode .um-perm{background:#101c2f}
           <div class="um-input-group">
             <div class="um-eye" style="flex:1">
               <input type="password" name="password" id="umPassword" autocomplete="new-password" placeholder="Dejar vacío para generar automática">
-              <button type="button" onclick="umVerPin('umPassword', this)" title="Mostrar / ocultar"><i class="fa-regular fa-eye"></i></button>
+              <button type="button" onclick="umVerPin('umPassword', this)" title="Mostrar / ocultar"><i class="fa-solid fa-eye"></i></button>
             </div>
             <button type="button" class="um-mini" onclick="umGenerarClave()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generar</button>
           </div>
@@ -704,7 +703,7 @@ html.dark-mode .um-perm{background:#101c2f}
   <div class="um-modal-card sm" role="dialog" aria-modal="true" aria-labelledby="umSegTitulo">
     <div class="um-modal-head">
       <div>
-        <h2 id="umSegTitulo" style="color:#2563eb;font-size:13px;font-weight:800;margin-bottom:4px">Seguridad de Acceso</h2>
+        <h2 id="umSegTitulo" style="color:#0284c7;font-size:13px;font-weight:800;margin-bottom:4px">Seguridad de Acceso</h2>
         <p id="umSegNombre" style="font-size:16px;font-weight:800;color:var(--um-text);margin:0">Usuario</p>
       </div>
       <button type="button" class="um-modal-x" onclick="umCerrar('umModalSeguridad')" aria-label="Cerrar">&times;</button>
@@ -725,7 +724,7 @@ html.dark-mode .um-perm{background:#101c2f}
           <div class="um-tmp-label">Clave temporal sugerida para <span id="umSegEmail">usuario@apextech.sv</span></div>
           <div class="um-tmp-row">
             <code id="umSegClave">Apx#000000</code>
-            <button type="button" class="um-copy" onclick="umCopiarClave()"><i class="fa-regular fa-copy"></i> Copiar</button>
+            <button type="button" class="um-copy" onclick="umCopiarClave()"><i class="fa-solid fa-copy"></i> Copiar</button>
           </div>
         </div>
         <input type="hidden" name="password" id="umSegPassword">
@@ -928,7 +927,7 @@ html.dark-mode .um-perm{background:#101c2f}
     const icono = btn.querySelector('i');
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
-    icono.className = visible ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+    icono.className = visible ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
   };
 
   window.umGenerarCodigoAcceso = function () {
@@ -948,7 +947,7 @@ html.dark-mode .um-perm{background:#101c2f}
     input.value = out;
     input.type = 'text';
     const btn = input.closest('.um-input-group').querySelector('.um-eye button i');
-    if (btn) btn.className = 'fa-regular fa-eye-slash';
+    if (btn) btn.className = 'fa-solid fa-eye-slash';
   };
 
   /* ── Suspender / reactivar ───────────────────────────── */
