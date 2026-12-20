@@ -4,17 +4,27 @@
 @section('content')
 <style>
 .prod-page { padding: 6px 0 30px; }
-.prod-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
+
+.prod-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: var(--radius, 6px);
+  border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1;
+  font-size: 0.82rem; font-weight: 800; line-height: 1.2;
+  text-decoration: none; cursor: pointer; white-space: nowrap; transition: .15s;
 }
-.prod-title { font-size: 1.55rem; font-weight: 800; margin: 0; color: #0f172a; }
-.prod-sub { font-size: 0.85rem; color: #64748b; margin-top: 2px; }
-html.dark-mode .prod-title, body.dark-mode .prod-title { color: #f8fafc; }
+.prod-btn:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+.prod-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+.prod-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #fff; }
+.prod-btn-sm { height: 30px; padding: 0 10px; font-size: 0.76rem; }
+.prod-btn-block { width: 100%; }
+.prod-btn-danger { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+.prod-btn-danger:hover { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+html.dark-mode .prod-btn, body.dark-mode .prod-btn { background: #0c2433; border-color: #1e4e6e; color: #7dd3fc; }
+html.dark-mode .prod-btn:hover, body.dark-mode .prod-btn:hover { background: #0e2c3f; border-color: #0369a1; color: #bae6fd; }
+html.dark-mode .prod-btn-primary, body.dark-mode .prod-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+html.dark-mode .prod-btn-primary:hover, body.dark-mode .prod-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #fff; }
+html.dark-mode .prod-btn-danger, body.dark-mode .prod-btn-danger { background: #3b1a1a; border-color: #5b2525; color: #f87171; }
+html.dark-mode .prod-btn-danger:hover, body.dark-mode .prod-btn-danger:hover { background: #4a1f1f; border-color: #7f2d2d; color: #fca5a5; }
 
 .prod-layout {
   display: grid;
@@ -27,7 +37,7 @@ html.dark-mode .prod-title, body.dark-mode .prod-title { color: #f8fafc; }
 .prod-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 20px;
   margin-bottom: 18px;
   box-shadow: 0 1px 3px rgba(15,23,42,0.04);
@@ -54,19 +64,23 @@ html.dark-mode .prod-card, body.dark-mode .prod-card {
   align-items: center;
   gap: 8px;
 }
+.prod-card-title i { color: #0284c7; }
 html.dark-mode .prod-card-title, body.dark-mode .prod-card-title { color: #f1f5f9; }
+html.dark-mode .prod-card-title i, body.dark-mode .prod-card-title i { color: #38bdf8; }
 
 .prod-link-action {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: #2563eb;
+  font-weight: 800;
+  color: #0284c7;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
   text-decoration: none;
 }
-.prod-link-action:hover { text-decoration: underline; }
+.prod-link-action:hover { color: #0369a1; text-decoration: underline; }
+html.dark-mode .prod-link-action, body.dark-mode .prod-link-action { color: #38bdf8; }
+html.dark-mode .prod-link-action:hover, body.dark-mode .prod-link-action:hover { color: #7dd3fc; }
 
 .prod-lbl-row {
   display: flex;
@@ -74,7 +88,7 @@ html.dark-mode .prod-card-title, body.dark-mode .prod-card-title { color: #f1f5f
   align-items: center;
   margin-bottom: 5px;
 }
-.prod-lbl { font-size: 0.8rem; font-weight: 700; color: #334155; margin: 0; }
+.prod-lbl { font-size: 0.8rem; font-weight: 800; color: #334155; margin: 0; }
 html.dark-mode .prod-lbl, body.dark-mode .prod-lbl { color: #cbd5e1; }
 
 .prod-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -83,6 +97,12 @@ html.dark-mode .prod-lbl, body.dark-mode .prod-lbl { color: #cbd5e1; }
 
 .prod-hint { font-size: 0.75rem; color: #64748b; margin-top: 4px; display: block; }
 .prod-hint.green { color: #10b981; font-weight: 700; }
+.prod-muted { color: #64748b; }
+.prod-price { color: #0284c7; }
+html.dark-mode .prod-hint, body.dark-mode .prod-hint,
+html.dark-mode .prod-muted, body.dark-mode .prod-muted { color: #94a3b8; }
+html.dark-mode .prod-hint.green, body.dark-mode .prod-hint.green { color: #34d399; }
+html.dark-mode .prod-price, body.dark-mode .prod-price { color: #38bdf8; }
 
 .tax-toggle-group {
   display: inline-flex;
@@ -92,40 +112,53 @@ html.dark-mode .prod-lbl, body.dark-mode .prod-lbl { color: #cbd5e1; }
 }
 .tax-pill {
   border: 1px solid #cbd5e1;
-  background: #f8fafc;
+  background: #f8f9fc;
   color: #475569;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 800;
   padding: 4px 10px;
   border-radius: 6px;
   cursor: pointer;
+  transition: .15s;
 }
+.tax-pill:hover { background: #f1f5f9; border-color: #94a3b8; }
 .tax-pill.active {
-  background: #0f172a;
+  background: #0284c7;
   color: #ffffff;
-  border-color: #0f172a;
+  border-color: #0284c7;
 }
+.tax-pill.active:hover { background: #0369a1; border-color: #0369a1; }
 html.dark-mode .tax-pill, body.dark-mode .tax-pill {
-  background: #12141c;
-  color: #94a3b8;
+  background: #1a1e29;
+  color: #cbd5e1;
   border-color: #334155;
 }
+html.dark-mode .tax-pill:hover, body.dark-mode .tax-pill:hover {
+  background: #242938;
+  border-color: #475569;
+}
 html.dark-mode .tax-pill.active, body.dark-mode .tax-pill.active {
-  background: #2563eb;
+  background: #0284c7;
   color: #ffffff;
-  border-color: #2563eb;
+  border-color: #0284c7;
+}
+html.dark-mode .tax-pill.active:hover, body.dark-mode .tax-pill.active:hover {
+  background: #0369a1;
+  border-color: #0369a1;
 }
 .tax-info-badge {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
   font-size: 0.74rem;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 6px;
 }
 html.dark-mode .tax-info-badge, body.dark-mode .tax-info-badge {
-  background: rgba(37,99,235,0.18);
-  color: #60a5fa;
+  background: #0c2433;
+  color: #7dd3fc;
+  border-color: #1e4e6e;
 }
 
 .check-tile-grid {
@@ -141,28 +174,35 @@ html.dark-mode .tax-info-badge, body.dark-mode .tax-info-badge {
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #f8fafc;
+  border-radius: 10px;
+  background: #f8f9fc;
   cursor: pointer;
+  transition: .15s;
 }
+.check-tile:hover { border-color: #bae6fd; background: #f0f9ff; }
 html.dark-mode .check-tile, body.dark-mode .check-tile {
-  background: #141822;
+  background: #202534;
   border-color: #2c3244;
+}
+html.dark-mode .check-tile:hover, body.dark-mode .check-tile:hover {
+  background: #242938;
+  border-color: #334155;
 }
 .check-tile strong { display: block; font-size: 0.82rem; color: #0f172a; }
 .check-tile small { display: block; font-size: 0.72rem; color: #64748b; }
 html.dark-mode .check-tile strong, body.dark-mode .check-tile strong { color: #f1f5f9; }
+html.dark-mode .check-tile small, body.dark-mode .check-tile small { color: #94a3b8; }
 
 .pres-empty-box {
   border: 1px dashed #cbd5e1;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 12px;
   text-align: center;
   font-size: 0.8rem;
   color: #64748b;
   margin-top: 10px;
 }
-html.dark-mode .pres-empty-box, body.dark-mode .pres-empty-box { border-color: #334155; }
+html.dark-mode .pres-empty-box, body.dark-mode .pres-empty-box { border-color: #334155; color: #94a3b8; }
 
 .upload-zone {
   border: 2px dashed #cbd5e1;
@@ -170,14 +210,18 @@ html.dark-mode .pres-empty-box, body.dark-mode .pres-empty-box { border-color: #
   padding: 24px 16px;
   text-align: center;
   cursor: pointer;
-  background: #f8fafc;
+  background: #f8f9fc;
   transition: .2s;
 }
-.upload-zone:hover { border-color: #2563eb; background: #eff6ff; }
+.upload-zone:hover { border-color: #0284c7; background: #f0f9ff; }
 .upload-zone.dragover { border-color:#0284c7; background:#e0f2fe; }
 html.dark-mode .upload-zone, body.dark-mode .upload-zone {
-  background: #141822;
+  background: #202534;
   border-color: #334155;
+}
+html.dark-mode .upload-zone:hover, body.dark-mode .upload-zone:hover {
+  background: #0c2433;
+  border-color: #0284c7;
 }
 html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
   background: #0c2433;
@@ -206,20 +250,22 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
     <input type="hidden" name="presentaciones" id="presentacionesInput">
 
     {{-- CABECERA --}}
-    <div class="prod-header">
+    <div class="page-header" style="margin-bottom:16px">
       <div>
-        <h1 class="prod-title">{{ $producto ? 'Editar Producto' : 'Nuevo Producto' }}</h1>
+        <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+          <i class="fa-solid fa-box-open"></i> {{ $producto ? 'Editar Producto' : 'Nuevo Producto' }}
+        </h1>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap">
-        <a href="{{ route('productos.index') }}" class="btn btn-light" style="font-weight:700">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+        <a href="{{ route('productos.index') }}" class="prod-btn">
           <i class="fa-solid fa-arrow-left"></i> Volver
         </a>
         @if(!$producto)
-        <button type="button" class="btn btn-secondary" onclick="submitProducto(true)" style="font-weight:700">
+        <button type="button" class="prod-btn" onclick="submitProducto(true)">
           <i class="fa-solid fa-plus"></i> Guardar y crear otro
         </button>
         @endif
-        <button type="button" class="btn btn-primary" onclick="submitProducto(false)" style="font-weight:800; background:#2563eb; border:none">
+        <button type="button" class="prod-btn prod-btn-primary" onclick="submitProducto(false)">
           <i class="fa-solid fa-floppy-disk"></i> {{ $producto ? 'Actualizar Producto' : 'Guardar Producto' }}
         </button>
       </div>
@@ -342,7 +388,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <div>
               <label class="prod-lbl" style="display:block; margin-bottom:5px">Precio venta ($) <span style="color:#ef4444">*</span></label>
               <input type="number" name="precio_venta" id="precioVentaInput" step="0.01" min="0.01" required class="form-control"
-                     value="{{ old('precio_venta', $producto->precio_venta ?? '') }}" oninput="onVentaChange()" style="font-weight:800; color:#2563eb">
+                     value="{{ old('precio_venta', $producto->precio_venta ?? '') }}" oninput="onVentaChange()" style="font-weight:800; color:#0284c7">
               <span class="prod-hint" id="hintFinalCliente">Final al cliente: $0.00</span>
               @error('precio_venta')<span class="text-danger" style="font-size:0.78rem">{{ $message }}</span>@enderror
             </div>
@@ -450,14 +496,14 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
                 @endforeach
               </select>
               <input type="number" id="comboCantidad" value="1" min="1" class="form-control" placeholder="Cant.">
-              <button type="button" class="btn btn-secondary" onclick="agregarComboItem()">+ Agregar</button>
+              <button type="button" class="prod-btn" style="height:38px" onclick="agregarComboItem()">+ Agregar</button>
             </div>
           </div>
 
           {{-- Presentaciones Adicionales --}}
           <div style="border-top:1px solid rgba(148,163,184,0.2); padding-top:14px">
             <div style="margin-bottom:10px">
-              <strong style="font-size:0.86rem; display:block"><i class="fa-solid fa-layer-group" style="color:#64748b; margin-right:5px"></i> Presentaciones adicionales (empaques de venta)</strong>
+              <strong style="font-size:0.86rem; display:block"><i class="fa-solid fa-layer-group prod-muted" style="margin-right:5px"></i> Presentaciones adicionales (empaques de venta)</strong>
             </div>
 
             <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr 110px; gap:8px; align-items:end">
@@ -473,7 +519,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
                 <label class="prod-lbl" style="display:block; margin-bottom:4px">Precio venta ($)</label>
                 <input type="number" id="presPrecio" value="0.00" min="0" step="0.01" class="form-control">
               </div>
-              <button type="button" class="btn btn-dark" style="height:38px; font-weight:800" onclick="agregarPresentacion()">+ Agregar</button>
+              <button type="button" class="prod-btn" style="height:38px" onclick="agregarPresentacion()">+ Agregar</button>
             </div>
 
             <div id="presentacionesBody"></div>
@@ -486,7 +532,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
         {{-- IMAGEN DEL PRODUCTO --}}
         <div class="prod-card">
           <div class="prod-card-head" style="margin-bottom:12px">
-            <h3 class="prod-card-title">Imagen del Producto</h3>
+            <h3 class="prod-card-title"><i class="fa-solid fa-image"></i> Imagen del Producto</h3>
           </div>
 
           <input type="file" name="imagen" id="imagenInput" accept="image/*" style="display:none" onchange="previewImagen(this)">
@@ -500,11 +546,11 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
                    style="max-height:150px; border-radius:8px; max-width:100%; object-fit:contain">
             </div>
             <div id="imagenPlaceholder" style="display:{{ !empty($producto->imagen) ? 'none' : 'block' }}">
-              <i class="fa-regular fa-image" style="font-size:2rem; color:#94a3b8; margin-bottom:8px; display:block"></i>
+              <i class="fa-solid fa-image" style="font-size:2rem; color:#94a3b8; margin-bottom:8px; display:block"></i>
               <strong style="font-size:0.86rem; display:block">Arrastra una imagen aquí o haz clic</strong>
-              <span style="font-size:0.75rem; color:#64748b; display:block; margin:4px 0 12px">JPG, PNG, WEBP, GIF, BMP, SVG, AVIF o ICO · Máx. 5 MB</span>
+              <span class="prod-muted" style="font-size:0.75rem; display:block; margin:4px 0 12px">JPG, PNG, WEBP, GIF, BMP, SVG, AVIF o ICO · Máx. 5 MB</span>
             </div>
-            <span class="btn btn-sm btn-light" style="font-weight:700; border:1px solid #cbd5e1">
+            <span class="prod-btn prod-btn-sm">
               <i class="fa-solid fa-upload"></i> Seleccionar archivo
             </span>
           </div>
@@ -515,58 +561,58 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
         {{-- RESUMEN DE FICHA --}}
         <div class="prod-card">
           <div class="prod-card-head" style="margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px">
-            <h3 class="prod-card-title">Resumen de Ficha</h3>
-            <span id="fichaSku" style="font-family:monospace; font-size:0.78rem; color:#64748b; font-weight:700">{{ $producto->sku ?? 'SIN SKU' }}</span>
+            <h3 class="prod-card-title"><i class="fa-solid fa-clipboard-list"></i> Resumen de Ficha</h3>
+            <span id="fichaSku" class="prod-muted" style="font-family:monospace; font-size:0.78rem; font-weight:700">{{ $producto->sku ?? 'SIN SKU' }}</span>
           </div>
 
           <div style="margin-bottom:14px">
             <strong id="fichaNombre" style="font-size:0.95rem; display:block">{{ $producto->nombre ?? 'Nombre del producto' }}</strong>
-            <span id="fichaMeta" style="font-size:0.76rem; color:#64748b">Sin categoría · Unidad</span>
+            <span id="fichaMeta" class="prod-muted" style="font-size:0.76rem">Sin categoría · Unidad</span>
           </div>
 
           <div style="margin-bottom:12px">
             <div class="ficha-row">
-              <span style="color:#64748b">Costo compra (c/ IVA)</span>
+              <span class="prod-muted">Costo compra (c/ IVA)</span>
               <strong id="fichaCosto">$0.00</strong>
             </div>
             <div class="ficha-row">
-              <span style="color:#64748b">Precio venta público</span>
-              <strong id="fichaVenta" style="color:#2563eb">$0.00</strong>
+              <span class="prod-muted">Precio venta público</span>
+              <strong id="fichaVenta" class="prod-price">$0.00</strong>
             </div>
             <div class="ficha-row">
-              <span style="color:#64748b">Ganancia neta / ud</span>
+              <span class="prod-muted">Ganancia neta / ud</span>
               <strong id="fichaGanancia" style="color:#10b981">$0.00 (0.0%)</strong>
             </div>
             <div class="ficha-row">
-              <span style="color:#64748b">Régimen fiscal</span>
+              <span class="prod-muted">Régimen fiscal</span>
               <strong id="fichaRegimen">Gravado (IVA 13%)</strong>
             </div>
             <div class="ficha-row">
-              <span style="color:#64748b">Stock inicial / Mínimo</span>
+              <span class="prod-muted">Stock inicial / Mínimo</span>
               <strong id="fichaStock">0 / 5 unidades</strong>
             </div>
             <div class="ficha-row">
-              <span style="color:#64748b">Presentaciones</span>
+              <span class="prod-muted">Presentaciones</span>
               <strong id="fichaPres">0 adicionales</strong>
             </div>
           </div>
 
           <div id="fichaSalud" style="font-size:0.8rem; font-weight:700; color:#10b981; margin-bottom:14px">
-            <i class="fa-regular fa-circle-check"></i> Margen saludable
+            <i class="fa-solid fa-circle-check"></i> Margen saludable
           </div>
 
-          <button type="button" class="btn btn-primary btn-block" onclick="submitProducto(false)"
-                  style="width:100%; height:42px; font-weight:800; background:#2563eb; border:none; margin-bottom:8px">
+          <button type="button" class="prod-btn prod-btn-primary prod-btn-block" onclick="submitProducto(false)"
+                  style="height:42px; margin-bottom:8px">
             <i class="fa-solid fa-floppy-disk"></i> {{ $producto ? 'Actualizar Producto' : 'Guardar Producto' }}
           </button>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
             @if(!$producto)
-            <button type="button" class="btn btn-light" onclick="submitProducto(true)" style="font-weight:700; font-size:0.8rem">
+            <button type="button" class="prod-btn prod-btn-sm" onclick="submitProducto(true)">
               Guardar y otro
             </button>
             @endif
-            <a href="{{ route('productos.index') }}" class="btn btn-light" style="font-weight:700; font-size:0.8rem; text-align:center; {{ $producto ? 'grid-column:1 / -1' : '' }}">
+            <a href="{{ route('productos.index') }}" class="prod-btn prod-btn-sm" style="{{ $producto ? 'grid-column:1 / -1' : '' }}">
               Cancelar
             </a>
           </div>
@@ -700,7 +746,7 @@ function syncFicha() {
 
   const saludEl = document.getElementById('fichaSalud');
   if (ganancia > 0 && pct >= 15) {
-    saludEl.innerHTML = '<i class="fa-regular fa-circle-check"></i> Margen saludable';
+    saludEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Margen saludable';
     saludEl.style.color = '#10b981';
   } else {
     saludEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Revisar margen';
@@ -740,7 +786,7 @@ function renderComboItems(){
   else {
     body.innerHTML = '<table class="table table-sm" style="margin:6px 0"><tbody>' + comboItems.map((it,idx) => `
       <tr><td>${it.nombre}</td><td>x${it.cantidad}</td>
-      <td style="text-align:right"><button type="button" class="btn btn-sm btn-danger" onclick="quitarComboItem(${idx})"><i class="fa-solid fa-xmark"></i></button></td></tr>
+      <td style="text-align:right"><button type="button" class="prod-btn prod-btn-sm prod-btn-danger" onclick="quitarComboItem(${idx})"><i class="fa-solid fa-xmark"></i></button></td></tr>
     `).join('') + '</tbody></table>';
   }
   document.getElementById('comboItemsInput').value = JSON.stringify(comboItems);
@@ -771,7 +817,7 @@ function renderPresentaciones(){
   } else {
     body.innerHTML = '<table class="table table-sm" style="margin-top:10px"><tbody>' + presentaciones.map((p,idx) => `
       <tr><td><strong>${p.nombre}</strong></td><td>${p.factor} uds</td><td>$${parseFloat(p.precio).toFixed(2)}</td>
-      <td style="text-align:right"><button type="button" class="btn btn-sm btn-danger" onclick="quitarPresentacion(${idx})"><i class="fa-solid fa-xmark"></i></button></td></tr>
+      <td style="text-align:right"><button type="button" class="prod-btn prod-btn-sm prod-btn-danger" onclick="quitarPresentacion(${idx})"><i class="fa-solid fa-xmark"></i></button></td></tr>
     `).join('') + '</tbody></table>';
   }
   document.getElementById('presentacionesInput').value = JSON.stringify(presentaciones);
