@@ -87,16 +87,11 @@ html.dark-mode .rm-report-meta strong, body.dark-mode .rm-report-meta strong { c
 </style>
 
 <div class="rm-page">
-  <div class="rm-top">
+  <div class="page-header rm-no-print" style="margin-bottom:16px">
     <div>
-      <h1 class="rm-title"><i class="fa-solid fa-file-invoice-dollar" style="color:#0284c7"></i> Reporte de movimientos de caja</h1>
-    </div>
-    <div class="rm-breadcrumb rm-no-print">
-      <a href="{{ route('dashboard') }}">Inicio</a>
-      <span>/</span>
-      <a href="{{ route('caja.administrar_corte') }}">Cajas</a>
-      <span>/</span>
-      <span class="cur">Reporte de movimientos</span>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-file-invoice-dollar"></i> Reporte de movimientos de caja
+      </h1>
     </div>
   </div>
 

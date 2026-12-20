@@ -212,21 +212,11 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
 </style>
 
 <div class="cf-wrap">
-  <div class="cf-head">
+  <div class="page-header" style="margin-bottom:16px">
     <div>
-      <div class="cf-breadcrumb">
-        <a href="{{ route('dashboard') }}">Inicio</a>
-        <i class="fa-solid fa-chevron-right"></i>
-        <span>Inventario</span>
-        <i class="fa-solid fa-chevron-right"></i>
-        <a href="{{ route('inventario.cargas.index') }}">Cargas de Inventario</a>
-        <i class="fa-solid fa-chevron-right"></i>
-        <span class="cur">{{ $esEdicion ? 'Editar' : 'Agregar' }}</span>
-      </div>
-      <h1 class="cf-title">
-        <span class="cf-title-ico"><i class="fa-solid fa-boxes-packing"></i></span>
-        {{ $tituloPagina }}
-        <span class="cf-code-pill">{{ $codigoVisible }}</span>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-boxes-packing"></i> {{ $tituloPagina }}
+        <span class="cf-code-pill" style="vertical-align:middle; margin-left:8px;">{{ $codigoVisible }}</span>
       </h1>
     </div>
     <div class="cf-head-actions">
@@ -362,7 +352,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
           <div class="cf-actions">
             <a href="{{ route('inventario.cargas.index') }}" class="cf-btn cf-btn-ghost"><i class="fa-solid fa-xmark"></i> Cancelar</a>
             <button type="button" id="btnBorrador" class="cf-btn cf-btn-outline">
-              <i class="fa-regular fa-floppy-disk"></i> Guardar Borrador
+              <i class="fa-solid fa-floppy-disk"></i> Guardar Borrador
             </button>
             <button type="button" id="btnAplicar" class="cf-btn cf-btn-success">
               <i class="fa-solid fa-circle-check"></i> Aplicar Carga al Stock
@@ -823,7 +813,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
     const btnA = document.getElementById('btnAplicar');
     btnB.disabled = cargando;
     btnA.disabled = cargando;
-    const htmlB = '<i class="fa-regular fa-floppy-disk"></i> Guardar Borrador';
+    const htmlB = '<i class="fa-solid fa-floppy-disk"></i> Guardar Borrador';
     const htmlA = '<i class="fa-solid fa-circle-check"></i> Aplicar Carga al Stock';
     const spin = '<i class="fa-solid fa-spinner fa-spin"></i> ';
     if (!cargando) { btnB.innerHTML = htmlB; btnA.innerHTML = htmlA; return; }

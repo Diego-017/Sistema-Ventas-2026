@@ -238,11 +238,12 @@
   body.dark-mode .mg-prod-meta, html.dark-mode .mg-prod-meta { color:#94a3b8; }
 </style>
 
-<div class="mg-head">
+<div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 class="mg-title">Tabla de Márgenes y Rentabilidad</h1>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+      <i class="fa-solid fa-chart-line"></i> Tabla de Márgenes y Rentabilidad
+    </h1>
   </div>
-
   <div class="mg-head-actions">
     <a href="{{ $mgUrl(['iva' => $filtros['neto'] ? 0 : 1]) }}"
        class="mg-btn mg-btn-net {{ $filtros['neto'] ? 'active' : '' }}"

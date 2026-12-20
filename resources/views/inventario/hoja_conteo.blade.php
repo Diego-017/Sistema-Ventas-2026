@@ -175,17 +175,12 @@
   body.dark-mode .hc-breadcrumb .current, html.dark-mode .hc-breadcrumb .current { color:#f1f5f9; }
 </style>
 
-<div class="hc-breadcrumb">
-  <a href="{{ route('inventario.stock') }}">Inventario</a>
-  <span class="sep">/</span>
-  <span class="current">Hoja de Conteo</span>
-</div>
-
-<div class="hc-head">
+<div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 class="hc-title">Hoja de Conteo de Inventario</h1>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+      <i class="fa-solid fa-clipboard-check"></i> Hoja de Conteo de Inventario
+    </h1>
   </div>
-
   <div class="hc-head-actions">
     {{-- Conteo ciego --}}
     <form method="POST" action="{{ route('inventario.hoja_conteo.config') }}" style="display:inline">

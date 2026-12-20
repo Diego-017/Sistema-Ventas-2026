@@ -251,17 +251,12 @@
   body.dark-mode .vc-note a, html.dark-mode .vc-note a { color:#7dd3fc; }
 </style>
 
-<div class="vc-breadcrumb">
-  <a href="{{ route('inventario.stock') }}">Inventario</a>
-  <span class="sep">/</span>
-  <span class="current">Vencimientos</span>
-</div>
-
-<div class="vc-head">
+<div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 class="vc-title">Control de Vencimientos</h1>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+      <i class="fa-solid fa-calendar-xmark"></i> Control de Vencimientos
+    </h1>
   </div>
-
   <div class="vc-head-actions">
     <a href="{{ route('inventario.vencimientos.csv', request()->query()) }}" class="vc-btn">
       <i class="fa-solid fa-file-csv"></i> Exportar CSV
@@ -302,7 +297,7 @@
 {{-- Aviso de lotes sin fecha --}}
 @if($resumen['sinFecha'] > 0)
   <div class="vc-note">
-    <i class="fa-regular fa-calendar-plus"></i>
+    <i class="fa-solid fa-calendar-plus"></i>
     <span>{{ $resumen['sinFecha'] }} {{ $resumen['sinFecha'] === 1 ? 'lote no tiene' : 'lotes no tienen' }} fecha de caducidad registrada. Agrégala desde el menú de acciones para incluirlos en el control.</span>
     <a href="{{ $pillUrl('sin_fecha') }}">Ver lotes sin fecha →</a>
   </div>
@@ -457,7 +452,7 @@
                           data-nombre="{{ $l->producto->nombre ?? 'Producto' }}"
                           data-fecha="{{ $l->fecha_vencimiento ? $l->fecha_vencimiento->format('Y-m-d') : '' }}"
                           onclick="vcAbrirFecha(this)">
-                    <i class="fa-regular fa-calendar-days"></i>
+                    <i class="fa-solid fa-calendar-days"></i>
                     {{ $l->fecha_vencimiento ? 'Editar fecha de vencimiento' : 'Registrar fecha de vencimiento' }}
                   </button>
 
@@ -524,7 +519,7 @@
 <div id="vcFechaModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)vcCerrar('vcFechaModal')">
   <div class="modal" style="max-width:470px">
     <div class="modal-header">
-      <div class="vc-modal-title"><i class="fa-regular fa-calendar-days"></i> Fecha de vencimiento</div>
+      <div class="vc-modal-title"><i class="fa-solid fa-calendar-days"></i> Fecha de vencimiento</div>
       <button type="button" onclick="vcCerrar('vcFechaModal')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form method="POST" id="vcFechaForm">

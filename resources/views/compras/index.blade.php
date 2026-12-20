@@ -7,18 +7,6 @@
 <style>
   .cmp-page { padding: 4px 0 28px; }
   .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .cmp-head-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.7rem; font-weight: 900; letter-spacing: -.03em; color: #0f172a; line-height: 1.15; }
-  .cmp-head-title i { color: #2563eb; font-size: 1.3rem; }
-  .cmp-head-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .cmp-crumb { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: #64748b; }
-  .cmp-crumb a { color: #2563eb; font-weight: 800; text-decoration: none; }
-  .cmp-crumb a:hover { text-decoration: underline; }
-  .cmp-crumb .is-current { color: #0f172a; font-weight: 800; }
-  html.dark-mode .cmp-head-title, body.dark-mode .cmp-head-title,
-  html.dark-mode .cmp-crumb .is-current, body.dark-mode .cmp-crumb .is-current { color: #f8fafc; }
-  html.dark-mode .cmp-head-title i, body.dark-mode .cmp-head-title i,
-  html.dark-mode .cmp-crumb a, body.dark-mode .cmp-crumb a { color: #60a5fa; }
-  html.dark-mode .cmp-crumb, body.dark-mode .cmp-crumb { color: #94a3b8; }
 
   .cmp-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -28,12 +16,12 @@
     transition: background .15s ease, border-color .15s ease, color .15s ease;
   }
   .cmp-btn:hover { background: #f1f5f9; }
-  .cmp-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
-  .cmp-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .cmp-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+  .cmp-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #ffffff; }
   html.dark-mode .cmp-btn, body.dark-mode .cmp-btn { background: #1c2538; border-color: #2a3650; color: #f1f5f9; }
   html.dark-mode .cmp-btn:hover, body.dark-mode .cmp-btn:hover { background: #26324a; }
-  html.dark-mode .cmp-btn-primary, body.dark-mode .cmp-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
-  html.dark-mode .cmp-btn-primary:hover, body.dark-mode .cmp-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  html.dark-mode .cmp-btn-primary, body.dark-mode .cmp-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+  html.dark-mode .cmp-btn-primary:hover, body.dark-mode .cmp-btn-primary:hover { background: #0369a1; border-color: #0369a1; }
 
   .cmp-filter {
     background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
@@ -55,11 +43,11 @@
     transition: border-color .15s ease, box-shadow .15s ease;
   }
   .cmp-input::placeholder { color: #94a3b8; font-weight: 500; }
-  .cmp-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); }
+  .cmp-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, .14); }
   html.dark-mode .cmp-input, body.dark-mode .cmp-input {
     background: #101726; border-color: #2a3650; color: #f1f5f9; color-scheme: dark;
   }
-  html.dark-mode .cmp-input:focus, body.dark-mode .cmp-input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .16); }
+  html.dark-mode .cmp-input:focus, body.dark-mode .cmp-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .16); }
   .cmp-filter-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 
   .cmp-card {
@@ -75,9 +63,9 @@
   }
   html.dark-mode .cmp-card-head, body.dark-mode .cmp-card-head { border-color: #2a3650; }
   .cmp-card-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #0f172a; }
-  .cmp-card-title i { color: #2563eb; }
+  .cmp-card-title i { color: #0284c7; }
   html.dark-mode .cmp-card-title, body.dark-mode .cmp-card-title { color: #f1f5f9; }
-  html.dark-mode .cmp-card-title i, body.dark-mode .cmp-card-title i { color: #60a5fa; }
+  html.dark-mode .cmp-card-title i, body.dark-mode .cmp-card-title i { color: #38bdf8; }
   .cmp-count {
     display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
     font-size: 11px; font-weight: 800; color: #475569; background: #f1f5f9;
@@ -91,17 +79,17 @@
     color: #64748b; font-weight: 800; background: #f8fafc; border-bottom: 1px solid #e2e8f0; white-space: nowrap;
   }
   .cmp-table th a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-  .cmp-table th a:hover { color: #2563eb; }
+  .cmp-table th a:hover { color: #0284c7; }
   .cmp-table td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #0f172a; }
   .cmp-table tbody tr:last-child td { border-bottom: none; }
   .cmp-table tbody tr:hover td { background: #f8fafc; }
   html.dark-mode .cmp-table th, body.dark-mode .cmp-table th { background: #101726; color: #94a3b8; border-color: #2a3650; }
   html.dark-mode .cmp-table td, body.dark-mode .cmp-table td { color: #f1f5f9; border-color: #233049; }
   html.dark-mode .cmp-table tbody tr:hover td, body.dark-mode .cmp-table tbody tr:hover td { background: #1a2234; }
-  html.dark-mode .cmp-table th a:hover, body.dark-mode .cmp-table th a:hover { color: #60a5fa; }
+  html.dark-mode .cmp-table th a:hover, body.dark-mode .cmp-table th a:hover { color: #38bdf8; }
 
-  .cmp-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; font-size: 12px; color: #2563eb; white-space: nowrap; }
-  html.dark-mode .cmp-code, body.dark-mode .cmp-code { color: #60a5fa; }
+  .cmp-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; font-size: 12px; color: #0284c7; white-space: nowrap; }
+  html.dark-mode .cmp-code, body.dark-mode .cmp-code { color: #38bdf8; }
   .cmp-strong { font-weight: 700; white-space: nowrap; }
   .cmp-row-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: #64748b; white-space: nowrap; }
   html.dark-mode .cmp-row-sub, body.dark-mode .cmp-row-sub { color: #94a3b8; }
@@ -149,7 +137,7 @@
     text-align: left; text-decoration: none !important; cursor: pointer;
   }
   .cmp-menu-item:hover { background: #f1f5f9; }
-  .cmp-menu-item.is-primary { color: #1d4ed8; }
+  .cmp-menu-item.is-primary { color: #0369a1; }
   .cmp-menu-item.is-primary:hover { background: rgba(37, 99, 235, .08); }
   .cmp-menu-item.is-danger { color: #dc2626; }
   .cmp-menu-item.is-danger:hover { background: rgba(220, 38, 38, .08); }
@@ -177,14 +165,13 @@
 </style>
 
 <div class="cmp-page">
-  <div class="cmp-head">
-    <h1 class="cmp-head-title"><i class="fa-solid fa-cart-shopping"></i> Administrar Compras</h1>
-    <div class="cmp-head-right">
-      <div class="cmp-crumb">
-        <a href="{{ route('dashboard') }}">Inicio</a>
-        <span>/</span>
-        <span class="is-current">Compras</span>
-      </div>
+  <div class="page-header" style="margin-bottom:16px">
+    <div>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-cart-shopping"></i> Administrar Compras
+      </h1>
+    </div>
+    <div>
       <a href="{{ route('compras.crear') }}" class="cmp-btn cmp-btn-primary">
         <i class="fa-solid fa-plus"></i> Agregar Compra
       </a>
@@ -243,8 +230,8 @@
     $sortIcon = function (string $col) use ($curSort, $curDir) {
         if ($curSort !== $col) return '<i class="fa-solid fa-sort" style="opacity:0.35"></i>';
         return $curDir === 'asc'
-            ? '<i class="fa-solid fa-sort-up" style="color:#2563eb"></i>'
-            : '<i class="fa-solid fa-sort-down" style="color:#2563eb"></i>';
+            ? '<i class="fa-solid fa-sort-up" style="color:#0284c7"></i>'
+            : '<i class="fa-solid fa-sort-down" style="color:#0284c7"></i>';
     };
   @endphp
 

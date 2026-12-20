@@ -103,7 +103,7 @@
               <td class="ca-right ca-strong {{ $cDiff < 0 ? 'ca-red' : 'ca-green' }}">${{ $fmt($cDiff) }}</td>
               <td class="ca-right">{{ (int) ($c->total_documentos ?: 0) }}</td>
               <td class="ca-center">
-                <a href="{{ route('caja.administrar_corte', array_filter(['sucursal' => $c->sucursal ?: null, 'caja_id' => $c->caja_id, 'ticket' => $c->id])) }}" class="ca-btn ca-btn-ghost ca-btn-xs"><i class="fa-regular fa-file-lines"></i> Ver Ticket</a>
+                <a href="{{ route('caja.administrar_corte', array_filter(['sucursal' => $c->sucursal ?: null, 'caja_id' => $c->caja_id, 'ticket' => $c->id])) }}" class="ca-btn ca-btn-ghost ca-btn-xs"><i class="fa-solid fa-file-lines"></i> Ver Ticket</a>
               </td>
             </tr>
           @empty

@@ -25,12 +25,81 @@ html.dark-mode .prod-filter-card, body.dark-mode .prod-filter-card {
 .prod-filter-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .prod-filter-lbl {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: #334155;
   margin-bottom: 5px;
 }
 html.dark-mode .prod-filter-lbl, body.dark-mode .prod-filter-lbl { color: #cbd5e1; }
+
+.prod-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius, 6px);
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .15s;
+}
+.prod-tool-btn:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+.prod-tool-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+.prod-tool-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #ffffff; }
+.prod-tool-btn-icon { width: 34px; padding: 0; }
+html.dark-mode .prod-tool-btn, body.dark-mode .prod-tool-btn { background: #1a1e29; border-color: #334155; color: #e2e8f0; }
+html.dark-mode .prod-tool-btn:hover, body.dark-mode .prod-tool-btn:hover { background: #242938; border-color: #475569; color: #f1f5f9; }
+html.dark-mode .prod-tool-btn-primary, body.dark-mode .prod-tool-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+html.dark-mode .prod-tool-btn-primary:hover, body.dark-mode .prod-tool-btn-primary:hover { background: #0369a1; border-color: #0369a1; color: #ffffff; }
+
+.prod-table-toolbar { padding: 14px 18px; border-bottom: 1px solid #e2e8f0; }
+html.dark-mode .prod-table-toolbar, body.dark-mode .prod-table-toolbar { border-color: #2c3244; }
+.prod-toolbar-lbl { font-size: 0.85rem; color: #64748b; }
+.prod-toolbar-lbl.strong { font-weight: 700; }
+html.dark-mode .prod-toolbar-lbl, body.dark-mode .prod-toolbar-lbl { color: #94a3b8; }
+
+.prod-sort-idle { opacity: 0.35; margin-left: 4px; }
+.prod-sort-active { color: #0284c7; margin-left: 4px; }
+html.dark-mode .prod-sort-active, body.dark-mode .prod-sort-active { color: #38bdf8; }
+
+.prod-stock-bad { color: #dc2626; }
+.prod-stock-low { color: #d97706; }
+.prod-stock-ok { color: #10b981; }
+html.dark-mode .prod-stock-bad, body.dark-mode .prod-stock-bad { color: #f87171; }
+html.dark-mode .prod-stock-low, body.dark-mode .prod-stock-low { color: #fbbf24; }
+html.dark-mode .prod-stock-ok, body.dark-mode .prod-stock-ok { color: #34d399; }
+
+.prod-money { color: #10b981; }
+html.dark-mode .prod-money, body.dark-mode .prod-money { color: #34d399; }
+
+.prod-status-active {
+  background: #0284c7;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.prod-status-inactive {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+html.dark-mode .prod-status-active, body.dark-mode .prod-status-active { background: #0284c7; color: #ffffff; }
+html.dark-mode .prod-status-inactive, body.dark-mode .prod-status-inactive { background: #3b1a1a; border-color: #5b2525; color: #f87171; }
+
+html.dark-mode #prodTable .badge-info, body.dark-mode #prodTable .badge-info { background: #0c4a6e; color: #bae6fd; }
+html.dark-mode #prodTable .badge-warning, body.dark-mode #prodTable .badge-warning { background: #422006; color: #fde68a; }
 
 .prod-menu-wrap { position: relative; display: inline-block; }
 .prod-menu-btn {
@@ -82,8 +151,18 @@ html.dark-mode .prod-menu-dropdown, body.dark-mode .prod-menu-dropdown {
   cursor: pointer;
 }
 .prod-menu-item:hover { background: #f1f5f9; }
+.prod-menu-item.danger { color: #dc2626; }
+.prod-menu-item.danger:hover { background: #fef2f2; color: #b91c1c; }
+.prod-menu-item.success { color: #059669; }
+.prod-menu-item.success:hover { background: #ecfdf5; color: #047857; }
 html.dark-mode .prod-menu-item, body.dark-mode .prod-menu-item { color: #f1f5f9; }
 html.dark-mode .prod-menu-item:hover, body.dark-mode .prod-menu-item:hover { background: #242938; }
+html.dark-mode .prod-menu-dropdown .prod-menu-item, body.dark-mode .prod-menu-dropdown .prod-menu-item { color: #f1f5f9 !important; }
+html.dark-mode .prod-menu-dropdown .prod-menu-item:hover, body.dark-mode .prod-menu-dropdown .prod-menu-item:hover { background: #242938; color: #ffffff !important; }
+html.dark-mode .prod-menu-dropdown .prod-menu-item.danger, body.dark-mode .prod-menu-dropdown .prod-menu-item.danger { color: #f87171 !important; }
+html.dark-mode .prod-menu-dropdown .prod-menu-item.danger:hover, body.dark-mode .prod-menu-dropdown .prod-menu-item.danger:hover { background: #3b1a1a; color: #fca5a5 !important; }
+html.dark-mode .prod-menu-dropdown .prod-menu-item.success, body.dark-mode .prod-menu-dropdown .prod-menu-item.success { color: #34d399 !important; }
+html.dark-mode .prod-menu-dropdown .prod-menu-item.success:hover, body.dark-mode .prod-menu-dropdown .prod-menu-item.success:hover { background: #0f2e24; color: #6ee7b7 !important; }
 
 .prod-thumb {
   width: 46px;
@@ -121,14 +200,9 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
 
 <div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 style="color:#0284c7; font-size:1.75rem; font-weight:800; margin:0">
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
       <i class="fa-solid fa-cart-shopping"></i> Productos
     </h1>
-  </div>
-  <div style="font-size:0.9rem; color:#64748b; align-self:center">
-    <a href="{{ url('/') }}" style="color:#0284c7; font-weight:700; text-decoration:none">Inicio</a>
-    <span style="margin:0 6px">/</span>
-    <span style="color:#0f172a; font-weight:700">Productos</span>
   </div>
 </div>
 
@@ -177,15 +251,15 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
 
       <div style="display:flex; gap:8px; align-items:center">
         @if(request()->hasAny(['q','proveedor_id','estado','categoria_id','subcategoria_id']))
-          <a href="{{ route('productos.index') }}" class="btn btn-secondary" title="Limpiar filtros">
+          <a href="{{ route('productos.index') }}" class="prod-tool-btn prod-tool-btn-icon" title="Limpiar filtros" aria-label="Limpiar filtros">
             <i class="fa-solid fa-eraser"></i>
           </a>
         @endif
-        <a href="{{ route('productos.catalogo') }}" class="btn btn-secondary">
+        <a href="{{ route('productos.catalogo') }}" class="prod-tool-btn">
           <i class="fa-solid fa-images"></i> Catálogo
         </a>
         @if(session('user.rol') === 'admin' || session('user.rol') === 'vendedor')
-        <a href="{{ route('productos.crear') }}" class="btn btn-primary" style="font-weight:800; background:#0284c7; border:none">
+        <a href="{{ route('productos.crear') }}" class="prod-tool-btn prod-tool-btn-primary">
           <i class="fa-solid fa-plus"></i> Agregar Producto
         </a>
         @endif
@@ -197,7 +271,7 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
 <div class="card" style="border-radius:10px; overflow:visible;">
   <div class="card-body p-0">
     {{-- BARRA: MOSTRAR / BUSCAR --}}
-    <div class="table-toolbar" style="padding:14px 18px; border-bottom:1px solid #e2e8f0">
+    <div class="table-toolbar prod-table-toolbar">
       <form method="GET" action="{{ route('productos.index') }}" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; width:100%">
         <input type="hidden" name="proveedor_id" value="{{ request('proveedor_id') }}">
         <input type="hidden" name="estado" value="{{ request('estado') }}">
@@ -207,7 +281,7 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
         <input type="hidden" name="dir" value="{{ $dir }}">
 
         <div style="display:flex; align-items:center; gap:8px">
-          <span style="font-size:0.85rem; color:#94a3b8">Mostrar:</span>
+          <span class="prod-toolbar-lbl">Mostrar:</span>
           <select name="per_page" class="form-control" style="width:auto; padding:6px 12px; font-weight:700" onchange="this.form.submit()">
             <option value="10"  {{ $perPage == 10  ? 'selected' : '' }}>10 registros</option>
             <option value="25"  {{ $perPage == 25  ? 'selected' : '' }}>25 registros</option>
@@ -217,9 +291,9 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
         </div>
 
         <div style="display:flex; align-items:center; gap:8px">
-          <span style="font-size:0.85rem; color:#94a3b8; font-weight:700">Buscar:</span>
+          <span class="prod-toolbar-lbl strong">Buscar:</span>
           <input type="search" name="q" value="{{ request('q') }}" placeholder="Código, nombre, proveedor..." class="form-control" style="width:260px">
-          <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <button type="submit" class="prod-tool-btn prod-tool-btn-icon" title="Buscar" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
         </div>
       </form>
     </div>
@@ -232,10 +306,10 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
           return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir]);
       };
       $sortIcon = function(string $col) use ($curSort, $curDir) {
-          if ($curSort !== $col) return '<i class="fa-solid fa-sort" style="opacity:0.35; margin-left:4px"></i>';
+          if ($curSort !== $col) return '<i class="fa-solid fa-sort prod-sort-idle"></i>';
           return $curDir === 'asc'
-              ? '<i class="fa-solid fa-sort-up" style="color:#0284c7; margin-left:4px"></i>'
-              : '<i class="fa-solid fa-sort-down" style="color:#0284c7; margin-left:4px"></i>';
+              ? '<i class="fa-solid fa-sort-up prod-sort-active"></i>'
+              : '<i class="fa-solid fa-sort-down prod-sort-active"></i>';
       };
     @endphp
 
@@ -255,6 +329,9 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
         </thead>
         <tbody>
           @forelse($productos as $p)
+          @php
+            $stockCls = $p->stock <= 0 ? 'prod-stock-bad' : ($p->stock <= $p->stock_minimo ? 'prod-stock-low' : 'prod-stock-ok');
+          @endphp
           <tr class="{{ $p->activo ? '' : 'row-inactive' }}">
             <td>
               @if($p->imagen)
@@ -270,7 +347,7 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
               <div class="prod-name">{{ $p->nombre }}</div>
               <div class="prod-sub">
                 <i class="fa-solid fa-cubes"></i> Stock:
-                <strong style="color:{{ $p->stock <= 0 ? '#dc2626' : ($p->stock <= $p->stock_minimo ? '#d97706' : '#059669') }}">
+                <strong class="{{ $stockCls }}">
                   {{ $p->stock }}
                 </strong>
                 {{ $p->unidad }} · Mín. {{ $p->stock_minimo }}
@@ -281,12 +358,12 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
             <td style="font-size:0.86rem">{{ $p->proveedor->nombre ?? '—' }}</td>
             <td style="white-space:nowrap">{{ optional($p->created_at)->format('d-m-Y') ?? '—' }}</td>
             <td style="white-space:nowrap">${{ number_format($p->precio_venta, 2) }}</td>
-            <td style="white-space:nowrap"><strong style="color:#10b981">${{ number_format($p->precio_con_iva, 2) }}</strong></td>
+            <td style="white-space:nowrap"><strong class="prod-money">${{ number_format($p->precio_con_iva, 2) }}</strong></td>
             <td>
               @if($p->activo)
-                <span class="badge" style="background:#0284c7; color:#fff; font-weight:700; padding:4px 10px; border-radius:6px">Activo</span>
+                <span class="badge prod-status-active">Activo</span>
               @else
-                <span class="badge badge-danger" style="font-weight:700; padding:4px 10px; border-radius:6px">Inactivo</span>
+                <span class="badge prod-status-inactive">Inactivo</span>
               @endif
             </td>
             <td style="text-align:right; white-space:nowrap">
@@ -303,11 +380,11 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
                   </a>
                   @if(session('user.rol') === 'admin')
                     @if($p->activo)
-                    <button type="button" class="prod-menu-item" style="color:#dc2626" onclick="delProd({{ $p->id }})">
+                    <button type="button" class="prod-menu-item danger" onclick="delProd({{ $p->id }})">
                       <i class="fa-solid fa-trash" style="width:16px"></i> Eliminar
                     </button>
                     @else
-                    <button type="button" class="prod-menu-item" style="color:#059669" onclick="reactivarProd({{ $p->id }})">
+                    <button type="button" class="prod-menu-item success" onclick="reactivarProd({{ $p->id }})">
                       <i class="fa-solid fa-rotate-left" style="width:16px"></i> Reactivar
                     </button>
                     @endif

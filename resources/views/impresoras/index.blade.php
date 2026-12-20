@@ -29,8 +29,8 @@
   .imp-btn-icon { padding:5px 8px; font-size:12px; border-radius:7px; }
   .imp-btn-danger-icon { color:#dc2626; border-color:#fecaca; background:#fff; }
   .imp-btn-danger-icon:hover { background:#fef2f2; border-color:#f87171; }
-  .imp-btn-star-active { background:#2563eb; border-color:#2563eb; color:#fff; }
-  .imp-btn-star-active:hover { background:#1d4ed8; }
+  .imp-btn-star-active { background:#0284c7; border-color:#0284c7; color:#fff; }
+  .imp-btn-star-active:hover { background:#0369a1; }
 
   .imp-kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px; }
   @media (max-width: 1024px) { .imp-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
@@ -182,8 +182,8 @@
   body.dark-mode .imp-btn, html.dark-mode .imp-btn { background:#1e293b; border-color:#334155; color:#f1f5f9; }
   body.dark-mode .imp-btn:hover, html.dark-mode .imp-btn:hover { background:#334155; }
   body.dark-mode .imp-btn-primary, html.dark-mode .imp-btn-primary { background:#0284c7; border-color:#0284c7; color:#fff; }
-  body.dark-mode .imp-btn-star-active, html.dark-mode .imp-btn-star-active { background:#2563eb; border-color:#2563eb; color:#fff; }
-  body.dark-mode .imp-btn-dark, html.dark-mode .imp-btn-dark { background:#2563eb; border-color:#2563eb; color:#fff; }
+  body.dark-mode .imp-btn-star-active, html.dark-mode .imp-btn-star-active { background:#0284c7; border-color:#0284c7; color:#fff; }
+  body.dark-mode .imp-btn-dark, html.dark-mode .imp-btn-dark { background:#0284c7; border-color:#0284c7; color:#fff; }
   body.dark-mode .imp-btn-danger-icon, html.dark-mode .imp-btn-danger-icon { background:#1e293b; border-color:#7f1d1d; color:#f87171; }
   body.dark-mode .imp-select, html.dark-mode .imp-select,
   body.dark-mode .imp-field input, html.dark-mode .imp-field input,
@@ -206,9 +206,11 @@
     </div>
   @endif
 
-  <div class="imp-head">
+  <div class="page-header" style="margin-bottom:16px">
     <div>
-      <h1 class="imp-title">Administrar Impresoras y Periféricos</h1>
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-print"></i> Administrar Impresoras y Periféricos
+      </h1>
     </div>
     <div class="imp-head-actions">
       <button type="button" class="imp-btn" id="btnVerificarConexiones" onclick="impVerificarConexiones()">
@@ -242,7 +244,7 @@
     <div class="imp-kpi">
       <div class="imp-kpi-top">
         <span>Predeterminada POS</span>
-        <i class="fa-regular fa-star" style="color:#2563eb"></i>
+        <i class="fa-solid fa-star" style="color:#0284c7"></i>
       </div>
       <div class="imp-kpi-val-sm">{{ $pred?->nombre ?? 'Sin definir' }}</div>
       <div class="imp-kpi-sub">
@@ -369,7 +371,7 @@
                             onclick="impToggle({{ $imp->id }}, this)"
                             title="Cambiar estado de disponibilidad">
                       @if($imp->activa)
-                        <i class="fa-regular fa-circle-check"></i> En línea
+                        <i class="fa-solid fa-circle-check"></i> En línea
                       @else
                         <i class="fa-solid fa-triangle-exclamation"></i> Inactiva
                       @endif
@@ -382,7 +384,7 @@
                       </button>
                     @else
                       <button type="button" class="imp-btn imp-btn-sm" onclick="impPredeterminada({{ $imp->id }}, this)" title="Fijar como predeterminada POS">
-                        <i class="fa-regular fa-star"></i> Fijar
+                        <i class="fa-solid fa-star"></i> Fijar
                       </button>
                     @endif
                   </td>
@@ -493,9 +495,9 @@
               </div>
               <div style="display:flex;align-items:center;gap:8px">
                 @if($job->estado === 'impreso')
-                  <span class="imp-pill imp-pill-ok"><i class="fa-regular fa-circle-check"></i> Impreso</span>
+                  <span class="imp-pill imp-pill-ok"><i class="fa-solid fa-circle-check"></i> Impreso</span>
                 @elseif($job->estado === 'pendiente')
-                  <span class="imp-pill imp-pill-off"><i class="fa-regular fa-clock"></i> Pendiente</span>
+                  <span class="imp-pill imp-pill-off"><i class="fa-solid fa-clock"></i> Pendiente</span>
                 @else
                   <span class="imp-pill imp-pill-err"><i class="fa-solid fa-triangle-exclamation"></i> Error</span>
                   <a href="{{ route('impresoras.cola.reintentar', $job->id) }}" class="imp-btn imp-btn-sm">

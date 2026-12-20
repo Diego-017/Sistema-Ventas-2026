@@ -1,4 +1,4 @@
-@php
+﻿@php
   $empresa = \App\Models\Configuracion::get('nombre_negocio', 'Apex Technnology');
   $authU = request()->attributes->get('authUser') ?: \App\Models\Usuario::find(session('user_id'));
   $esAdminH = $authU ? $authU->rol === 'admin' : (session('user.rol') === 'admin');
@@ -17,14 +17,17 @@
       default       => route('caja.administrar_corte'),
   };
 @endphp
-<div class="ca-head">
-  <div class="ca-head-left">
-    <div class="ca-title-row">
-      <span class="ca-title-icon"><i class="fa-solid {{ $titleIcon ?? 'fa-cash-register' }}"></i></span>
-      <div>
-        <h1 class="ca-title">{{ $title ?? 'Corte de Caja y Control de Turno' }}</h1>
-      </div>
-    </div>
+@php
+  $__icon = $titleIcon ?? 'fa-solid fa-cash-register';
+  if (!str_contains($__icon, 'fa-solid') && !str_contains($__icon, 'fa-regular') && !str_contains($__icon, 'fa-brands')) {
+      $__icon = 'fa-solid ' . $__icon;
+  }
+@endphp
+<div class="page-header" style="margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--ca-border);">
+  <div>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0; display:flex; align-items:center; gap:10px;">
+      <i class="{{ $__icon }}"></i> {{ $title ?? 'Corte de Caja y Control de Turno' }}
+    </h1>
   </div>
   <div class="ca-head-actions">
     @if(!empty($showVistaApertura))

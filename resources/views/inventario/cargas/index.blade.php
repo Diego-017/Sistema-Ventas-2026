@@ -21,17 +21,6 @@
 
 /* Cabecera */
 .ci-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-.ci-breadcrumb { display:flex; align-items:center; gap:8px; font-size:.82rem; color:#64748b; margin-bottom:8px; }
-.ci-breadcrumb a { color:#0284c7; font-weight:700; text-decoration:none; }
-.ci-breadcrumb a:hover { text-decoration:underline; }
-.ci-breadcrumb i { font-size:.6rem; opacity:.7; }
-.ci-breadcrumb .cur { color:#0f172a; font-weight:700; }
-html.dark-mode .ci-breadcrumb .cur, body.dark-mode .ci-breadcrumb .cur { color:#f1f5f9; }
-.ci-title { margin:0; font-size:1.85rem; font-weight:900; color:#0f172a; letter-spacing:-.02em; display:flex; align-items:center; gap:12px; }
-.ci-title .ci-title-ico { width:40px; height:40px; border-radius:11px; background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:1.05rem; box-shadow:0 6px 14px rgba(2,132,199,.28); }
-html.dark-mode .ci-title, body.dark-mode .ci-title { color:#f8fafc; }
-.ci-sub { margin:6px 0 0; color:#64748b; font-size:.9rem; }
-.ci-head-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 
 /* Botones */
 .ci-btn { display:inline-flex; align-items:center; gap:8px; border:none; border-radius:9px; padding:10px 16px; font-weight:800; font-size:.84rem; cursor:pointer; text-decoration:none; white-space:nowrap; font-family:inherit; transition:background .15s, box-shadow .15s, transform .1s; }
@@ -291,18 +280,10 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
 </style>
 
 <div class="ci-wrap">
-  <div class="ci-head">
+  <div class="page-header" style="margin-bottom:16px">
     <div>
-      <div class="ci-breadcrumb">
-        <a href="{{ route('dashboard') }}">Inicio</a>
-        <i class="fa-solid fa-chevron-right"></i>
-        <span>Inventario</span>
-        <i class="fa-solid fa-chevron-right"></i>
-        <span class="cur">Cargas de Inventario</span>
-      </div>
-      <h1 class="ci-title">
-        <span class="ci-title-ico"><i class="fa-solid fa-boxes-packing"></i></span>
-        Cargas de Inventario
+      <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+        <i class="fa-solid fa-boxes-packing"></i> Cargas de Inventario
       </h1>
     </div>
     <div class="ci-head-actions">

@@ -87,9 +87,9 @@
           <div class="ca-start-btns">
             <button type="button" class="ca-btn ca-btn-green" onclick="caAbrirApertura()"><i class="fa-solid fa-lock-open"></i> Aperturar Caja</button>
             @if($ultimoCorteCaja)
-              <a href="{{ route('caja.administrar_corte', array_filter(['sucursal' => $sucursalSeleccionada, 'caja_id' => $cajaActual->id ?? null, 'ticket' => $ultimoCorteCaja->id])) }}" class="ca-btn ca-btn-ghost"><i class="fa-regular fa-file-lines"></i> Último Ticket</a>
+              <a href="{{ route('caja.administrar_corte', array_filter(['sucursal' => $sucursalSeleccionada, 'caja_id' => $cajaActual->id ?? null, 'ticket' => $ultimoCorteCaja->id])) }}" class="ca-btn ca-btn-ghost"><i class="fa-solid fa-file-lines"></i> Último Ticket</a>
             @else
-              <button type="button" class="ca-btn ca-btn-ghost" disabled><i class="fa-regular fa-file-lines"></i> Último Ticket</button>
+              <button type="button" class="ca-btn ca-btn-ghost" disabled><i class="fa-solid fa-file-lines"></i> Último Ticket</button>
             @endif
           </div>
         </div>
@@ -103,7 +103,7 @@
     <div class="ca-open-card">
       <div class="ca-open-head">
         <div class="ca-open-head-left">
-          <span class="ca-pill-green"><i class="fa-regular fa-circle-check"></i> Apertura Vigente</span>
+          <span class="ca-pill-green"><i class="fa-solid fa-circle-check"></i> Apertura Vigente</span>
           <span class="ca-open-path">{{ $empresa }} · Matriz ({{ $sucursalSeleccionada }}) · {{ $cajaActual->codigo ?? $cajaActual->nombre }}</span>
         </div>
         <div class="ca-open-expected">Esperado actual en gaveta: <strong>${{ $fmt($res['esperado'] ?? 0) }}</strong></div>
@@ -143,7 +143,7 @@
 
       <div class="ca-open-actions">
         @if($esPropietarioCaja)
-          <a href="{{ route('caja.realizar_corte_form', array_filter(['sucursal' => $sucursalSeleccionada, 'caja_id' => $cajaActual->id])) }}" class="ca-btn ca-btn-blue"><i class="fa-regular fa-file-lines"></i> Realizar Corte</a>
+          <a href="{{ route('caja.realizar_corte_form', array_filter(['sucursal' => $sucursalSeleccionada, 'caja_id' => $cajaActual->id])) }}" class="ca-btn ca-btn-blue"><i class="fa-solid fa-file-lines"></i> Realizar Corte</a>
           <a href="{{ route('caja.realizar_corte_form', array_filter(['sucursal' => $sucursalSeleccionada, 'caja_id' => $cajaActual->id, 'tipo' => 'z'])) }}" class="ca-btn ca-btn-red" title="Corte Z — cierre total"><i class="fa-solid fa-lock"></i> Cerrar Turno</a>
         @endif
       </div>
@@ -186,7 +186,7 @@
             @if($puedeEliminar && $esPropietarioCaja && $abierta)
               <form method="POST" action="{{ route('caja.movimientos.eliminar', $mv->id) }}" onsubmit="return confirm('¿Eliminar este movimiento?')" style="margin:0">
                 @csrf @method('DELETE')
-                <button type="submit" class="ca-btn ca-btn-ghost ca-btn-xs" title="Eliminar movimiento"><i class="fa-regular fa-trash-can"></i></button>
+                <button type="submit" class="ca-btn ca-btn-ghost ca-btn-xs" title="Eliminar movimiento"><i class="fa-solid fa-trash-can"></i></button>
               </form>
             @endif
           </div>
@@ -200,7 +200,7 @@
   <div class="ca-card">
     <div class="ca-card-head ca-table-head" style="padding:15px 18px 11px;margin-bottom:0">
       <div>
-        <h3><i class="fa-regular fa-file-lines ca-muted"></i> Últimos Cortes Registrados</h3>
+        <h3><i class="fa-solid fa-file-lines ca-muted"></i> Últimos Cortes Registrados</h3>
       </div>
       <a href="{{ route('caja.historial', array_filter(['sucursal' => $sucursalSeleccionada, 'caja_id' => $cajaActual->id ?? null])) }}" class="ca-link" style="font-size:11.5px">Ver todo el historial →</a>
     </div>
@@ -240,7 +240,7 @@
               <td class="ca-right ca-strong">${{ $fmt($cr->efectivo_contado) }}</td>
               <td class="ca-right ca-strong {{ $crDiff < 0 ? 'ca-red' : 'ca-green' }}">${{ $fmt($crDiff) }}</td>
               <td class="ca-center">
-                <a href="{{ route('caja.administrar_corte', array_filter(['sucursal' => $cr->sucursal ?: null, 'caja_id' => $cr->caja_id, 'ticket' => $cr->id])) }}" class="ca-btn ca-btn-ghost ca-btn-xs"><i class="fa-regular fa-file-lines"></i> Ver Ticket</a>
+                <a href="{{ route('caja.administrar_corte', array_filter(['sucursal' => $cr->sucursal ?: null, 'caja_id' => $cr->caja_id, 'ticket' => $cr->id])) }}" class="ca-btn ca-btn-ghost ca-btn-xs"><i class="fa-solid fa-file-lines"></i> Ver Ticket</a>
               </td>
             </tr>
           @empty

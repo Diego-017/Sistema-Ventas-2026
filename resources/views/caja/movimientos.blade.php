@@ -102,7 +102,7 @@
               <td class="ca-center">
                 <form method="POST" action="{{ route('caja.movimientos.eliminar', $mv->id) }}" onsubmit="return confirm('¿Eliminar este movimiento?')" style="margin:0">
                   @csrf @method('DELETE')
-                  <button type="submit" class="ca-btn ca-btn-ghost ca-btn-xs" title="Eliminar movimiento"><i class="fa-regular fa-trash-can"></i> Eliminar</button>
+                  <button type="submit" class="ca-btn ca-btn-ghost ca-btn-xs" title="Eliminar movimiento"><i class="fa-solid fa-trash-can"></i> Eliminar</button>
                 </form>
               </td>
             </tr>
