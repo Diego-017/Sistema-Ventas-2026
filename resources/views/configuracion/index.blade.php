@@ -145,12 +145,6 @@
 </style>
 
 <div class="cfg-page">
-  <nav class="cfg-crumbs">
-    <a href="{{ route('dashboard') }}">{{ $nombreNegocio }}</a><span>/</span>
-    <span>Administración</span><span>/</span>
-    <b>Configuración del Negocio</b>
-  </nav>
-
   @if(session('success'))
     <div class="cfg-alert-ok"><i class="fa-solid fa-circle-check"></i> {{ session('success') }}</div>
   @endif
@@ -170,7 +164,6 @@
       </div>
     </div>
     <div class="cfg-head-actions">
-      <a href="{{ route('dashboard') }}" class="cfg-btn"><i class="fa-solid fa-arrow-left"></i> Inicio</a>
       <a href="{{ route('configuracion.respaldo') }}" class="cfg-btn"><i class="fa-solid fa-download"></i> Respaldar JSON</a>
       <button type="button" class="cfg-btn cfg-btn-primary" onclick="document.getElementById('cfgMainForm').submit()">
         <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración

@@ -279,12 +279,6 @@ html.dark-mode .um-perm{background:#101c2f}
 
 <div class="um-page">
 
-  <nav class="um-crumbs">
-    <a href="{{ route('dashboard') }}">{{ $negocio }}</a><span>/</span>
-    <a href="{{ route('usuarios.index') }}">Administración</a><span>/</span>
-    <b>Gestión de Usuarios</b>
-  </nav>
-
   <header class="um-head">
     <div class="um-head-main">
       <div class="um-head-icon"><i class="fa-solid fa-user-gear"></i></div>
@@ -293,7 +287,6 @@ html.dark-mode .um-perm{background:#101c2f}
       </div>
     </div>
     <div class="um-head-actions">
-      <a href="{{ route('dashboard') }}" class="um-btn"><i class="fa-solid fa-house"></i> Inicio</a>
       <a href="{{ route('usuarios.exportar') }}" class="um-btn"><i class="fa-solid fa-download"></i> Exportar CSV</a>
       <button type="button" class="um-btn um-btn-primary" onclick="umAbrirUsuario(null)">
         <i class="fa-solid fa-user-plus"></i> Nuevo Usuario

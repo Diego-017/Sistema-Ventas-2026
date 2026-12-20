@@ -132,14 +132,6 @@
 </style>
 
 <div class="pf-page">
-  <nav class="pf-crumbs">
-    <a href="{{ route('dashboard') }}">{{ $negocio }}</a><span>/</span>
-    <span>Administración</span><span>/</span>
-    <b>Mi Perfil</b>
-  </nav>
-
-  <a href="{{ route('dashboard') }}" class="pf-back"><i class="fa-solid fa-arrow-left"></i> Volver al Panel</a>
-
   @if(session('success'))
     <div class="pf-alert-ok"><i class="fa-solid fa-circle-check"></i> {{ session('success') }}</div>
   @endif

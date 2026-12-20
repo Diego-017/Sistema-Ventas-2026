@@ -293,8 +293,6 @@
   body.dark-mode .kx-min-line, html.dark-mode .kx-min-line { stroke:#fbbf24; }
 </style>
 
-<a href="{{ route('reportes.index') }}" class="kx-back"><i class="fa-solid fa-arrow-left"></i> Volver a Reportes</a>
-
 <div class="kx-head">
   <div>
     <h1 class="kx-title">Reporte de Kardex</h1>
