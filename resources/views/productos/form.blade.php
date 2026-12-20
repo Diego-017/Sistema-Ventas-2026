@@ -270,7 +270,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <div>
               <div class="prod-lbl-row">
                 <label class="prod-lbl">Categoría</label>
-                <a href="{{ route('categorias.crear') }}" target="_blank" class="prod-link-action">+ Nueva</a>
               </div>
               <select name="categoria_id" id="categoriaSelect" class="form-control" onchange="cargarSubcategorias(this.value); syncFicha()">
                 <option value="">— Sin categoría —</option>
@@ -283,7 +282,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <div>
               <div class="prod-lbl-row">
                 <label class="prod-lbl">Subcategoría</label>
-                <a href="{{ route('subcategorias.crear') }}" target="_blank" class="prod-link-action">+ Nueva</a>
               </div>
               <select name="subcategoria_id" id="subcategoriaSelect" class="form-control" onchange="syncFicha()">
                 <option value="">— Sin subcategoría —</option>
@@ -296,7 +294,6 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <div>
               <div class="prod-lbl-row">
                 <label class="prod-lbl">Proveedor principal</label>
-                <a href="{{ route('proveedores.crear') }}" target="_blank" class="prod-link-action">+ Nuevo</a>
               </div>
               <select name="proveedor_id" class="form-control">
                 <option value="">Compra directa / Sin proveedor fijo</option>
