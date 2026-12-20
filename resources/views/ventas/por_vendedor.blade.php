@@ -25,18 +25,15 @@
 
 <style>
   /* ── Encabezado ─────────────────────────────────────── */
-  .vp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-  .vp-title { font-size:1.85rem; font-weight:800; color:#0f172a; margin:0; letter-spacing:-.4px; }
-  .vp-sub { margin-top:6px; color:#64748b; font-size:.86rem; font-weight:600; }
   .vp-head-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .vp-btn {
-    display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:7px;
-    border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:700; font-size:.82rem;
+    display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 13px; border-radius:var(--radius, 6px);
+    border:1px solid #e2e8f0; background:#fff; color:#334155; font-weight:800; font-size:.82rem;
     cursor:pointer; text-decoration:none; white-space:nowrap; transition:.15s; line-height:1.2;
   }
-  .vp-btn:hover { background:#f1f5f9; border-color:#94a3b8; }
+  .vp-btn:hover { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
   .vp-btn-primary { background:#0284c7; border-color:#0284c7; color:#fff; }
-  .vp-btn-primary:hover { background:#0369a1; border-color:#0369a1; }
+  .vp-btn-primary:hover { background:#0369a1; border-color:#0369a1; color:#fff; }
 
   /* ── Filtro / período ───────────────────────────────── */
   .vp-filter-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
@@ -47,7 +44,7 @@
     background:transparent; transition:.15s; white-space:nowrap;
   }
   .vp-mode:hover { background:#f1f5f9; color:#0f172a; }
-  .vp-mode.active { background:#1e293b; color:#fff; border-color:#1e293b; }
+  .vp-mode.active { background:#0284c7; color:#fff; border-color:#0284c7; }
   .vp-mode i { font-size:.75rem; }
 
   .vp-filter-bottom { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:13px; padding-top:13px; border-top:1px solid #eef2f7; }
@@ -89,7 +86,7 @@
   @media (max-width:560px)  { .vp-kpis { grid-template-columns:1fr; } }
 
   .vp-kpi { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:15px 16px; min-height:110px; display:flex; flex-direction:column; box-shadow:0 1px 2px rgba(15,23,42,.04); }
-  .vp-kpi-highlight { background:#f7fbff; border-color:#bfdbfe; box-shadow:0 0 0 1px rgba(191,219,254,.35); }
+  .vp-kpi-highlight { background:#f7fbff; border-color:#bae6fd; box-shadow:0 0 0 1px rgba(186,230,253,.35); }
   .vp-kpi-alert { background:#fffdf3; border-color:#fde68a; }
   .vp-kpi-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; font-size:.77rem; font-weight:800; color:#475569; }
   .vp-kpi-head i { font-size:.95rem; }
@@ -174,10 +171,10 @@
 
   .vp-liquidar {
     margin-top:13px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    height:40px; border:none; border-radius:7px; background:#0f172a; color:#fff; font-size:.78rem;
+    height:40px; border:none; border-radius:var(--radius, 6px); background:#0284c7; color:#fff; font-size:.78rem;
     font-weight:800; cursor:pointer; transition:.15s;
   }
-  .vp-liquidar:hover { background:#0284c7; }
+  .vp-liquidar:hover { background:#0369a1; }
   .vp-liquidar:disabled { background:#cbd5e1; cursor:not-allowed; }
 
   /* ── Tabla ──────────────────────────────────────────── */
@@ -196,12 +193,13 @@
   .vp-table-wrap { overflow-x:auto; }
   .vp-table { width:100%; border-collapse:collapse; min-width:980px; }
   .vp-table thead th {
-    background:#1e293b; color:#e2e8f0; font-size:.67rem; font-weight:800; text-transform:uppercase;
-    letter-spacing:.3px; text-align:left; padding:10px 12px; white-space:nowrap;
+    background:#f8f9fc; color:#858796; font-size:.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.05em; text-align:left; padding:10px 12px; white-space:nowrap;
+    border-bottom:2px solid #e2e8f0;
   }
   .vp-table thead th.center { text-align:center; }
   .vp-table thead th.right { text-align:right; }
-  .vp-table tbody td { padding:10px 12px; border-bottom:1px solid #eef2f7; font-size:.79rem; color:#0f172a; vertical-align:middle; }
+  .vp-table tbody td { padding:10px 12px; border-bottom:1px solid #f1f3f8; font-size:.79rem; color:#0f172a; vertical-align:middle; }
   .vp-table tbody tr:last-child td { border-bottom:none; }
   .vp-table tbody tr:hover td { background:#f8fafc; }
   .vp-table tbody tr.is-selected td { background:#f0f9ff; }
@@ -230,7 +228,8 @@
   /* ── Comprobantes ───────────────────────────────────── */
   .vp-receipts { background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.04); }
   .vp-receipts-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:14px 16px; border-bottom:1px solid #eef2f7; flex-wrap:wrap; }
-  .vp-receipts-head h2 { margin:0; font-size:.92rem; font-weight:800; color:#0f172a; }
+  .vp-receipts-head h2 { margin:0; font-size:.92rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px; }
+  .vp-receipts-head h2 i { color:#0284c7; }
   .vp-receipts-head p { margin:3px 0 0; font-size:.7rem; color:#94a3b8; font-weight:600; }
   .vp-receipts-head > span { font-size:.68rem; color:#94a3b8; font-weight:700; }
   .vp-receipts-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:14px 16px 16px; }
@@ -251,8 +250,9 @@
   /* ── Modal liquidación ──────────────────────────────── */
   .vp-modal { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; padding:20px; z-index:9000; }
   .vp-modal.show { display:flex; }
-  .vp-modal-box { background:#fff; border-radius:12px; width:100%; max-width:420px; padding:20px; box-shadow:0 20px 50px rgba(15,23,42,.35); }
-  .vp-modal-box h3 { margin:0; font-size:1.05rem; font-weight:800; color:#0f172a; }
+  .vp-modal-box { background:#fff; border-radius:10px; width:100%; max-width:420px; padding:20px; box-shadow:0 20px 50px rgba(15,23,42,.35); }
+  .vp-modal-box h3 { margin:0; font-size:1.05rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px; }
+  .vp-modal-box h3 i { color:#0284c7; }
   .vp-modal-box p { margin:4px 0 0; color:#64748b; font-size:.78rem; font-weight:600; }
   .vp-modal-amount { margin:16px 0; padding:14px; border-radius:9px; background:#f0f9ff; border:1px solid #bae6fd; text-align:center; }
   .vp-modal-amount span { display:block; font-size:.68rem; color:#0369a1; font-weight:900; text-transform:uppercase; letter-spacing:.4px; }
@@ -263,10 +263,11 @@
   .vp-modal-actions button.confirm:hover { background:#0369a1; }
 
   /* ── Modo oscuro ────────────────────────────────────── */
-  body.dark-mode .vp-title, html.dark-mode .vp-title,
   body.dark-mode .vp-ficha-user strong, html.dark-mode .vp-ficha-user strong,
   body.dark-mode .vp-card-title, html.dark-mode .vp-card-title,
   body.dark-mode .vp-receipts-head h2, html.dark-mode .vp-receipts-head h2 { color:#f1f5f9; }
+  body.dark-mode .vp-receipts-head h2 i, html.dark-mode .vp-receipts-head h2 i,
+  body.dark-mode .vp-modal-box h3 i, html.dark-mode .vp-modal-box h3 i { color:#38bdf8; }
   body.dark-mode .vp-kpi, html.dark-mode .vp-kpi,
   body.dark-mode .vp-card, html.dark-mode .vp-card,
   body.dark-mode .vp-ficha, html.dark-mode .vp-ficha,
@@ -278,7 +279,16 @@
   body.dark-mode .vp-kpi-value, html.dark-mode .vp-kpi-value { color:#f1f5f9; }
   body.dark-mode .vp-kpi-head, html.dark-mode .vp-kpi-head { color:#cbd5e1; }
   body.dark-mode .vp-kpi-sub, html.dark-mode .vp-kpi-sub { color:#94a3b8; }
+  body.dark-mode .vp-kpi-pos, html.dark-mode .vp-kpi-pos,
+  body.dark-mode .vp-pos, html.dark-mode .vp-pos { color:#4ade80; }
+  body.dark-mode .vp-kpi-neg, html.dark-mode .vp-kpi-neg,
+  body.dark-mode .vp-neg, html.dark-mode .vp-neg { color:#f87171; }
+  body.dark-mode .vp-avatar, html.dark-mode .vp-avatar { background:#0c4a6e; color:#e0f2fe; }
   body.dark-mode .vp-btn, html.dark-mode .vp-btn { background:#1a1e29; border-color:#334155; color:#e2e8f0; }
+  body.dark-mode .vp-btn:hover, html.dark-mode .vp-btn:hover { background:#242938; border-color:#475569; color:#f1f5f9; }
+  body.dark-mode .vp-btn-primary, html.dark-mode .vp-btn-primary { background:#0284c7; border-color:#0284c7; color:#fff; }
+  body.dark-mode .vp-btn-primary:hover, html.dark-mode .vp-btn-primary:hover { background:#0369a1; border-color:#0369a1; color:#fff; }
+  body.dark-mode .vp-liquidar:disabled, html.dark-mode .vp-liquidar:disabled { background:#334155; color:#94a3b8; }
   body.dark-mode .vp-mode, html.dark-mode .vp-mode { color:#cbd5e1; }
   body.dark-mode .vp-mode.active, html.dark-mode .vp-mode.active { background:#0284c7; border-color:#0284c7; color:#fff; }
   body.dark-mode .vp-filter-bottom, html.dark-mode .vp-filter-bottom { border-color:#2c3244; }
@@ -315,6 +325,7 @@
   body.dark-mode .vp-com-badge, html.dark-mode .vp-com-badge { background:#0c4a6e; border-color:#0284c7; color:#e0f2fe; }
   body.dark-mode .vp-com-badge small, html.dark-mode .vp-com-badge small { color:#7dd3fc; }
   body.dark-mode .vp-order select, html.dark-mode .vp-order select { background:#0f1420; border-color:#334155; color:#e2e8f0; }
+  body.dark-mode .vp-table thead th, html.dark-mode .vp-table thead th { background:#202534; color:#94a3b8; border-color:#2c3244; }
   body.dark-mode .vp-table tbody td, html.dark-mode .vp-table tbody td { color:#e2e8f0; border-color:#2c3244; }
   body.dark-mode .vp-table tbody tr:hover td, html.dark-mode .vp-table tbody tr:hover td { background:#202534; }
   body.dark-mode .vp-table tbody tr.is-selected td, html.dark-mode .vp-table tbody tr.is-selected td { background:#102534; }
@@ -333,15 +344,17 @@
   body.dark-mode .vp-modal-actions button.confirm, html.dark-mode .vp-modal-actions button.confirm { background:#0284c7; border-color:#0284c7; color:#fff; }
 </style>
 
-<div class="vp-head">
+<div class="page-header" style="margin-bottom:16px">
   <div>
-    <h1 class="vp-title">Ventas por Vendedor</h1>
+    <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0">
+      <i class="fa-solid fa-user-tie"></i> Ventas por Vendedor
+    </h1>
   </div>
   <div class="vp-head-actions">
     <a href="{{ route('ventas.vendedor.csv', request()->query()) }}" class="vp-btn">
       <i class="fa-solid fa-file-csv"></i> Exportar CSV
     </a>
-    <a href="{{ route('ventas.vendedor.pdf', request()->query()) }}" target="_blank" class="vp-btn">
+    <a href="{{ route('ventas.vendedor.pdf', request()->query()) }}" target="_blank" class="vp-btn vp-btn-primary">
       <i class="fa-solid fa-print"></i> Imprimir
     </a>
   </div>
@@ -373,27 +386,27 @@
 
       @if($filtros['periodo'] === 'rango')
         <label class="vp-field">
-          <i class="fa-regular fa-calendar"></i><span>Desde</span>
+          <i class="fa-solid fa-calendar-days"></i><span>Desde</span>
           <input type="datetime-local" name="desde" value="{{ $filtros['desde'] }}" onchange="this.form.submit()">
         </label>
         <label class="vp-field">
-          <i class="fa-regular fa-calendar"></i><span>Hasta</span>
+          <i class="fa-solid fa-calendar-days"></i><span>Hasta</span>
           <input type="datetime-local" name="hasta" value="{{ $filtros['hasta'] }}" onchange="this.form.submit()">
         </label>
       @else
         <label class="vp-field">
-          <i class="fa-regular fa-calendar"></i><span>Fecha exacta</span>
+          <i class="fa-solid fa-calendar-days"></i><span>Fecha exacta</span>
           <input type="date" name="fecha" value="{{ $filtros['fecha'] }}" onchange="this.form.submit()">
         </label>
         <a href="{{ $vpUrl(['fecha' => $hoyStr, 'periodo' => 'dia']) }}" class="vp-hoy">HOY</a>
 
         @if($filtros['periodo'] === 'turno')
           <label class="vp-field">
-            <i class="fa-regular fa-clock"></i><span>De</span>
+            <i class="fa-solid fa-clock"></i><span>De</span>
             <input type="time" name="hora_desde" value="{{ $filtros['hora_desde'] }}" onchange="this.form.submit()">
           </label>
           <label class="vp-field">
-            <i class="fa-regular fa-clock"></i><span>A</span>
+            <i class="fa-solid fa-clock"></i><span>A</span>
             <input type="time" name="hora_hasta" value="{{ $filtros['hora_hasta'] }}" onchange="this.form.submit()">
           </label>
         @endif
@@ -540,7 +553,7 @@
           @endforeach
         </div>
         <div class="vp-chart-foot">
-          <span><i class="fa-regular fa-circle-dot" style="color:#0284c7"></i> Monto por franja horaria</span>
+          <span><i class="fa-solid fa-circle" style="color:#0284c7"></i> Monto por franja horaria</span>
           <span>{{ $resumen['tickets'] }} operaciones · ${{ $fmt($resumen['total']) }}</span>
         </div>
       </div>
@@ -577,7 +590,7 @@
               <i class="fa-solid {{ $seleccionado['turnoClave'] ? $turnos[$seleccionado['turnoClave']]['icono'] : 'fa-minus' }}"></i>
               {{ $seleccionado['turnoNombre'] }}
             </span>
-            <span class="vp-tag"><i class="fa-regular fa-clock"></i> {{ $rangoLabel }}</span>
+            <span class="vp-tag"><i class="fa-solid fa-clock"></i> {{ $rangoLabel }}</span>
           </div>
 
           <div class="vp-ficha-section" style="border-top:none;padding-top:0;margin-top:0">
@@ -724,7 +737,7 @@
             <td class="center"><span class="vp-anul {{ $v['anuladas'] > 0 ? 'vp-anul-bad' : '' }}">{{ $v['anuladas'] }}</span></td>
             <td class="center">
               <a href="{{ $vpUrl(['vendedor' => $v['id']]) }}" class="vp-eye" title="Ver ficha de {{ $v['nombre'] }}">
-                <i class="fa-regular fa-eye"></i>
+                <i class="fa-solid fa-eye"></i>
               </a>
             </td>
           </tr>
@@ -752,7 +765,7 @@
   <div class="vp-receipts">
     <div class="vp-receipts-head">
       <div>
-        <h2>Comprobantes en el corte de {{ $seleccionado['nombre'] }}</h2>
+        <h2><i class="fa-solid fa-receipt"></i> Comprobantes en el corte de {{ $seleccionado['nombre'] }}</h2>
       </div>
       <span>Auditoría del corte · {{ now()->format('H:i') }}</span>
     </div>
@@ -764,7 +777,7 @@
             <span class="vp-method"><i class="fa-solid {{ $metodos[$c->metodo_pago][1] ?? 'fa-wallet' }}"></i> {{ $metodos[$c->metodo_pago][0] ?? ucfirst($c->metodo_pago) }}</span>
           </div>
           <div class="vp-receipt-mid">
-            <i class="fa-regular fa-clock"></i> {{ $c->created_at->format('d/m/Y H:i') }}
+            <i class="fa-solid fa-clock"></i> {{ $c->created_at->format('d/m/Y H:i') }}
             · {{ $c->items->sum('cantidad') }} {{ $c->items->sum('cantidad') === 1 ? 'artículo' : 'artículos' }}
           </div>
           <div class="vp-receipt-total">${{ $fmt($c->total) }}</div>
@@ -775,7 +788,7 @@
         </article>
       @empty
         <div class="vp-receipts-empty">
-          <i class="fa-regular fa-folder-open"></i> Sin comprobantes para {{ $seleccionado['nombre'] }} en este período.
+          <i class="fa-solid fa-folder-open"></i> Sin comprobantes para {{ $seleccionado['nombre'] }} en este período.
         </div>
       @endforelse
     </div>
@@ -785,7 +798,7 @@
 {{-- Modal de liquidación --}}
 <div class="vp-modal" id="vpLiqModal">
   <div class="vp-modal-box">
-    <h3>Liquidar comisiones</h3>
+    <h3><i class="fa-solid fa-money-check-dollar"></i> Liquidar comisiones</h3>
     <p>Vendedor: <strong id="vpLiqNombre">—</strong></p>
     <p>Período: <span id="vpLiqPeriodo">—</span></p>
 
