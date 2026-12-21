@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Producto, Categoria, AuditoriaActividad, Configuracion};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -222,13 +223,15 @@ class HojaConteoController extends Controller
         $data   = $this->construirHoja();
         $config = Configuracion::all_config();
 
-        return view('inventario.hoja_conteo_pdf', [
+        return PdfRenderer::fromView('inventario.hoja_conteo_pdf', [
             'filas'       => $data['filas'],
             'resumen'     => $data['resumen'],
             'bodega'      => $data['bodega'],
             'ciego'       => $data['ciego'],
             'config'      => $config,
             'responsable' => session('user.nombre') ?? 'Administrador',
+        ], [
+            'filename' => 'hoja-conteo.pdf',
         ]);
     }
 

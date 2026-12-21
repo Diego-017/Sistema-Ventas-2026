@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Producto, Categoria, Proveedor, Usuario, Lote, Traslado, TrasladoItem, AuditoriaActividad, PrecioHistorial, Configuracion};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -170,7 +171,9 @@ class InventarioController extends Controller
         $productos = $query->get();
         $config    = Configuracion::all_config();
 
-        return view('inventario.stock_pdf', compact('productos', 'config'));
+        return PdfRenderer::fromView('inventario.stock_pdf', compact('productos', 'config'), [
+            'filename' => 'stock-inventario.pdf',
+        ]);
     }
 
     // ── Consulta de Stock por Lote ───────────────────────────
@@ -311,7 +314,9 @@ class InventarioController extends Controller
         $lotes  = $query->get();
         $config = Configuracion::all_config();
 
-        return view('inventario.stock_lote_pdf', compact('lotes', 'config'));
+        return PdfRenderer::fromView('inventario.stock_lote_pdf', compact('lotes', 'config'), [
+            'filename' => 'stock-por-lote.pdf',
+        ]);
     }
 
     // ── Modificar existencia / costo de un lote ──────────────
@@ -544,7 +549,9 @@ class InventarioController extends Controller
         $ivaPorc = round($this->tasaIva() * 100, 2);
         $config  = Configuracion::all_config();
 
-        return view('inventario.margenes_pdf', compact('filas', 'resumen', 'filtros', 'ivaPorc', 'config'));
+        return PdfRenderer::fromView('inventario.margenes_pdf', compact('filas', 'resumen', 'filtros', 'ivaPorc', 'config'), [
+            'filename' => 'margenes-rentabilidad.pdf',
+        ]);
     }
 
     /** Parámetros de la Tabla de Márgenes. */
@@ -859,7 +866,9 @@ class InventarioController extends Controller
         $resumen = $this->resumenVencimientos((int) $request->input('dias', 30));
         $config = \App\Models\Configuracion::all_config();
 
-        return view('inventario.vencimientos_pdf', compact('lotes', 'resumen', 'config'));
+        return PdfRenderer::fromView('inventario.vencimientos_pdf', compact('lotes', 'resumen', 'config'), [
+            'filename' => 'vencimientos.pdf',
+        ]);
     }
 
     /** Parámetros normalizados de los filtros de vencimientos. */
@@ -988,11 +997,19 @@ class InventarioController extends Controller
 
     // ── Traslados / Ajustes de Inventario ───────────────────
     
-    public function trasladoPdf(int $id)
+    public function trasladoPdf(int $id, Request $request)
     {
         $traslado = Traslado::with(['usuario', 'items.producto'])->findOrFail($id);
         $config = \App\Models\Configuracion::all_config();
-        return view('inventario.traslado_pdf', compact('traslado', 'config'));
+
+        // Vista previa incrustada en el modal (iframe): se mantiene el HTML.
+        if ($request->boolean('embed')) {
+            return view('inventario.traslado_pdf', compact('traslado', 'config'));
+        }
+
+        return PdfRenderer::fromView('inventario.traslado_pdf', compact('traslado', 'config'), [
+            'filename' => 'traslado-' . $traslado->id . '.pdf',
+        ]);
     }
 
     public function traslados(Request $request)

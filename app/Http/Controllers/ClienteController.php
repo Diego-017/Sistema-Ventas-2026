@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Cliente, Venta, VentaItem, Credito, PagoCredito, Cotizacion, Ruta, Configuracion};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -277,9 +278,11 @@ class ClienteController extends Controller
         $saldoPendiente = (float) $creditos->whereIn('estado', ['pendiente', 'vencido'])->sum('saldo');
         $totalAbonado   = (float) $creditos->sum('monto_pagado');
 
-        return view('clientes.estado_cuenta_pdf', compact(
+        return PdfRenderer::fromView('clientes.estado_cuenta_pdf', compact(
             'cliente', 'config', 'ventas', 'creditos', 'totalComprado', 'saldoPendiente', 'totalAbonado'
-        ));
+        ), [
+            'filename' => 'estado-cuenta-' . $cliente->id . '.pdf',
+        ]);
     }
 
     public function historialCsv(int $id)

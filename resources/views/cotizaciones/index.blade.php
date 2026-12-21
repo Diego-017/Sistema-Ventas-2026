@@ -518,7 +518,7 @@ function mostrarDetalleCotizacion(cot) {
 function cotAbrirVisor() {
   if (!_cotActual) return;
   document.getElementById('cotVisorCodigo').textContent = _cotActual.codigo;
-  document.getElementById('cotVisorFrame').src = `/cotizaciones/${_cotActual.id}/pdf`;
+  document.getElementById('cotVisorFrame').src = `/cotizaciones/${_cotActual.id}/pdf?embed=1`;
   document.getElementById('cotVisorOverlay').classList.add('open');
 }
 

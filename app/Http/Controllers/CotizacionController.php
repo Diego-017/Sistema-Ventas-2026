@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Cotizacion, CotizacionItem, Cliente, Producto, Venta, VentaItem};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -106,11 +107,19 @@ class CotizacionController extends Controller
         return view('cotizaciones.show', compact('cotizacion'));
     }
 
-    public function pdf(int $id)
+    public function pdf(int $id, Request $request)
     {
         $cotizacion = Cotizacion::with(['cliente','usuario','items.producto'])->findOrFail($id);
         $config = \App\Models\Configuracion::all_config();
-        return view('cotizaciones.pdf', compact('cotizacion','config'));
+
+        // Vista previa incrustada en el modal (iframe): se mantiene el HTML.
+        if ($request->boolean('embed')) {
+            return view('cotizaciones.pdf', compact('cotizacion','config'));
+        }
+
+        return PdfRenderer::fromView('cotizaciones.pdf', compact('cotizacion','config'), [
+            'filename' => 'cotizacion-' . ($cotizacion->codigo ?: $cotizacion->id) . '.pdf',
+        ]);
     }
 
     public function anular(int $id)

@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Producto, Categoria, Subcategoria, Proveedor, PrecioHistorial};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 
 class ProductoController extends Controller
@@ -180,7 +181,9 @@ class ProductoController extends Controller
         $productos = $query->get();
         $config    = \App\Models\Configuracion::all_config();
 
-        return view('productos.catalogo_pdf', compact('productos', 'config'));
+        return PdfRenderer::fromView('productos.catalogo_pdf', compact('productos', 'config'), [
+            'filename' => 'catalogo-productos.pdf',
+        ]);
     }
 
     public function create()

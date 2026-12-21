@@ -552,7 +552,7 @@ function mostrarDetalleTraslado(btn) {
 function trlAbrirVisor() {
   if (!_trlActualId) return;
   document.getElementById('trlVisorId').textContent = _trlActualId;
-  document.getElementById('trlVisorFrame').src = '{{ url('/inventario/traslados') }}/' + _trlActualId + '/pdf';
+  document.getElementById('trlVisorFrame').src = '{{ url('/inventario/traslados') }}/' + _trlActualId + '/pdf?embed=1';
   document.getElementById('trlVisorOverlay').classList.add('open');
 }
 

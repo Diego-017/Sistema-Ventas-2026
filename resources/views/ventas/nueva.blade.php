@@ -4941,7 +4941,7 @@ function posSetModoComprobante(modo) {
         bDte.classList.add('active');
         bTk.classList.remove('active');
         frame.classList.add('is-dte');
-        frame.src = _posVentaEmitida.pdf_url;
+        frame.src = _posVentaEmitida.pdf_url + (_posVentaEmitida.pdf_url.includes('?') ? '&' : '?') + 'embed=1';
     } else {
         bTk.classList.add('active');
         bDte.classList.remove('active');

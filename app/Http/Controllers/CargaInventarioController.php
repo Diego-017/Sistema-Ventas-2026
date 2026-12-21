@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{CargaInventario, CargaInventarioItem, Producto, Usuario, Lote, Configuracion};
+use App\Support\PdfRenderer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -127,13 +128,17 @@ class CargaInventarioController extends Controller
             'q'        => trim((string) $request->input('q', '')),
         ];
 
-        return view('inventario.cargas.pdf', compact('cargas', 'resumen', 'filtros'));
+        return PdfRenderer::fromView('inventario.cargas.pdf', compact('cargas', 'resumen', 'filtros'), [
+            'filename' => 'cargas-inventario.pdf',
+        ]);
     }
 
     public function comprobantePdf(int $id)
     {
         $carga = CargaInventario::with(['usuario', 'items.producto'])->findOrFail($id);
-        return view('inventario.cargas.comprobante_pdf', compact('carga'));
+        return PdfRenderer::fromView('inventario.cargas.comprobante_pdf', compact('carga'), [
+            'filename' => 'carga-' . $carga->id . '.pdf',
+        ]);
     }
 
     // ─────────────────────────────────────────────────────────────

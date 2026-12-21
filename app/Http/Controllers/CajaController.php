@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Caja, Gasto, CorteCaja, Venta, Usuario, Configuracion};
+use App\Support\PdfRenderer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -526,7 +527,9 @@ class CajaController extends Controller
                 ->with('error', 'Selecciona fecha de inicio, fecha final y sucursal para generar el reporte.');
         }
 
-        return view('caja.reporte_movimientos_pdf', $datos);
+        return PdfRenderer::fromView('caja.reporte_movimientos_pdf', $datos, [
+            'filename' => 'reporte-movimientos.pdf',
+        ]);
     }
 
     public function reporteMovimientosCsv(Request $request)

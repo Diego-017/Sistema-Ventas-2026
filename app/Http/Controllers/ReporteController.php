@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Venta, Compra, Producto, Credito, Lote, Configuracion};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -37,7 +38,9 @@ class ReporteController extends Controller
                 'total'    => (float) $v->total,
             ]);
 
-        return view('reportes.imprimir', $data);
+        return PdfRenderer::fromView('reportes.imprimir', $data, [
+            'filename' => 'reporte-general.pdf',
+        ]);
     }
 
     private function datosReporte(Request $request): array
@@ -412,7 +415,9 @@ class ReporteController extends Controller
         $data           = $this->kardexDatos($request);
         $data['config'] = Configuracion::all_config();
 
-        return view('reportes.kardex_pdf', $data);
+        return PdfRenderer::fromView('reportes.kardex_pdf', $data, [
+            'filename' => 'kardex.pdf',
+        ]);
     }
 
     public function kardexDetallePdf(int $id, Request $request)

@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Ruta, RutaParada, Cliente, Usuario, Caja};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -249,7 +250,9 @@ class RutaController extends Controller
                 ?? ('Responsable #' . $filtros['responsable']);
         }
 
-        return view('clientes.rutas_pdf', compact('rutas', 'resumen', 'filtros', 'responsableNombre'));
+        return PdfRenderer::fromView('clientes.rutas_pdf', compact('rutas', 'resumen', 'filtros', 'responsableNombre'), [
+            'filename' => 'rutas.pdf',
+        ]);
     }
 
     public function exportCsv(Request $request): StreamedResponse

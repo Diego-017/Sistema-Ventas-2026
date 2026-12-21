@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Compra, CompraItem, Producto, Proveedor, Caja, Lote, Usuario};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -280,7 +281,9 @@ class CompraController extends Controller
     {
         $compra = Compra::with(['proveedor','usuario','items.producto'])->findOrFail($id);
         $config = \App\Models\Configuracion::all_config();
-        return view('compras.comprobante_pdf', compact('compra','config'));
+        return PdfRenderer::fromView('compras.comprobante_pdf', compact('compra','config'), [
+            'filename' => 'compra-' . ($compra->codigo ?: $compra->id) . '.pdf',
+        ]);
     }
 
     public function show(Request $request, int $id)

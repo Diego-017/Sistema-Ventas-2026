@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Venta, VentaItem, Producto, Cliente, Caja, Credito, Cotizacion, Usuario, AuditoriaActividad};
+use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -250,11 +251,19 @@ class VentaController extends Controller
     }
 
     
-    public function pdf(int $id)
+    public function pdf(int $id, Request $request)
     {
         $venta = Venta::with(['cliente','usuario','items'])->findOrFail($id);
         $config = \App\Models\Configuracion::all_config();
-        return view('ventas.pdf', compact('venta','config'));
+
+        // Vista previa incrustada en el modal (iframe): se mantiene el HTML.
+        if ($request->boolean('embed')) {
+            return view('ventas.pdf', compact('venta','config'));
+        }
+
+        return PdfRenderer::fromView('ventas.pdf', compact('venta','config'), [
+            'filename' => 'DTE-' . ($venta->codigo ?: $venta->id) . '.pdf',
+        ]);
     }
 
     public function dteJson(int $id)
@@ -407,7 +416,9 @@ class VentaController extends Controller
         $datos = $this->datosPorVendedor($request);
         $config = \App\Models\Configuracion::all_config();
 
-        return view('ventas.por_vendedor_pdf', array_merge($datos, compact('config')));
+        return PdfRenderer::fromView('ventas.por_vendedor_pdf', array_merge($datos, compact('config')), [
+            'filename' => 'ventas-por-vendedor.pdf',
+        ]);
     }
 
     public function liquidarComisiones(Request $request)
