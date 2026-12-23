@@ -117,7 +117,7 @@
     <thead>
       <tr>
         <th class="text-center" style="width:32px">#</th>
-        <th style="width:110px">SKU / Código</th>
+        <th style="width:110px">Código</th>
         <th>Producto</th>
         <th class="text-center" style="width:56px">Cant.</th>
         <th class="text-center" style="width:72px">Presentación</th>
@@ -132,7 +132,7 @@
       @forelse($carga->items as $i => $item)
         <tr>
           <td class="text-center" style="color:#64748b;font-weight:700">{{ $i + 1 }}</td>
-          <td><span class="code">{{ $item->sku ?: ($item->producto->sku ?? '—') }}</span></td>
+          <td><span class="code">{{ $item->producto->codigo_barras ?? '—' }}</span></td>
           <td><strong>{{ $item->nombre_producto ?: ($item->producto->nombre ?? 'Producto eliminado') }}</strong></td>
           <td class="text-center">{{ number_format((float) $item->cantidad, 2) }}</td>
           <td class="text-center">{{ $item->presentacion ?: ('x' . number_format((float) ($item->factor ?: 1), 2)) }}</td>

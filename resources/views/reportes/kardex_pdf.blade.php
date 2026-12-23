@@ -87,7 +87,7 @@
   <div class="meta-bar">
     <span><b>{{ $esGlobal ? 'ALCANCE:' : 'PRODUCTO:' }}</b> {{ strtoupper($titulo) }}</span>
     @if(!$esGlobal && $producto)
-      <span><b>SKU:</b> {{ $producto->sku ?: '—' }}</span>
+      <span><b>CÓDIGO:</b> {{ $producto->codigo_barras ?: '—' }}</span>
       <span><b>CATEGORÍA:</b> {{ $producto->categoria->nombre ?? 'General' }}</span>
       <span><b>STOCK ACTUAL:</b> {{ $num($producto->stock) }} u.</span>
       <span><b>STOCK MÍNIMO:</b> {{ $num($producto->stock_minimo) }} u.</span>
@@ -165,7 +165,7 @@
         @php $entrada = $m['delta'] > 0; @endphp
         <tr>
           <td class="center">{{ $m['fecha']->format('d/m/Y') }}<br><span class="muted">{{ $m['fecha']->format('H:i') }}</span></td>
-          @if($esGlobal)<td>{{ $m['producto'] }}<br><span class="muted">{{ $m['sku'] ?: 'Sin SKU' }}</span></td>@endif
+          @if($esGlobal)<td>{{ $m['producto'] }}<br><span class="muted">{{ $m['codigo_barras'] ?: 'Sin código' }}</span></td>@endif
           <td><span class="doc {{ $entrada ? '' : 'out' }}">{{ $m['documento'] }}</span><br><span class="muted">{{ $m['tipo_documento'] }}</span></td>
           <td>{{ $m['concepto'] }}<br><span class="muted">{{ $m['usuario'] }}</span></td>
           <td>{{ $m['bodega'] }}</td>

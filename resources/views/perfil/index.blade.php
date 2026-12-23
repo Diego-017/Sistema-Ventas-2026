@@ -70,7 +70,15 @@
   .pf-tab.is-active { background:var(--pf-blue); color:#fff; }
 
   .pf-grid-2 { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; align-items:start; }
-  @media (max-width: 1024px) { .pf-grid-2 { grid-template-columns:1fr; } }
+  @media (max-width: 420px) {
+  .pf-strip { padding:10px 12px; gap:10px; }
+  .pf-strip-left { gap:10px; width:100%; }
+  .pf-strip-left > div { flex:1 1 100%; min-width:0; max-width:100%; flex-wrap:wrap; }
+  .pf-seg { flex-wrap:wrap; max-width:100%; }
+  .pf-op-select { min-width:0; max-width:100%; width:100%; }
+}
+
+@media (max-width: 1024px) { .pf-grid-2 { grid-template-columns:1fr; } }
   .pf-col { display:flex; flex-direction:column; gap:16px; min-width:0; }
 
   .pf-card { background:var(--pf-card); border:1px solid var(--pf-border); border-radius:12px; overflow:hidden; }

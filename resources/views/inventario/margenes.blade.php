@@ -268,7 +268,7 @@
       <i class="fa-solid {{ $resumen['ponderado'] >= 0 ? 'fa-arrow-trend-up mg-ic-blue' : 'fa-arrow-trend-down mg-ic-red' }}"></i>
     </div>
     <div class="mg-kpi-value">{{ number_format($resumen['ponderado'], 1) }}%</div>
-    <div class="mg-kpi-sub">{{ $resumen['total'] }} SKUs analizados · Meta mín: <b>{{ $filtros['meta'] }}%</b></div>
+    <div class="mg-kpi-sub">{{ $resumen['total'] }} productos analizados · Meta mín: <b>{{ $filtros['meta'] }}%</b></div>
   </div>
 
   <div class="mg-kpi">
@@ -288,7 +288,7 @@
     <div class="mg-kpi-value" style="color:{{ $resumen['utilidad'] < 0 ? '#b91c1c' : '#15803d' }}">
       {{ $resumen['utilidad'] < 0 ? '-$' : '$' }}{{ number_format(abs($resumen['utilidad']), 2) }}
     </div>
-    <div class="mg-kpi-sub">{{ $resumen['rentables'] }} SKUs rentables</div>
+    <div class="mg-kpi-sub">{{ $resumen['rentables'] }} productos rentables</div>
   </div>
 
   <div class="mg-kpi mg-kpi-alert">
@@ -313,7 +313,7 @@
     <div class="mg-filter-row">
       <div class="mg-search">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" name="q" value="{{ $filtros['q'] }}" placeholder="Buscar por SKU, código de barras o producto..." autocomplete="off">
+        <input type="text" name="q" value="{{ $filtros['q'] }}" placeholder="Buscar por código de barras o producto..." autocomplete="off">
         <button type="submit">Buscar</button>
       </div>
 
@@ -388,7 +388,7 @@
           <th style="width:34px">
             <input type="checkbox" class="mg-check" id="mgCheckAll" title="Seleccionar todos">
           </th>
-          <th>SKU / Producto</th>
+          <th>Código / Producto</th>
           <th class="mg-center" style="width:76px">Stock</th>
           <th class="mg-right" style="width:88px">Compra ($)</th>
           <th style="width:112px">Venta PVP ($)</th>
@@ -417,7 +417,7 @@
             <td>
               <div class="mg-prod-name">{{ $p->nombre }}</div>
               <div class="mg-prod-meta">
-                {{ $p->sku ?: 'Sin SKU' }} · {{ $p->categoria->nombre ?? 'Sin categoría' }} ·
+                {{ $p->codigo_barras ?: 'Sin código' }} · {{ $p->categoria->nombre ?? 'Sin categoría' }} ·
                 <span class="{{ $f['exento'] ? 'mg-exento' : 'mg-gravado' }}">{{ $gravado }}</span>
               </div>
             </td>

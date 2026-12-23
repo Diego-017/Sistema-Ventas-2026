@@ -92,7 +92,7 @@
     <thead>
       <tr>
         <th class="text-center" style="width:28px">#</th>
-        <th style="width:90px">Código / SKU</th>
+        <th style="width:100px">Código de barras</th>
         <th>Producto</th>
         <th style="width:85px">Categoría</th>
         <th class="text-center" style="width:55px">Unidad</th>
@@ -113,7 +113,7 @@
         @endphp
         <tr>
           <td class="text-center">{{ $idx + 1 }}</td>
-          <td style="font-family:monospace">{{ $p->sku ?? '—' }}</td>
+          <td style="font-family:monospace">{{ $p->codigo_barras ?? '—' }}</td>
           <td><strong>{{ $p->nombre }}</strong></td>
           <td>{{ $p->categoria->nombre ?? 'General' }}</td>
           <td class="text-center">{{ strtoupper($p->unidad ?? 'UNIDAD') }}</td>

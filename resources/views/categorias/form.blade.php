@@ -33,7 +33,7 @@
           <label style="font-weight:700">Código / Prefijo</label>
           <input type="text" name="codigo" class="form-control"
                  value="{{ old('codigo', $categoria->codigo ?? '') }}" placeholder="Ej: CAT-001">
-          <small class="text-muted">Identificador único interno o prefijo de SKU</small>
+          <small class="text-muted">Identificador único interno de la categoría</small>
         </div>
         <div class="form-group" style="flex:2">
           <label style="font-weight:700">Nombre de la Categoría <span class="req" style="color:#ef4444">*</span></label>

@@ -101,7 +101,7 @@ class ReporteController extends Controller
             ->whereBetween('v.created_at', [$desde, $hasta])
             ->get([
                 'vi.producto_id', 'vi.nombre_producto', 'vi.cantidad', 'vi.subtotal',
-                'p.sku', 'p.precio_compra', 'p.categoria_id',
+                'p.codigo_barras', 'p.precio_compra', 'p.categoria_id',
                 'c.nombre as categoria',
                 'u.id as usuario_id', 'u.nombre as vendedor',
                 'v.id as venta_id', 'v.total as venta_total',
@@ -139,7 +139,7 @@ class ReporteController extends Controller
                 $productos[$clave] = [
                     'id'           => $ln->producto_id,
                     'nombre'       => $ln->nombre_producto,
-                    'sku'          => $ln->sku,
+                    'codigo_barras' => $ln->codigo_barras,
                     'categoria_id' => $ln->categoria_id,
                     'categoria'    => $ln->categoria ?: 'Sin categoría',
                     'unidades'     => 0, 'ingresos' => 0.0, 'costo' => 0.0, 'utilidad' => 0.0,
@@ -530,7 +530,6 @@ class ReporteController extends Controller
         if ($q !== '') {
             $coinciden = $productos->filter(function ($p) use ($q) {
                 return mb_stripos((string) $p->nombre, $q) !== false
-                    || mb_stripos((string) $p->sku, $q) !== false
                     || mb_stripos((string) $p->codigo_barras, $q) !== false;
             })->pluck('id');
 
@@ -704,7 +703,7 @@ class ReporteController extends Controller
                 $movs->push([
                     'producto_id'    => $pid,
                     'producto'       => $productos[$pid]->nombre ?? '—',
-                    'sku'            => $productos[$pid]->sku ?? '',
+                    'codigo_barras'  => $productos[$pid]->codigo_barras ?? '',
                     'fecha'          => Carbon::parse($r->fecha),
                     'clase'          => 'entrada',
                     'tipo_documento' => 'Compra',
@@ -736,7 +735,7 @@ class ReporteController extends Controller
                 $movs->push([
                     'producto_id'    => $pid,
                     'producto'       => $productos[$pid]->nombre ?? '—',
-                    'sku'            => $productos[$pid]->sku ?? '',
+                    'codigo_barras'  => $productos[$pid]->codigo_barras ?? '',
                     'fecha'          => Carbon::parse($r->fecha),
                     'clase'          => 'salida',
                     'tipo_documento' => 'Venta',
@@ -769,7 +768,7 @@ class ReporteController extends Controller
                 $movs->push([
                     'producto_id'    => $pid,
                     'producto'       => $productos[$pid]->nombre ?? '—',
-                    'sku'            => $productos[$pid]->sku ?? '',
+                    'codigo_barras'  => $productos[$pid]->codigo_barras ?? '',
                     'fecha'          => Carbon::parse($r->fecha),
                     'clase'          => $tipo,
                     'tipo_documento' => 'Movimiento',
@@ -801,7 +800,7 @@ class ReporteController extends Controller
                 $movs->push([
                     'producto_id'    => $pid,
                     'producto'       => $productos[$pid]->nombre ?? '—',
-                    'sku'            => $productos[$pid]->sku ?? '',
+                    'codigo_barras'  => $productos[$pid]->codigo_barras ?? '',
                     'fecha'          => Carbon::parse($r->fecha),
                     'clase'          => 'entrada',
                     'tipo_documento' => 'Carga',

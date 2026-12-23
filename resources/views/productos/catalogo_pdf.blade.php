@@ -67,7 +67,7 @@
     <thead>
       <tr>
         <th class="text-center" style="width:48px">Img</th>
-        <th style="width:85px">SKU</th>
+        <th style="width:95px">Código de barras</th>
         <th>Producto y Descripción</th>
         <th style="width:120px">Categoría</th>
         <th class="text-center" style="width:70px">Stock</th>
@@ -84,7 +84,7 @@
               <span style="color:#94a3b8;font-size:8px">Sin img</span>
             @endif
           </td>
-          <td>{{ $p->sku ?: ('#' . $p->id) }}</td>
+          <td>{{ $p->codigo_barras ?: ('#' . $p->id) }}</td>
           <td>
             <strong>{{ $p->nombre }}</strong>
             @if(!empty($p->descripcion))

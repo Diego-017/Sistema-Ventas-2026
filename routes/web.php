@@ -109,6 +109,7 @@ Route::middleware('auth.session')->group(function () {
         Route::get('/inventario/compras/crear',          [CompraController::class,     'create'])->name('compras.crear')->middleware('permiso:compras');
         Route::post('/inventario/compras',               [CompraController::class,     'store'])->name('compras.guardar')->middleware('permiso:compras');
         Route::get('/inventario/compras/{id}/pdf',       [CompraController::class, 'pdf'])->name('compras.pdf')->middleware('permiso:compras_ver,compras');
+        Route::post('/inventario/compras/{id}/enviar-correo', [CompraController::class, 'enviarCorreo'])->name('compras.enviar_correo')->middleware('permiso:compras_ver,compras');
         Route::get('/inventario/compras/{id}',           [CompraController::class,     'show'])->name('compras.ver')->middleware('permiso:compras_ver,compras');
         Route::patch('/inventario/compras/{id}/anular',  [CompraController::class,     'anular'])->name('compras.anular')->middleware('permiso:compras_anular');
         Route::patch('/inventario/compras/{id}/retransmitir', [CompraController::class, 'retransmitir'])->name('compras.retransmitir')->middleware('permiso:compras');
@@ -185,6 +186,7 @@ Route::get('/inventario/stock/{id}/detalle',     [InventarioController::class, '
         Route::get('/cotizaciones/nueva',                [CotizacionController::class, 'nueva'])->name('cotizaciones.nueva')->middleware('permiso:cotizaciones');
         Route::post('/cotizaciones',                     [CotizacionController::class, 'store'])->name('cotizaciones.store')->middleware('permiso:cotizaciones');
         Route::get('/cotizaciones/{id}/pdf',             [CotizacionController::class, 'pdf'])->name('cotizaciones.pdf');
+        Route::post('/cotizaciones/{id}/enviar-correo',   [CotizacionController::class, 'enviarCorreo'])->name('cotizaciones.enviar_correo');
         Route::get('/cotizaciones/{id}',                 [CotizacionController::class, 'show'])->name('cotizaciones.show');
         Route::post('/cotizaciones/{id}/convertir',      [CotizacionController::class, 'convertir'])->name('cotizaciones.convertir')->middleware('permiso:cotizaciones,facturar');
         Route::patch('/cotizaciones/{id}/anular',        [CotizacionController::class, 'anular'])->name('cotizaciones.anular')->middleware('permiso:cotizaciones,anulaciones');

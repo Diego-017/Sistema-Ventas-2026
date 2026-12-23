@@ -7,12 +7,13 @@ class Producto extends Model
 {
     protected $table    = 'productos';
     protected $fillable = [
-        'sku','codigo_barras','codigo_barras2','nombre','descripcion',
+        'codigo_barras','codigo_barras2','nombre','descripcion',
         'categoria_id','subcategoria_id','proveedor_id',
         'precio_compra','precio_venta','precio_mayoreo',
         'stock','stock_minimo','unidad','imagen','activo',
         'exento','es_combo','tipo_comision','valor_comision',
     ];
+    protected $hidden = ['sku'];
     protected $casts = [
         'activo'   => 'boolean',
         'exento'   => 'boolean',
@@ -56,7 +57,6 @@ class Producto extends Model
     public function scopeSearch(Builder $q, string $term): Builder {
         return $q->where(function (Builder $s) use ($term) {
             $s->where('nombre','like',"%{$term}%")
-              ->orWhere('sku','like',"%{$term}%")
               ->orWhere('codigo_barras','like',"%{$term}%")
               ->orWhere('codigo_barras2','like',"%{$term}%");
         });

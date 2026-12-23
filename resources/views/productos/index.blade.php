@@ -317,7 +317,7 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
         <thead>
           <tr>
             <th style="width:70px">Imagen</th>
-            <th><a href="{{ $sortUrl('sku') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Código {!! $sortIcon('sku') !!}</a></th>
+            <th><a href="{{ $sortUrl('codigo_barras') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Código {!! $sortIcon('codigo_barras') !!}</a></th>
             <th><a href="{{ $sortUrl('nombre') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Nombre {!! $sortIcon('nombre') !!}</a></th>
             <th><a href="{{ $sortUrl('proveedor') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Proveedor {!! $sortIcon('proveedor') !!}</a></th>
             <th style="white-space:nowrap"><a href="{{ $sortUrl('created_at') }}" style="color:inherit; text-decoration:none; white-space:nowrap">Creación {!! $sortIcon('created_at') !!}</a></th>
@@ -341,7 +341,7 @@ html.dark-mode .prod-code, body.dark-mode .prod-code { color: #cbd5e1; }
               @endif
             </td>
             <td>
-              <span class="prod-code">{{ $p->sku ?: ($p->codigo_barras ?: '—') }}</span>
+              <span class="prod-code">{{ $p->codigo_barras ?: '—' }}</span>
             </td>
             <td>
               <div class="prod-name">{{ $p->nombre }}</div>

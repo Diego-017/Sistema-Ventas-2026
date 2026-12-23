@@ -28,11 +28,18 @@ html.dark-mode .prod-btn-danger:hover, body.dark-mode .prod-btn-danger:hover { b
 
 .prod-layout {
   display: grid;
-  grid-template-columns: 1fr 360px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 20px;
   align-items: start;
 }
-@media (max-width: 1080px) { .prod-layout { grid-template-columns: 1fr; } }
+.prod-layout > * { min-width: 0; }
+@media (max-width: 1080px) { .prod-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) { .prod-card { padding: 14px; } }
+@media (max-width: 560px) {
+  .prod-combo-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .prod-combo-row > :first-child { grid-column: 1 / -1; }
+  .prod-pres-row { grid-template-columns: minmax(0, 1fr) !important; }
+}
 
 .prod-card {
   background: #ffffff;
@@ -280,22 +287,13 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
             <button type="button" class="prod-link-action" onclick="toggleBarcode2()">+ Código de barras alterno</button>
           </div>
 
-          <div class="prod-grid-2">
-            <div>
-              <div class="prod-lbl-row">
-                <label class="prod-lbl">SKU / Código interno</label>
-              </div>
-              <input type="text" name="sku" id="skuInput" class="form-control"
-                     value="{{ old('sku', $producto->sku ?? '') }}" placeholder="TECH-001" oninput="syncFicha()">
-              @error('sku')<span class="text-danger" style="font-size:0.78rem">{{ $message }}</span>@enderror
-            </div>
-
+          <div class="prod-grid-2" style="grid-template-columns:1fr">
             <div>
               <div class="prod-lbl-row">
                 <label class="prod-lbl">Código de barras</label>
               </div>
               <input type="text" name="codigo_barras" id="barcodeInput" class="form-control"
-                     value="{{ old('codigo_barras', $producto->codigo_barras ?? '') }}" placeholder="Escanea o genera un código...">
+                     value="{{ old('codigo_barras', $producto->codigo_barras ?? '') }}" placeholder="Escanea o genera un código..." oninput="syncFicha()">
             </div>
           </div>
 
@@ -488,7 +486,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
           <div id="comboBuilder" style="display:{{ old('es_combo', $producto->es_combo ?? false) ? 'block' : 'none' }}; padding:14px; border-radius:8px; border:1px solid rgba(148,163,184,0.3); margin-bottom:16px">
             <label class="prod-lbl" style="display:block; margin-bottom:8px">Componentes del combo</label>
             <div id="comboItemsBody"></div>
-            <div style="display:grid; grid-template-columns:1fr 90px 110px; gap:8px; margin-top:8px">
+            <div class="prod-combo-row" style="display:grid; grid-template-columns:1fr 90px 110px; gap:8px; margin-top:8px">
               <select id="comboProductoSelect" class="form-control">
                 <option value="">— Elegir producto —</option>
                 @foreach($otrosProductos ?? [] as $op)
@@ -506,7 +504,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
               <strong style="font-size:0.86rem; display:block"><i class="fa-solid fa-layer-group prod-muted" style="margin-right:5px"></i> Presentaciones adicionales (empaques de venta)</strong>
             </div>
 
-            <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr 110px; gap:8px; align-items:end">
+            <div class="prod-pres-row" style="display:grid; grid-template-columns:1.5fr 1fr 1fr 110px; gap:8px; align-items:end">
               <div>
                 <label class="prod-lbl" style="display:block; margin-bottom:4px">Nombre de presentación</label>
                 <input type="text" id="presNombre" class="form-control" placeholder="Ej: Caja x24, Six Pack">
@@ -562,7 +560,7 @@ html.dark-mode .upload-zone.dragover, body.dark-mode .upload-zone.dragover {
         <div class="prod-card">
           <div class="prod-card-head" style="margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px">
             <h3 class="prod-card-title"><i class="fa-solid fa-clipboard-list"></i> Resumen de Ficha</h3>
-            <span id="fichaSku" class="prod-muted" style="font-family:monospace; font-size:0.78rem; font-weight:700">{{ $producto->sku ?? 'SIN SKU' }}</span>
+            <span id="fichaCodigo" class="prod-muted" style="font-family:monospace; font-size:0.78rem; font-weight:700">{{ $producto->codigo_barras ?? '' }}</span>
           </div>
 
           <div style="margin-bottom:14px">
@@ -632,11 +630,6 @@ function toggleComision() {
   const el = document.getElementById('comisionWrap');
   el.style.display = el.style.display === 'none' ? 'grid' : 'none';
 }
-function autogenerarSku() {
-  const rand = Math.floor(100 + Math.random() * 900);
-  document.getElementById('skuInput').value = 'PROD-' + rand;
-  syncFicha();
-}
 function generarEan() {
   let code = '741';
   for (let i = 0; i < 9; i++) code += Math.floor(Math.random() * 10);
@@ -644,6 +637,7 @@ function generarEan() {
   for (let i = 0; i < 12; i++) sum += parseInt(code[i]) * (i % 2 === 0 ? 1 : 3);
   const check = (10 - (sum % 10)) % 10;
   document.getElementById('barcodeInput').value = code + check;
+  syncFicha();
 }
 
 function previewImagen(input) {
@@ -708,7 +702,7 @@ function onVentaChange() {
 }
 
 function syncFicha() {
-  const sku    = document.getElementById('skuInput').value.trim() || 'SIN SKU';
+  const codigo = document.getElementById('barcodeInput').value.trim();
   const nombre = document.getElementById('nombreInput').value.trim() || 'Nombre del producto';
   const catSel = document.getElementById('categoriaSelect');
   const subSel = document.getElementById('subcategoriaSelect');
@@ -731,7 +725,7 @@ function syncFicha() {
   document.getElementById('hintMargen').style.color = pct >= 15 ? '#10b981' : '#f59e0b';
   document.getElementById('hintMargenMayoreo').textContent = `Margen mayoreo: ${pctMayoreo}%`;
 
-  document.getElementById('fichaSku').textContent = sku;
+  document.getElementById('fichaCodigo').textContent = codigo;
   document.getElementById('fichaNombre').textContent = nombre;
   document.getElementById('fichaMeta').textContent = [catTxt, subTxt, uniTxt].filter(Boolean).join(' · ');
   document.getElementById('fichaCosto').textContent = '$' + costoConIva.toFixed(2);

@@ -79,7 +79,7 @@
       @forelse($productos as $p)
         <tr>
           <td>#{{ $p->id }}</td>
-          <td><strong>{{ $p->nombre }}</strong>@if($p->sku) <span style="color:#64748b">({{ $p->sku }})</span>@endif</td>
+          <td><strong>{{ $p->nombre }}</strong>@if($p->codigo_barras) <span style="color:#64748b">({{ $p->codigo_barras }})</span>@endif</td>
           <td>{{ $p->categoria->nombre ?? '—' }}</td>
           <td class="text-right">{{ $cfgSimb }}{{ number_format((float) $p->precio_compra, 2) }}</td>
           <td class="text-center">{{ strtoupper($p->unidad ?: 'UNIDAD') }}</td>

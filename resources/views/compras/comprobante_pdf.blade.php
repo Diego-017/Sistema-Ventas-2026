@@ -90,12 +90,12 @@
     <tbody>
       @foreach($compra->items as $item)
         @php
-          $sku = $item->producto->sku ?? $item->producto->codigo ?? ('SKU-' . $item->producto_id);
+          $codigo = $item->producto->codigo_barras ?? $item->producto->codigo ?? ('#' . $item->producto_id);
           $loteTxt = collect([$item->lote ?: null, $item->vencimiento ? \Carbon\Carbon::parse($item->vencimiento)->format('d/m/Y') : null])->filter()->implode(' · ');
         @endphp
         <tr>
           <td class="text-center"><strong>{{ $item->cantidad }}</strong></td>
-          <td class="text-center" style="color:#475569">{{ $sku }}</td>
+          <td class="text-center" style="color:#475569">{{ $codigo }}</td>
           <td><strong>{{ $item->nombre_producto }}</strong></td>
           <td class="text-center">{{ strtoupper($item->presentacion ?: 'UNIDAD') }}</td>
           <td class="text-center">{{ $loteTxt ?: '—' }}</td>

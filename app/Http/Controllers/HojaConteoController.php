@@ -195,14 +195,14 @@ class HojaConteoController extends Controller
             fwrite($out, "\xEF\xBB\xBF"); // BOM para Excel
 
             fputcsv($out, [
-                'Producto', 'SKU', 'Categoria', 'Costo Unitario', 'Stock Sistema',
+                'Producto', 'Código de barras', 'Categoria', 'Costo Unitario', 'Stock Sistema',
                 'Conteo Real', 'Diferencia', 'Impacto', 'Observaciones',
             ]);
 
             foreach ($data['filas'] as $f) {
                 fputcsv($out, [
                     $f['producto']->nombre,
-                    $f['producto']->sku,
+                    $f['producto']->codigo_barras ?? '',
                     $f['producto']->categoria->nombre ?? '',
                     number_format((float) $f['producto']->precio_compra, 2, '.', ''),
                     $f['producto']->stock,

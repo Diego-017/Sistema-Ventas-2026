@@ -294,6 +294,9 @@ html.dark-mode .cot-menu-item:hover, body.dark-mode .cot-menu-item:hover { backg
                       <a href="{{ route('cotizaciones.show', $c->id) }}" class="cot-menu-item">
                         <i class="fa-solid fa-file-lines" style="width:16px"></i> Ver Ficha
                       </a>
+                      <button type="button" class="cot-menu-item" onclick='closeAllCotMenus(); abrirReenviarCorreo(@json(route("cotizaciones.enviar_correo", $c->id)), @json($c->cliente->email ?? ""))'>
+                        <i class="fa-solid fa-share" style="width:16px; color:#0284c7"></i> Reenviar
+                      </button>
                       <a href="{{ route('cotizaciones.pdf', $c->id) }}" target="_blank" class="cot-menu-item">
                         <i class="fa-solid fa-file-pdf" style="width:16px; color:#0284c7"></i> Ver PDF
                       </a>
@@ -434,6 +437,8 @@ html.dark-mode .cot-menu-item:hover, body.dark-mode .cot-menu-item:hover { backg
   </div>
   <iframe id="cotVisorFrame" class="vta-cmp-frame" src="about:blank" title="PDF Cotización"></iframe>
 </div>
+
+@include('partials.reenviar_correo')
 
 @push('scripts')
 <script>

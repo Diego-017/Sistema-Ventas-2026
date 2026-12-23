@@ -474,8 +474,7 @@
                 $costoIva  = (float) ($item->costo_iva ?: $costo);
                 $precio    = (float) $item->precio_venta;
                 $margen    = $precio > 0 ? (($precio - $costoIva) / $precio) * 100 : 0.0;
-                $codigo    = $item->producto->sku ?? null;
-                if (!$codigo) $codigo = $item->producto->codigo_barras ?? null;
+                $codigo    = $item->producto->codigo_barras ?? $item->producto->codigo ?? null;
                 if (!$codigo) $codigo = '#' . $item->producto_id;
                 $esExento  = (bool) ($item->producto->exento ?? false);
                 $present   = trim((string) ($item->presentacion ?? '')) ?: 'Unidad';

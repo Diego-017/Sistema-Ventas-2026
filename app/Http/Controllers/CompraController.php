@@ -1,10 +1,12 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\DocumentoPdfMail;
 use App\Models\{Compra, CompraItem, Producto, Proveedor, Caja, Lote, Usuario};
 use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{DB, Log, Mail, Validator};
+use Throwable;
 
 class CompraController extends Controller
 {
@@ -98,10 +100,10 @@ class CompraController extends Controller
         // Permitido para admin y empleado
         $proveedores = Proveedor::orderBy('nombre')->get();
         $productos   = Producto::activo()->orderBy('nombre')->get([
-            'id', 'nombre', 'sku', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad'
+            'id', 'nombre', 'codigo_barras', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad'
         ]);
         $stockBajo   = Producto::activo()->lowStock()->orderBy('stock')->limit(10)->get([
-            'id', 'nombre', 'sku', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad', 'proveedor_id'
+            'id', 'nombre', 'codigo_barras', 'precio_compra', 'precio_venta', 'stock', 'stock_minimo', 'unidad', 'proveedor_id'
         ]);
         $ultimosProv = Producto::ultimoProveedorPorProducto(
             $stockBajo->whereNull('proveedor_id')->pluck('id')->all()
@@ -352,6 +354,76 @@ class CompraController extends Controller
             $compra->update(['estado' => 'anulada']);
         });
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Reenvía el comprobante de compra por correo con su PDF adjunto.
+     */
+    public function enviarCorreo(Request $request, int $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'correo' => 'required|email|max:150',
+        ], [
+            'correo.required' => 'Ingresa el correo del destinatario.',
+            'correo.email'    => 'Ingresa un correo electrónico válido.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['ok' => false, 'error' => $validator->errors()->first('correo')], 422);
+        }
+
+        $compra  = Compra::with(['proveedor','usuario','items.producto'])->findOrFail($id);
+        $config  = \App\Models\Configuracion::all_config();
+        $correo  = trim((string) $request->input('correo'));
+        $simbolo = $config['simbolo_moneda'] ?? '$';
+        $negocio = (string) ($config['nombre_negocio'] ?? config('app.name', 'VentasPro'));
+        $codigo  = $compra->codigo ?: ('CMP-' . $compra->id);
+        $archivo = 'compra-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $codigo) . '.pdf';
+
+        try {
+            $pdf = PdfRenderer::fromView('compras.comprobante_pdf', compact('compra', 'config'), [
+                'filename' => $archivo,
+            ]);
+
+            if (stripos((string) $pdf->headers->get('Content-Type'), 'application/pdf') === false) {
+                throw new \RuntimeException('No se pudo generar el PDF de la compra.');
+            }
+
+            $proveedor = $compra->proveedor->nombre ?? 'proveedor';
+            $mensaje   = 'Estimado/a ' . $proveedor . ': adjuntamos el comprobante de compra ' . $codigo
+                       . ' por un total de ' . $simbolo . number_format((float) $compra->total, 2)
+                       . '. El documento PDF va adjunto a este correo.';
+
+            $fromEmail = ((string) ($config['email_negocio'] ?? '')) ?: (string) config('mail.from.address');
+            $fromName  = $negocio;
+
+            Mail::to($correo)->send(
+                (new DocumentoPdfMail(
+                    pdfBinary: (string) $pdf->getContent(),
+                    pdfFilename: $archivo,
+                    asunto: 'Comprobante de compra ' . $codigo,
+                    titulo: 'Comprobante de compra ' . $codigo,
+                    mensaje: $mensaje,
+                    negocio: $negocio,
+                ))->from($fromEmail, $fromName)
+            );
+        } catch (Throwable $e) {
+            Log::error('No se pudo reenviar la compra por correo', [
+                'compra_id' => $compra->id,
+                'correo'    => $correo,
+                'error'     => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'ok'    => false,
+                'error' => 'No se pudo enviar el correo. Intenta nuevamente o revisa la configuración de correo.',
+            ], 500);
+        }
+
+        return response()->json([
+            'ok'      => true,
+            'message' => 'Correo enviado correctamente a ' . $correo . ' con el PDF adjunto.',
+        ]);
     }
 
     public function retransmitir(int $id)

@@ -21,7 +21,6 @@ class ProductoController extends Controller
             $q = $request->input('q');
             $query->where(function ($b) use ($q) {
                 $b->where('nombre', 'like', "%{$q}%")
-                  ->orWhere('sku', 'like', "%{$q}%")
                   ->orWhere('codigo_barras', 'like', "%{$q}%")
                   ->orWhere('codigo_barras2', 'like', "%{$q}%");
             });
@@ -46,8 +45,8 @@ class ProductoController extends Controller
         }
 
         switch ($sort) {
-            case 'sku':
-                $query->orderBy('sku', $dir);
+            case 'codigo_barras':
+                $query->orderBy('codigo_barras', $dir);
                 break;
             case 'nombre':
                 $query->orderBy('nombre', $dir);
@@ -88,7 +87,6 @@ class ProductoController extends Controller
             $q = $request->input('q');
             $query->where(function ($b) use ($q) {
                 $b->where('nombre', 'like', "%{$q}%")
-                  ->orWhere('sku', 'like', "%{$q}%")
                   ->orWhere('codigo_barras', 'like', "%{$q}%")
                   ->orWhere('codigo_barras2', 'like', "%{$q}%");
             });
@@ -151,7 +149,6 @@ class ProductoController extends Controller
             $q = $request->input('q');
             $query->where(function ($b) use ($q) {
                 $b->where('nombre', 'like', "%{$q}%")
-                  ->orWhere('sku', 'like', "%{$q}%")
                   ->orWhere('codigo_barras', 'like', "%{$q}%")
                   ->orWhere('codigo_barras2', 'like', "%{$q}%");
             });
@@ -273,7 +270,7 @@ class ProductoController extends Controller
     public function search(Request $request)
     {
         $productos = Producto::activo()->search($request->get('q',''))->limit(15)->get([
-            'id','nombre','sku','precio_venta','precio_mayoreo','precio_compra','stock','exento','proveedor_id'
+            'id','nombre','codigo_barras','codigo_barras2','precio_venta','precio_mayoreo','precio_compra','stock','stock_minimo','unidad','exento','proveedor_id'
         ]);
         $ultimosProv = Producto::ultimoProveedorPorProducto(
             $productos->whereNull('proveedor_id')->pluck('id')->all()
@@ -289,11 +286,7 @@ class ProductoController extends Controller
 
     private function validatedData(Request $request, ?int $ignoreId = null): array
     {
-        $skuRule = 'nullable|string|max:50';
-        if ($ignoreId) $skuRule .= '|unique:productos,sku,'.$ignoreId;
-
         return $request->validate([
-            'sku'             => $skuRule,
             'codigo_barras'   => 'nullable|string|max:100',
             'codigo_barras2'  => 'nullable|string|max:100',
             'nombre'          => 'required|string|max:200',

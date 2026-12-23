@@ -82,8 +82,13 @@ html.dark-mode .ci-tab, body.dark-mode .ci-tab { color:#94a3b8; }
 html.dark-mode .ci-tab:hover, body.dark-mode .ci-tab:hover { color:#38bdf8; }
 html.dark-mode .ci-tab.active, body.dark-mode .ci-tab.active { color:#38bdf8; border-bottom-color:#38bdf8; }
 html.dark-mode .ci-tab.active .ci-tab-count, body.dark-mode .ci-tab.active .ci-tab-count { background:#122c44; color:#38bdf8; }
-.ci-search { display:flex; align-items:center; gap:8px; padding:10px 0; }
-.ci-search-box { position:relative; }
+.ci-search { display:flex; align-items:center; gap:8px; padding:10px 0; max-width:100%; }
+.ci-search-box { position:relative; min-width:0; max-width:100%; }
+@media (max-width: 560px) {
+  .ci-search { flex-wrap: wrap; }
+  .ci-search-box { flex: 1 1 100%; }
+  .ci-search-box .ci-input { width: 100%; }
+}
 .ci-search-box i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:.82rem; pointer-events:none; }
 .ci-search-box .ci-input { width:300px; max-width:100%; padding-left:34px; height:38px; border-radius:999px; }
 .ci-search-pill { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:.68rem; font-weight:800; color:#94a3b8; border:1px solid #e2e8f0; border-radius:5px; padding:1px 5px; pointer-events:none; }
@@ -681,7 +686,7 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
       const uds = Number(it.unidades || Math.round(cant * factor));
       const venc = it.vencimiento ? '<div class="p-sub">Vence: ' + esc(String(it.vencimiento).slice(0, 10)) + '</div>' : '';
       return '<tr>'
-        + '<td class="mono">' + esc(it.sku || '—') + '</td>'
+        + '<td class="mono">' + esc(it.codigo_barras || '—') + '</td>'
         + '<td><div class="p-name">' + esc(it.nombre_producto || '') + '</div></td>'
         + '<td>' + esc(it.presentacion || 'Unidad') + '</td>'
         + '<td class="c"><strong>' + cant + '</strong><div class="p-sub">' + uds + ' uds</div></td>'
@@ -720,7 +725,7 @@ html.dark-mode .ci-modal-foot, body.dark-mode .ci-modal-foot { background:#151a2
       + '<div style="font-size:.72rem; color:#475569; margin:-8px 0 12px;"><strong style="color:#0f172a;">Concepto:</strong> ' + esc(concepto) + '</div>'
       + '<table class="ci-paper-table">'
       +   '<thead><tr>'
-      +     '<th style="width:86px">SKU</th>'
+      +     '<th style="width:110px">Código</th>'
       +     '<th>Producto</th>'
       +     '<th style="width:110px">Presentación</th>'
       +     '<th class="c" style="width:70px">Cant.</th>'

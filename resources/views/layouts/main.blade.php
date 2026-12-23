@@ -352,10 +352,12 @@
     </div>
   </aside>
 
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
   <main class="main-content">
     <header class="top-bar">
       <div class="top-bar-left">
-        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Contraer / Expandir menú lateral"><i class="fa-solid fa-bars"></i></button>
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Contraer / Expandir menú lateral" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
         <span class="top-company-badge"><i class="fa-solid fa-store" style="margin-right:6px"></i>{{ \App\Models\Configuracion::get('nombre_negocio', 'Super Emmanuel') }}</span>
       </div>
 

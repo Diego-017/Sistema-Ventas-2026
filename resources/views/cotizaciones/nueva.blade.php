@@ -20,11 +20,12 @@ body.dark-mode .cot-pill-btn.active, body.dark-mode .cot-pill-btn.active:hover {
 
 .cot-layout {
   display: grid;
-  grid-template-columns: 1fr 370px;
+  grid-template-columns: minmax(0, 1fr) 370px;
   gap: 20px;
   align-items: start;
 }
-@media (max-width: 1080px) { .cot-layout { grid-template-columns: 1fr; } }
+.cot-layout > * { min-width: 0; }
+@media (max-width: 1080px) { .cot-layout { grid-template-columns: minmax(0, 1fr); } }
 
 .cot-card {
   background: #ffffff;
@@ -69,7 +70,17 @@ html.dark-mode .cot-search-input, body.dark-mode .cot-search-input { background:
   margin-top: 12px; padding: 14px; border: 1px solid #bae6fd; border-radius: 10px; background: #f8fbff;
 }
 .cot-servicio-panel[hidden] { display: none; }
-@media (max-width: 900px) { .cot-servicio-panel { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .cot-servicio-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .cot-servicio-panel > div:first-child { grid-column: 1 / -1; } }
+@media (max-width: 560px) {
+  .cot-search-wrap { padding: 12px; }
+  .cot-search-icon { left: 26px; top: 25px; }
+  .cot-search-row { flex-wrap: wrap; }
+  .cot-search-row .cot-servicio-toggle { flex: 1 1 100%; justify-content: center; }
+  .cot-card-head { flex-wrap: wrap; gap: 6px 10px; padding: 12px 14px; }
+  .cot-dropdown { top: 56px; left: 12px; right: 12px; }
+}
+@media (max-width: 380px) { .cot-servicio-panel { grid-template-columns: 1fr; } }
 html.dark-mode .cot-servicio-panel, body.dark-mode .cot-servicio-panel { background: #141822; border-color: #2c3244; }
 html.dark-mode .cot-servicio-toggle, body.dark-mode .cot-servicio-toggle { background: #1a1e29; border-color: #2c3244; color: #38bdf8; }
 html.dark-mode .cot-servicio-toggle.active, body.dark-mode .cot-servicio-toggle.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
@@ -211,7 +222,7 @@ html.dark-mode .cot-btn-soft:hover:not(:disabled), body.dark-mode .cot-btn-soft:
             <i class="fa-solid fa-magnifying-glass cot-search-icon"></i>
             <div class="cot-search-row">
               <input type="search" id="inputBuscarProd" class="cot-search-input"
-                     placeholder="Buscar producto por nombre, código de barras o SKU..."
+                     placeholder="Buscar producto por nombre o código de barras..."
                      autocomplete="off" autofocus>
               <button type="button" class="cot-servicio-toggle" id="btnServicioLibre"
                       onclick="toggleServicioLibre()" aria-expanded="false" aria-controls="panelServicioLibre">
@@ -277,7 +288,7 @@ html.dark-mode .cot-btn-soft:hover:not(:disabled), body.dark-mode .cot-btn-soft:
                 <tr id="emptyRow">
                   <td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b">
                     <strong style="display:block; font-size:0.9rem; margin-bottom:4px">Aún no has agregado ítems a la cotización</strong>
-                    <span style="font-size:0.8rem">Busca arriba por nombre/SKU o agrega con 1 clic los artículos frecuentes:</span>
+                    <span style="font-size:0.8rem">Busca arriba por nombre o código de barras o agrega con 1 clic los artículos frecuentes:</span>
                     @if(($productosFrecuentes ?? collect())->count() > 0)
                       <div class="freq-grid">
                         @foreach($productosFrecuentes as $pf)
@@ -475,7 +486,7 @@ async function buscarProductosCot(term) {
       <div class="cot-drop-item" onclick='agregarAlCarrito(${JSON.stringify(p)})'>
         <div>
           <strong>${p.nombre}</strong>
-          <div style="font-size:0.75rem; color:#64748b">SKU: ${p.sku || '—'} · Stock: ${p.stock}</div>
+          <div style="font-size:0.75rem; color:#64748b">Código: ${p.codigo_barras || '—'} · Stock: ${p.stock}</div>
         </div>
         <strong style="color:#10b981">$${parseFloat(p.precio_venta).toFixed(2)}</strong>
       </div>
@@ -501,7 +512,7 @@ function agregarAlCarrito(prod) {
     carritoCot[prod.id] = {
       id: prod.id,
       nombre: prod.nombre,
-      sku: prod.sku || '—',
+      codigo_barras: prod.codigo_barras || '—',
       stock: prod.stock ?? 0,
       precio: parseFloat(prod.precio_venta || 0),
       desc: 0,
@@ -529,7 +540,7 @@ function agregarServicioLibre() {
   carritoCot[key] = {
     id: null,
     nombre,
-    sku: 'Servicio libre',
+    codigo_barras: '',
     stock: 'N/A',
     precio,
     desc: 0,
@@ -608,7 +619,7 @@ function renderizarTablaCot() {
       <tr id="emptyRow">
         <td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b">
           <strong style="display:block; font-size:0.9rem">Aún no has agregado ítems a la cotización</strong>
-          <span style="font-size:0.8rem">Busca arriba por nombre/SKU para agregar productos.</span>
+          <span style="font-size:0.8rem">Busca arriba por nombre o código de barras para agregar productos.</span>
         </td>
       </tr>`;
     document.getElementById('badgeLineas').textContent = '0 líneas · 0 unidades';
@@ -634,7 +645,7 @@ function renderizarTablaCot() {
         <td style="color:#64748b; font-weight:700">${idx++}</td>
         <td>
           <strong>${it.nombre}</strong>
-          <div style="font-size:0.72rem; color:#64748b">${it.servicio ? ('Servicio libre · ' + (it.exento ? 'Exento' : 'Gravado')) : ('SKU: ' + it.sku)}</div>
+          <div style="font-size:0.72rem; color:#64748b">${it.servicio ? ('Servicio libre · ' + (it.exento ? 'Exento' : 'Gravado')) : ('Código: ' + (it.codigo_barras || '—'))}</div>
         </td>
         <td style="text-align:center"><span class="badge badge-info">${it.stock}</span></td>
         <td style="text-align:center; white-space:nowrap">

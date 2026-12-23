@@ -310,7 +310,7 @@
     <div class="vc-filter-row">
       <div class="vc-search">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" name="q" value="{{ $filtros['q'] }}" placeholder="Buscar producto, SKU o lote..." autocomplete="off">
+        <input type="text" name="q" value="{{ $filtros['q'] }}" placeholder="Buscar producto, código de barras o lote..." autocomplete="off">
         <button type="submit">Buscar</button>
       </div>
 
@@ -395,7 +395,7 @@
 
             <td>
               <div class="vc-prod-name">{{ $l->producto->nombre ?? 'Producto eliminado' }}</div>
-              <div class="vc-prod-meta">SKU: {{ $l->producto->sku ?: '—' }}</div>
+              <div class="vc-prod-meta">Código: {{ $l->producto->codigo_barras ?: '—' }}</div>
             </td>
 
             <td>{{ $l->producto->categoria->nombre ?? '—' }}</td>

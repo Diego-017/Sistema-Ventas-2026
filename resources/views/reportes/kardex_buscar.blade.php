@@ -39,12 +39,12 @@
       <div class="empty-state">No se encontraron productos que coincidan con "{{ request('q') }}".</div>
     @else
     <table class="table">
-      <thead><tr><th>Producto</th><th>SKU</th><th>Stock</th><th></th></tr></thead>
+      <thead><tr><th>Producto</th><th>Código</th><th>Stock</th><th></th></tr></thead>
       <tbody>
         @foreach($productos as $p)
         <tr>
           <td>{{ $p->nombre }}</td>
-          <td><code>{{ $p->sku ?? '—' }}</code></td>
+          <td><code>{{ $p->codigo_barras ?? '—' }}</code></td>
           <td>{{ $p->stock }}</td>
           <td style="white-space:nowrap">
             <a href="{{ route('reportes.kardex',['id'=>$p->id,'desde'=>$desde,'hasta'=>$hasta]) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-file-lines"></i> Generar Reporte</a>

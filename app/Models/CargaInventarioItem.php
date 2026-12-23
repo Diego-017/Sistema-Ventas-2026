@@ -6,10 +6,11 @@ class CargaInventarioItem extends Model
 {
     protected $table    = 'carga_inventario_items';
     protected $fillable = [
-        'carga_id', 'producto_id', 'sku', 'nombre_producto', 'cantidad', 'factor',
+        'carga_id', 'producto_id', 'nombre_producto', 'cantidad', 'factor',
         'unidades', 'presentacion', 'costo', 'costo_iva', 'subtotal', 'precio_venta',
         'lote', 'vencimiento',
     ];
+    protected $hidden = ['sku'];
     protected $casts = [
         'vencimiento'   => 'date',
         'cantidad'      => 'integer',

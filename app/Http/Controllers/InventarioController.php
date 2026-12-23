@@ -102,7 +102,6 @@ class InventarioController extends Controller
         return response()->json([
             'id'            => $producto->id,
             'nombre'        => $producto->nombre,
-            'sku'           => $producto->sku,
             'codigo_barras' => $producto->codigo_barras ?: $producto->codigo_barras2,
             'categoria'     => $producto->categoria->nombre ?? null,
             'subcategoria'  => $producto->subcategoria->nombre ?? null,
@@ -195,7 +194,6 @@ class InventarioController extends Controller
                 $b->where('lotes.numero_lote', 'like', "%{$q}%")
                   ->orWhereHas('producto', function ($p) use ($q) {
                       $p->where('nombre', 'like', "%{$q}%")
-                        ->orWhere('sku', 'like', "%{$q}%")
                         ->orWhere('codigo_barras', 'like', "%{$q}%")
                         ->orWhere('codigo_barras2', 'like', "%{$q}%");
                   });
@@ -276,7 +274,6 @@ class InventarioController extends Controller
                 $b->where('lotes.numero_lote', 'like', "%{$q}%")
                   ->orWhereHas('producto', function ($p) use ($q) {
                       $p->where('nombre', 'like', "%{$q}%")
-                        ->orWhere('sku', 'like', "%{$q}%")
                         ->orWhere('codigo_barras', 'like', "%{$q}%")
                         ->orWhere('codigo_barras2', 'like', "%{$q}%");
                   });
@@ -506,7 +503,7 @@ class InventarioController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [
-                'SKU', 'Producto', 'Categoría', 'Impuesto', 'Stock', 'Compra',
+                'Código de barras', 'Producto', 'Categoría', 'Impuesto', 'Stock', 'Compra',
                 'PVP', 'Venta Neta', 'Margen $', 'Margen %', 'Markup %',
                 'Utilidad Stock', 'Estado',
             ]);
@@ -520,7 +517,7 @@ class InventarioController extends Controller
             foreach ($filas as $f) {
                 $p = $f['producto'];
                 fputcsv($out, [
-                    $p->sku ?? '',
+                    $p->codigo_barras ?? '',
                     $p->nombre,
                     $p->categoria->nombre ?? '',
                     ((int) $p->exento === 1) ? 'Exento' : 'Gravado ' . rtrim(rtrim(number_format($f['iva_porc'], 2, '.', ''), '0'), '.') . '%',
@@ -823,7 +820,7 @@ class InventarioController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [
-                'Lote', 'Producto', 'SKU', 'Categoría', 'Bodega', 'Existencias',
+                'Lote', 'Producto', 'Código de barras', 'Categoría', 'Bodega', 'Existencias',
                 'Costo Unitario', 'Valor Lote', 'Vence', 'Días Restantes',
                 'Estado', 'Promoción',
             ]);
@@ -840,7 +837,7 @@ class InventarioController extends Controller
                 fputcsv($out, [
                     $l->numero_lote,
                     $l->producto->nombre ?? 'N/A',
-                    $l->producto->sku ?? '',
+                    $l->producto->codigo_barras ?? '',
                     $l->producto->categoria->nombre ?? '',
                     $l->bodega ?? '',
                     $l->cantidad_actual,
@@ -932,7 +929,8 @@ class InventarioController extends Controller
                 $w->where('lotes.numero_lote', 'like', "%{$q}%")
                   ->orWhereHas('producto', function ($p) use ($q) {
                       $p->where('nombre', 'like', "%{$q}%")
-                        ->orWhere('sku', 'like', "%{$q}%");
+                        ->orWhere('codigo_barras', 'like', "%{$q}%")
+                        ->orWhere('codigo_barras2', 'like', "%{$q}%");
                   });
             });
         }
@@ -1042,8 +1040,8 @@ class InventarioController extends Controller
                   ->orWhereHas('usuario', fn ($u) => $u->where('nombre', 'like', "%{$q}%"))
                   ->orWhereHas('items.producto', function ($p) use ($q) {
                       $p->where('nombre', 'like', "%{$q}%")
-                        ->orWhere('sku', 'like', "%{$q}%")
-                        ->orWhere('codigo_barras', 'like', "%{$q}%");
+                        ->orWhere('codigo_barras', 'like', "%{$q}%")
+                        ->orWhere('codigo_barras2', 'like', "%{$q}%");
                   });
 
                 if (ctype_digit($q)) {

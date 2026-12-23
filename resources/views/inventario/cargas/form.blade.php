@@ -47,6 +47,11 @@ html.dark-mode .cf-mode-btn:hover, body.dark-mode .cf-mode-btn:hover { color:#f1
 html.dark-mode .cf-mode-btn.active, body.dark-mode .cf-mode-btn.active { background:#1f2637; color:#38bdf8; box-shadow:0 1px 4px rgba(0,0,0,.35); }
 .cf-mode-btn .cf-mode-dot { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.35; }
 .cf-mode-btn.active .cf-mode-dot { opacity:1; }
+@media (max-width: 620px) {
+  .cf-mode-switch { display:flex; flex-wrap:wrap; width:100%; max-width:100%; }
+  .cf-mode-btn { flex:1 1 140px; min-width:0; justify-content:center; white-space:normal; line-height:1.2; }
+  .cf-card-head { padding:14px; }
+}
 
 /* Campos */
 .cf-form-grid { display:grid; grid-template-columns: 1.35fr 1.15fr .95fr .85fr 1.35fr; gap:14px; align-items:end; }
@@ -136,7 +141,7 @@ html.dark-mode .cf-table tr.flash, body.dark-mode .cf-table tr.flash { animation
 .cf-table .ta-c { text-align:center; }
 .cf-prod-name { font-weight:800; color:#0f172a; line-height:1.25; font-size:.85rem; }
 html.dark-mode .cf-prod-name, body.dark-mode .cf-prod-name { color:#f1f5f9; }
-.cf-prod-sku { font-size:.7rem; color:#94a3b8; margin-top:2px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cf-prod-code { font-size:.7rem; color:#94a3b8; margin-top:2px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .cf-stock-line { display:flex; align-items:center; gap:6px; margin-top:5px; font-size:.73rem; color:#64748b; }
 .cf-stock-line .old { font-weight:700; color:#64748b; }
 .cf-stock-line .arrow { color:#94a3b8; font-size:.62rem; }
@@ -279,7 +284,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
             <div class="cf-results">
               <div class="cf-search-box">
                 <i class="fa-solid fa-barcode"></i>
-                <input type="text" id="buscarProducto" class="cf-input" placeholder="Buscar producto por nombre, SKU o código de barras..." autocomplete="off" spellcheck="false">
+                <input type="text" id="buscarProducto" class="cf-input" placeholder="Buscar producto por nombre o código de barras..." autocomplete="off" spellcheck="false">
                 <span class="cf-enter-hint">Enter ↵</span>
               </div>
               <div id="resultadosBusqueda" class="cf-results-list"></div>
@@ -293,7 +298,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
               <span class="cf-freq-lbl"><i class="fa-solid fa-bolt"></i> Productos frecuentes:</span>
               @foreach($sugeridos as $p)
                 <button type="button" class="cf-chip" data-sugerido="{{ $p['id'] }}" title="{{ $p['nombre'] }} · Stock: {{ $p['stock'] }}">
-                  + {{ $p['sku'] ?: \Illuminate\Support\Str::limit($p['nombre'], 16) }}
+                  + {{ $p['codigo_barras'] ?: \Illuminate\Support\Str::limit($p['nombre'], 16) }}
                 </button>
               @endforeach
             </div>
@@ -465,7 +470,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
     tr.innerHTML = ''
       + '<td>'
       +   '<div class="cf-prod-name">' + esc(it.nombre) + '</div>'
-      +   '<div class="cf-prod-sku">SKU: ' + esc(it.sku || '—') + ' · ' + esc(it.unidad || 'Unidad') + '</div>'
+      +   '<div class="cf-prod-code">Código: ' + esc(it.codigo_barras || '—') + ' · ' + esc(it.unidad || 'Unidad') + '</div>'
       +   '<div class="cf-stock-line"><span>Stock:</span> <span class="old">' + num(it.stock_actual) + '</span> <i class="fa-solid fa-arrow-right arrow"></i> <span class="new" data-field="stockNuevo">' + num(it.stock_actual + unidades(it)) + '</span></div>'
       + '</td>'
       + '<td><input type="number" class="inp inp-center" min="1" step="1" inputmode="numeric" value="' + it.cantidad + '" data-id="' + it.producto_id + '" data-k="cantidad" aria-label="Cantidad"></td>'
@@ -552,7 +557,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
       item = {
         producto_id: p.id,
         nombre: p.nombre || inicial.nombre || '',
-        sku: p.sku || inicial.sku || '',
+        codigo_barras: p.codigo_barras || inicial.codigo_barras || '',
         stock_actual: Number(p.stock ?? inicial.stock_actual ?? 0),
         unidad,
         presentaciones: p.presentaciones || [],
@@ -568,7 +573,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
       item = {
         producto_id: p.id,
         nombre: p.nombre || '',
-        sku: p.sku || '',
+        codigo_barras: p.codigo_barras || '',
         stock_actual: Number(p.stock || 0),
         unidad,
         presentaciones: p.presentaciones || [],
@@ -691,7 +696,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
       const bajo = stock <= Number(p.stock_minimo || 0);
       return '<div class="cf-result-item' + (idx === resultadoActivo ? ' active' : '') + '" data-idx="' + idx + '">'
         + '<div><div class="cf-result-name">' + esc(p.nombre) + '</div>'
-        + '<div class="cf-result-meta">SKU: ' + esc(p.sku || '—') + ' · Costo: ' + money(p.precio_compra || 0) + ' · Venta: ' + money(p.precio_venta || 0) + '</div></div>'
+        + '<div class="cf-result-meta">Código: ' + esc(p.codigo_barras || '—') + ' · Costo: ' + money(p.precio_compra || 0) + ' · Venta: ' + money(p.precio_venta || 0) + '</div></div>'
         + '<div class="cf-result-right"><div class="cf-result-stock' + (bajo ? ' low' : '') + '">Stock: ' + num(stock) + '</div><div class="cf-result-add">+ Agregar</div></div>'
         + '</div>';
     }).join('');
@@ -911,7 +916,7 @@ html.dark-mode .cf-error, body.dark-mode .cf-error { background:#3b1a1a; color:#
       addProducto({
         id: it.producto_id,
         nombre: it.nombre,
-        sku: it.sku,
+        codigo_barras: it.codigo_barras,
         stock: it.stock_actual,
         unidad: it.unidad || 'Unidad',
         presentaciones: it.presentaciones || [],

@@ -30,7 +30,7 @@
         @forelse($productos as $i => $p)
         <tr>
           <td class="text-muted">{{ $i+1 }}</td>
-          <td><code>{{ $p->sku ?? '—' }}</code></td>
+          <td><code>{{ $p->codigo_barras ?? '—' }}</code></td>
           <td><strong>{{ $p->nombre }}</strong></td>
           <td>{{ $p->categoria->nombre ?? '—' }}</td>
           <td>{{ $p->subcategoria->nombre ?? '—' }}</td>

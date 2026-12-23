@@ -426,7 +426,7 @@
         <tr>
           <th style="width:22px">#</th>
           <th>Producto</th>
-          <th>SKU</th>
+          <th>Código</th>
           <th>Categoría</th>
           <th class="right">Unidades</th>
           <th class="right">Ingresos</th>
@@ -440,7 +440,7 @@
           <tr>
             <td class="center muted">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</td>
             <td class="strong">{{ $p['nombre'] }}</td>
-            <td class="muted">{{ $p['sku'] ?: '—' }}</td>
+            <td class="muted">{{ $p['codigo_barras'] ?: '—' }}</td>
             <td>{{ $p['categoria'] }}</td>
             <td class="right">{{ $num($p['unidades']) }}</td>
             <td class="right strong">{{ $money($p['ingresos']) }}</td>

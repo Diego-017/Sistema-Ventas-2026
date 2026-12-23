@@ -61,6 +61,10 @@
     padding:9px 11px; margin-bottom:14px; box-shadow:0 1px 2px rgba(15,23,42,.04);
   }
   .rs-pills { display:inline-flex; gap:2px; background:var(--rs-track); border-radius:8px; padding:3px; }
+  @media (max-width: 480px) {
+    .rs-pills { display:flex; flex-wrap:wrap; max-width:100%; }
+    .rs-pill { flex:1 1 auto; text-align:center; }
+  }
   .rs-pill {
     padding:6px 12px; border-radius:6px; font-size:.74rem; font-weight:800;
     color:var(--rs-muted); text-decoration:none; white-space:nowrap; transition:.15s;
@@ -485,7 +489,7 @@
           <thead>
             <tr>
               <th style="width:44px">#</th>
-              <th>Producto y SKU</th>
+              <th>Producto</th>
               <th style="width:96px">Unidades</th>
               <th class="rs-right" style="width:110px">Ingresos</th>
               <th class="rs-right" style="width:140px">Margen Est.</th>
@@ -499,7 +503,7 @@
                 <td class="rs-rank">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</td>
                 <td class="rs-name">
                   <strong title="{{ $p['nombre'] }}">{{ $p['nombre'] }}</strong>
-                  <span>{{ $p['sku'] ?: 'Sin SKU' }} · {{ $p['categoria'] }}</span>
+                  <span>{{ $p['codigo_barras'] ?: 'Sin código' }} · {{ $p['categoria'] }}</span>
                 </td>
                 <td><span class="rs-units">{{ $num($p['unidades']) }} uds</span></td>
                 <td class="rs-right"><strong>${{ $fmt($p['ingresos']) }}</strong></td>

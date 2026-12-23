@@ -1,10 +1,12 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\DocumentoPdfMail;
 use App\Models\{Cotizacion, CotizacionItem, Cliente, Producto, Venta, VentaItem};
 use App\Support\PdfRenderer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{DB, Log, Mail, Validator};
+use Throwable;
 
 class CotizacionController extends Controller
 {
@@ -55,7 +57,7 @@ class CotizacionController extends Controller
     public function nueva()
     {
         $clientes            = Cliente::orderBy('nombre')->get();
-        $productosFrecuentes = Producto::activo()->orderBy('nombre')->limit(4)->get(['id','nombre','sku','precio_venta','stock']);
+        $productosFrecuentes = Producto::activo()->orderBy('nombre')->limit(4)->get(['id','nombre','codigo_barras','precio_venta','stock']);
         $totalCotizaciones   = Cotizacion::count();
         return view('cotizaciones.nueva', compact('clientes', 'productosFrecuentes', 'totalCotizaciones'));
     }
@@ -119,6 +121,76 @@ class CotizacionController extends Controller
 
         return PdfRenderer::fromView('cotizaciones.pdf', compact('cotizacion','config'), [
             'filename' => 'cotizacion-' . ($cotizacion->codigo ?: $cotizacion->id) . '.pdf',
+        ]);
+    }
+
+    /**
+     * Reenvía la cotización por correo con su PDF adjunto.
+     */
+    public function enviarCorreo(Request $request, int $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'correo' => 'required|email|max:150',
+        ], [
+            'correo.required' => 'Ingresa el correo del destinatario.',
+            'correo.email'    => 'Ingresa un correo electrónico válido.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['ok' => false, 'error' => $validator->errors()->first('correo')], 422);
+        }
+
+        $cotizacion = Cotizacion::with(['cliente','usuario','items.producto'])->findOrFail($id);
+        $config     = \App\Models\Configuracion::all_config();
+        $correo     = trim((string) $request->input('correo'));
+        $simbolo    = $config['simbolo_moneda'] ?? '$';
+        $negocio    = (string) ($config['nombre_negocio'] ?? config('app.name', 'VentasPro'));
+        $codigo     = $cotizacion->codigo ?: ('COT-' . $cotizacion->id);
+        $archivo    = 'cotizacion-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $codigo) . '.pdf';
+
+        try {
+            $pdf = PdfRenderer::fromView('cotizaciones.pdf', compact('cotizacion', 'config'), [
+                'filename' => $archivo,
+            ]);
+
+            if (stripos((string) $pdf->headers->get('Content-Type'), 'application/pdf') === false) {
+                throw new \RuntimeException('No se pudo generar el PDF de la cotización.');
+            }
+
+            $cliente = $cotizacion->cliente->nombre ?? 'cliente';
+            $mensaje = 'Estimado/a ' . $cliente . ': adjuntamos su cotización ' . $codigo
+                     . ' por un total de ' . $simbolo . number_format((float) $cotizacion->total, 2)
+                     . '. El documento PDF va adjunto a este correo.';
+
+            $fromEmail = ((string) ($config['email_negocio'] ?? '')) ?: (string) config('mail.from.address');
+            $fromName  = $negocio;
+
+            Mail::to($correo)->send(
+                (new DocumentoPdfMail(
+                    pdfBinary: (string) $pdf->getContent(),
+                    pdfFilename: $archivo,
+                    asunto: 'Cotización ' . $codigo,
+                    titulo: 'Cotización ' . $codigo,
+                    mensaje: $mensaje,
+                    negocio: $negocio,
+                ))->from($fromEmail, $fromName)
+            );
+        } catch (Throwable $e) {
+            Log::error('No se pudo reenviar la cotización por correo', [
+                'cotizacion_id' => $cotizacion->id,
+                'correo'        => $correo,
+                'error'         => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'ok'    => false,
+                'error' => 'No se pudo enviar el correo. Intenta nuevamente o revisa la configuración de correo.',
+            ], 500);
+        }
+
+        return response()->json([
+            'ok'      => true,
+            'message' => 'Correo enviado correctamente a ' . $correo . ' con el PDF adjunto.',
         ]);
     }
 

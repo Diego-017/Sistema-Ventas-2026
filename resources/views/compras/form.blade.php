@@ -543,7 +543,7 @@
     <div class="compra-search-box">
       <div class="compra-search-head">
         <span class="compra-search-title">
-          <i class="fa-solid fa-barcode"></i> Buscar producto (Nombre, SKU, código de barras o 10*SKU · F2)
+          <i class="fa-solid fa-barcode"></i> Buscar producto (Nombre o código de barras · F2)
         </span>
         <div class="compra-search-actions">
           <label class="cp-check" for="chkLotesVenc">
@@ -561,7 +561,7 @@
       <div class="compra-search-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="search" id="searchProd" class="compra-search-input"
-               placeholder="Buscar producto por nombre, SKU o código de barras para agregar a la entrada..."
+               placeholder="Buscar producto por nombre o código de barras para agregar a la entrada..."
                autocomplete="off" autofocus>
         <div id="searchResults" class="compra-dropdown"></div>
       </div>
@@ -785,7 +785,7 @@ async function doSearch(term) {
       <div class="compra-drop-item" onclick="addSearchItem(${i})">
         <div>
           <div class="compra-drop-name">${esc(p.nombre)}</div>
-          <div class="compra-drop-sub">SKU: ${esc(p.sku || '—')} · Stock actual: ${intVal(p.stock, 0)}${prov ? ' · Proveedor: ' + esc(prov) : ''}</div>
+          <div class="compra-drop-sub">Código: ${esc(p.codigo_barras || '—')} · Stock actual: ${intVal(p.stock, 0)}${prov ? ' · Proveedor: ' + esc(prov) : ''}</div>
         </div>
         <div class="compra-drop-price">Costo: ${money(p.precio_compra)}</div>
       </div>`;
@@ -833,7 +833,7 @@ function addItem(p) {
   cart.push({
     producto_id: pid,
     nombre: p.nombre || 'Producto',
-    sku: p.sku || '—',
+    codigo_barras: p.codigo_barras || '—',
     stock_actual: intVal(p.stock, 0),
     cantidad: 1,
     presentacion: p.unidad || 'Unidad',
@@ -988,7 +988,7 @@ function renderTable() {
         <td>
           <div class="cp-prod-name">${esc(it.nombre)}</div>
           <div class="cp-prod-sub">
-            <span>${esc(it.sku)}</span>
+            <span>${esc(it.codigo_barras || '—')}</span>
             <span>· Stock: ${stockActual} → <span class="up">${stockDespues}</span></span>
           </div>
         </td>
@@ -1167,7 +1167,7 @@ function normalizarItem(it) {
   return {
     producto_id: it.producto_id,
     nombre: (it.nombre || 'Producto').toString(),
-    sku: (it.sku || '—').toString(),
+    codigo_barras: (it.codigo_barras || '—').toString(),
     stock_actual: intVal(it.stock_actual, 0),
     cantidad: cantidad,
     presentacion: (it.presentacion || 'Unidad').toString(),

@@ -192,7 +192,7 @@
   <form method="GET" action="{{ route('productos.catalogo') }}">
     <div>
       <label>Buscar</label>
-      <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Nombre, SKU o código de barras...">
+      <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Nombre o código de barras...">
     </div>
     <div>
       <label>Categoría</label>
@@ -261,7 +261,7 @@
         </div>
 
         <div class="cat-meta">
-          <span><i class="fa-solid fa-barcode"></i> {{ $p->sku ?: 'Sin SKU' }}</span>
+          <span><i class="fa-solid fa-barcode"></i> {{ $p->codigo_barras ?: 'Sin código' }}</span>
           <span><i class="fa-solid fa-tag"></i> {{ $p->categoria->nombre ?? 'Sin categoría' }}</span>
         </div>
 

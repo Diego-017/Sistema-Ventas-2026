@@ -84,8 +84,8 @@
       <tr>
         <td>
           <strong>{{ $it->producto->nombre ?? 'Producto #'.$it->producto_id }}</strong>
-          @if($it->producto && $it->producto->sku)
-            <div style="font-size:9.5px; color:#64748b">SKU: {{ $it->producto->sku }}</div>
+          @if($it->producto && $it->producto->codigo_barras)
+            <div style="font-size:9.5px; color:#64748b">Código: {{ $it->producto->codigo_barras }}</div>
           @endif
         </td>
         <td class="text-center">{{ $it->producto->presentacion ?? 'UNIDAD' }}</td>

@@ -87,13 +87,13 @@ html.dark-mode .um-btn:hover{border-color:#2b3d5c;background:#0d1a2c}
 .um-card{background:var(--um-card);border:1px solid var(--um-border);border-radius:11px}
 .um-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 14px;border-bottom:1px solid var(--um-border);flex-wrap:wrap}
-.um-tabs{display:flex;gap:6px;background:var(--um-soft);border:1px solid var(--um-border);border-radius:9px;padding:4px}
+.um-tabs{display:flex;gap:6px;background:var(--um-soft);border:1px solid var(--um-border);border-radius:9px;padding:4px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .um-tab{display:inline-flex;align-items:center;gap:7px;border:none;background:transparent;color:var(--um-muted);
-  font-size:12px;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer;transition:.15s;white-space:nowrap}
+  font-size:12px;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer;transition:.15s;white-space:nowrap;flex:0 0 auto}
 .um-tab i{font-size:11px}
 .um-tab.is-active{background:var(--um-card);color:var(--um-text);box-shadow:0 1px 3px rgba(15,23,42,.10)}
-.um-seg{display:flex;gap:2px;background:var(--um-soft);border:1px solid var(--um-border);border-radius:9px;padding:4px}
-.um-seg button{border:none;background:transparent;color:var(--um-muted);font-size:11.5px;font-weight:700;
+.um-seg{display:flex;gap:2px;background:var(--um-soft);border:1px solid var(--um-border);border-radius:9px;padding:4px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.um-seg button{border:none;background:transparent;color:var(--um-muted);font-size:11.5px;font-weight:700;white-space:nowrap;flex:0 0 auto;
   padding:6px 11px;border-radius:6px;cursor:pointer;transition:.15s}
 .um-seg button.is-active{background:var(--um-card);color:var(--um-text);box-shadow:0 1px 3px rgba(15,23,42,.10)}
 

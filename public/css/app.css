@@ -1946,7 +1946,7 @@ button.auth-field-icon:hover { color: #fff; background: rgba(255,255,255,.07); }
 .sidebar-flyout .nav-subitem.active { background: rgba(78,115,223,.28); color: #fff; }
 
 /* ── Modo Sidebar Colapsado (Desktop) ────────────────────────── */
-@media (min-width: 769px) {
+@media (min-width: 901px) {
   .app-wrapper.sidebar-collapsed .sidebar {
     width: 68px !important;
   }
@@ -2462,11 +2462,6 @@ body.monochrome-mode .table-pos tbody tr:hover td {
 body.dark-mode .product-name,
 body.monochrome-mode .product-name {
   color: #ffffff !important;
-}
-
-body.dark-mode .product-sku,
-body.monochrome-mode .product-sku {
-  color: #94a3b8 !important;
 }
 
 body.dark-mode .product-category,
@@ -3194,4 +3189,159 @@ body.dark-mode .dp-close-btn:hover { color: #ffffff !important; }
   .pos-page-loader-logo,
   .pos-page-loader-brand { transition-duration: .01ms !important; animation: none !important; }
   .pos-page-loader-bar > span { animation-duration: 2.4s !important; }
+}
+
+/* ============================================================
+   RESPONSIVE GLOBAL — Adaptación fluida a cualquier pantalla
+   ============================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-width: 0;
+  overflow-x: clip;
+}
+.app-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.main-content {
+  min-width: 0;
+  max-width: 100%;
+}
+.content-area {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 2.4vw, 24px);
+  padding-bottom: max(clamp(12px, 2.4vw, 24px), env(safe-area-inset-bottom, 0px));
+}
+.content-area > * { min-width: 0; max-width: 100%; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+img { height: auto; }
+.sidebar { height: 100vh; height: 100dvh; }
+.sidebar-nav { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* Encabezados y tarjetas fluidos */
+.page-header { gap: 10px 14px; margin-bottom: clamp(14px, 2vw, 24px); }
+.page-header h1 { font-size: clamp(1.15rem, 2.2vw, 1.375rem); line-height: 1.2; overflow-wrap: anywhere; }
+.page-header h2 { font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.25; overflow-wrap: anywhere; }
+.card, .panel { max-width: 100%; }
+.card-header { flex-wrap: wrap; gap: 8px 12px; padding: clamp(12px, 1.8vw, 14px) clamp(14px, 2.2vw, 20px); }
+.card-body { padding: clamp(14px, 2.2vw, 20px); }
+.card-body.p-0 { padding: 0 !important; }
+.card-footer { padding: clamp(12px, 1.8vw, 14px) clamp(14px, 2.2vw, 20px); }
+.table-toolbar { gap: 8px; flex-wrap: wrap; }
+.grid-2 > *, .grid-3 > *, .stats-grid > *, .form-row > *, .charts-grid > * { min-width: 0; }
+/* Los hijos de cualquier grid pueden encogerse: evita que tablas anchas estiren la página */
+[class*="-grid"] > *, [class*="grid-"] > *, [class*="-cols"] > * { min-width: 0; }
+.page-header > div { min-width: 0; flex-wrap: wrap; }
+.table-responsive > table { margin-bottom: 0; }
+.form-row { gap: 12px; }
+.form-control { max-width: 100%; }
+.table-responsive { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-responsive > .table { margin-bottom: 0; }
+.table-responsive::-webkit-scrollbar { height: 6px; }
+
+/* Barras de herramientas con búsqueda: se adaptan en pantallas pequeñas */
+@media (max-width: 640px) {
+  .table-toolbar form { width: 100%; max-width: 100%; min-width: 0; }
+  .table-toolbar form > div { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  .table-toolbar form > div:has(input[type="search"]) { flex: 1 1 100%; flex-wrap: nowrap; }
+  .table-toolbar input[type="search"].form-control { width: auto !important; flex: 1 1 120px; min-width: 0; }
+}
+
+/* Sidebar móvil / tablet: overlay */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, .58);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .22s ease, visibility .22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sidebar-backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* Topbar adaptativo */
+.top-bar {
+  min-width: 0;
+  gap: 8px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+}
+.top-bar-left { min-width: 0; flex: 1 1 0%; gap: 10px; }
+.top-bar-right { min-width: 0; flex: 0 0 auto; gap: 6px; }
+.top-company-badge { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-toggle { flex-shrink: 0; }
+.top-user-pill { flex-shrink: 0; }
+.caja-badge { white-space: nowrap; }
+.notif-dropdown-panel { max-width: calc(100vw - 20px); }
+
+@media (max-width: 1024px) {
+  .user-meta-mini { display: none; }
+  .top-user-pill { padding: 3px; }
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: min(280px, 86vw);
+    max-width: 86vw;
+    visibility: hidden;
+    transition: transform .25s ease, visibility .25s ease;
+    will-change: transform;
+  }
+  .sidebar.open {
+    visibility: visible;
+    transform: translateX(0);
+    box-shadow: 6px 0 36px rgba(0, 0, 0, .45);
+  }
+  .main-content { margin-left: 0 !important; width: 100%; max-width: 100%; }
+  body.sidebar-open { overflow: hidden; }
+  .top-bar {
+    padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+  }
+  .top-icon-btn { min-width: 40px; min-height: 40px; }
+  .sidebar-toggle { width: 40px; height: 40px; }
+}
+
+@media (max-width: 768px) {
+  .top-bar-right > a.top-icon-btn { display: none; } /* Impresoras: accesible desde el menú lateral */
+  .top-bar-right { gap: 4px; }
+  .top-bar-left { gap: 8px; }
+  .caja-badge { padding: 4px 9px; font-size: .68rem; }
+  .top-icon-btn { font-size: 1.05rem; padding: 6px; }
+}
+
+@media (max-width: 600px) {
+  .notif-dropdown-panel {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 58px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+  }
+  .top-user-pill { display: none; }
+  .content-area { padding-left: 12px; padding-right: 12px; }
+}
+
+@media (max-width: 400px) {
+  .top-company-badge { font-size: .8rem; }
+  .top-bar { gap: 4px; }
+  .caja-badge { padding: 4px 7px; font-size: .64rem; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .nav-item, .nav-group-header, .nav-subitem { min-height: 44px; }
+  .top-icon-btn { min-width: 40px; min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar-backdrop { transition-duration: .01ms !important; }
 }

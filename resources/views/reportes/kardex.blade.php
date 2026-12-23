@@ -344,7 +344,7 @@
         <select name="producto_id" class="kx-input" onchange="this.form.submit()">
           @foreach($productos as $p)
             <option value="{{ $p->id }}" {{ (int) $productoId === (int) $p->id ? 'selected' : '' }}>
-              {{ $p->nombre }}{{ $p->sku ? ' · ' . $p->sku : '' }}
+              {{ $p->nombre }}{{ $p->codigo_barras ? ' · ' . $p->codigo_barras : '' }}
             </option>
           @endforeach
         </select>
@@ -353,7 +353,7 @@
 
     <label class="kx-field kx-field-search">
       <span>Buscar</span>
-      <input type="text" name="q" value="{{ $q }}" class="kx-input" placeholder="Nombre, SKU o código…">
+      <input type="text" name="q" value="{{ $q }}" class="kx-input" placeholder="Nombre o código…">
     </label>
 
     <label class="kx-field kx-field-date">
@@ -409,8 +409,7 @@
     <div class="kx-product-main">
       <strong>{{ $producto->nombre }}</strong>
       <span>
-        {{ $producto->sku ?: 'Sin SKU' }}
-        @if($producto->codigo_barras) · {{ $producto->codigo_barras }} @endif
+        {{ $producto->codigo_barras ?: 'Sin código' }}
         @if($producto->categoria) · {{ $producto->categoria->nombre }} @endif
       </span>
     </div>
@@ -750,7 +749,7 @@
             @if($tab === 'global')
               <td>
                 <div class="kx-prod-name" title="{{ $m['producto'] }}">{{ $m['producto'] }}</div>
-                <div class="kx-muted">{{ $m['sku'] ?: 'Sin SKU' }}</div>
+                <div class="kx-muted">{{ $m['codigo_barras'] ?: 'Sin código' }}</div>
               </td>
             @endif
             <td>

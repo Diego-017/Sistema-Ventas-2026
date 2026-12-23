@@ -89,7 +89,7 @@
       @forelse($compra->items as $item)
       <tr>
         <td class="text-center"><strong>{{ $item->cantidad }}</strong></td>
-        <td style="font-family:monospace">{{ $item->producto->sku ?: ('SKU-'.$item->producto_id) }}</td>
+        <td style="font-family:monospace">{{ $item->producto->codigo_barras ?: ('#' . $item->producto_id) }}</td>
         <td><strong>{{ $item->nombre_producto }}</strong></td>
         <td class="text-center">{{ strtoupper($item->presentacion ?? $item->producto->unidad ?? 'UNIDAD') }}</td>
         <td class="text-center" style="font-size:9px">

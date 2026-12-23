@@ -312,6 +312,9 @@
                     <a href="{{ route('compras.pdf', $c->id) }}" target="_blank" rel="noopener" class="cmp-menu-item">
                       <i class="fa-solid fa-file-pdf" style="width:16px"></i> Imprimir PDF
                     </a>
+                    <button type="button" class="cmp-menu-item" onclick='closeAllCmpMenus(); abrirReenviarCorreo(@json(route("compras.enviar_correo", $c->id)), @json($c->proveedor->email ?? ""))'>
+                      <i class="fa-solid fa-share" style="width:16px"></i> Reenviar
+                    </button>
                     @if($c->estado === 'pendiente')
                     <button type="button" class="cmp-menu-item" onclick="retransmitirCompra({{ $c->id }})">
                       <i class="fa-solid fa-share-nodes" style="width:16px"></i> Retransmitir
@@ -349,6 +352,8 @@
 <div id="modalDetalleCompra" class="cmpd-overlay" onclick="if(event.target===this)cerrarDetalleCompra()" data-base-url="{{ url('/inventario/compras') }}" role="dialog" aria-modal="true" aria-label="Comprobante de compra" aria-hidden="true">
   <div class="cmpd-modal-wrap" id="modalDetalleCompraBody"></div>
 </div>
+
+@include('partials.reenviar_correo')
 @endsection
 
 @push('scripts')

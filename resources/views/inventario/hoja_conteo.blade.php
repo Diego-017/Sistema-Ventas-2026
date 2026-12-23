@@ -53,8 +53,9 @@
     margin-bottom:16px; box-shadow:0 1px 2px rgba(15,23,42,.04);
   }
   .hc-toolbar-row { display:grid; grid-template-columns:minmax(300px,1.5fr) minmax(190px,1fr) 180px 210px; gap:10px; align-items:center; }
-  @media (max-width:1100px) { .hc-toolbar-row { grid-template-columns:1fr 1fr; } }
-  @media (max-width:640px)  { .hc-toolbar-row { grid-template-columns:1fr; } }
+  .hc-toolbar-row > * { min-width:0; max-width:100%; }
+  @media (max-width:1100px) { .hc-toolbar-row { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:640px)  { .hc-toolbar-row { grid-template-columns:minmax(0,1fr); } }
 
   .hc-scan { display:flex; align-items:center; gap:8px; border:1px solid #cbd5e1; border-radius:7px; padding:4px 4px 4px 12px; background:#fff; }
   .hc-scan > i { color:#0284c7; }
@@ -259,13 +260,13 @@
   <div class="hc-toolbar-row">
     <div class="hc-scan">
       <i class="fa-solid fa-barcode"></i>
-      <input id="hcScan" type="text" autocomplete="off" placeholder="Escanear código o SKU..." title="Escanear código o SKU y presionar Enter para sumar +1">
+      <input id="hcScan" type="text" autocomplete="off" placeholder="Escanear código de barras..." title="Escanear código de barras y presionar Enter para sumar +1">
       <button type="button" id="hcScanBtn">+1 Conteo</button>
     </div>
 
     <div class="hc-filter">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input id="hcFiltro" type="search" autocomplete="off" placeholder="Filtrar producto o SKU...">
+      <input id="hcFiltro" type="search" autocomplete="off" placeholder="Filtrar producto o código...">
     </div>
 
     <select id="hcCat" class="hc-select" aria-label="Categoría">
@@ -343,7 +344,6 @@
               data-stock="{{ (int) $p->stock }}"
               data-costo="{{ (float) $p->precio_compra }}"
               data-nombre="{{ $p->nombre }}"
-              data-sku="{{ $p->sku }}"
               data-barras="{{ trim(($p->codigo_barras ?? '') . ' ' . ($p->codigo_barras2 ?? '')) }}"
               data-categoria="{{ $p->categoria->nombre ?? '' }}"
               data-estado="{{ $estado }}">
@@ -353,7 +353,7 @@
             <td>
               <div class="hc-prod-name">{{ $p->nombre }}</div>
               <div class="hc-prod-meta">
-                {{ $p->sku ?? 'SIN SKU' }}
+                {{ $p->codigo_barras ?: 'Sin código' }}
                 · {{ $p->categoria->nombre ?? 'General' }}
                 · {{ ucfirst($p->unidad ?? 'unidad') }}
               </div>
@@ -556,11 +556,10 @@
     const q = filtro.toLowerCase().trim();
     rows().forEach(tr => {
       const nombre = (tr.dataset.nombre || '').toLowerCase();
-      const sku    = (tr.dataset.sku || '').toLowerCase();
       const barras = (tr.dataset.barras || '').toLowerCase();
       const obs    = tr.querySelector('.hc-obs').value.toLowerCase();
 
-      const okTexto  = !q || nombre.includes(q) || sku.includes(q) || barras.includes(q) || obs.includes(q);
+      const okTexto  = !q || nombre.includes(q) || barras.includes(q) || obs.includes(q);
       const okCat    = !cat || tr.dataset.categoria === cat;
       const okEstado = estado === 'todos' || tr.dataset.estado === estado;
 
@@ -631,7 +630,7 @@
     tr.querySelector('.hc-obs').addEventListener('change', () => guardar(tr, true));
   });
 
-  // Escáner de código / SKU
+  // Escáner de código de barras
   const scan = document.getElementById('hcScan');
   function escanear() {
     const code = scan.value.trim();
@@ -639,12 +638,10 @@
 
     const lower = code.toLowerCase();
     let tr = rows().find(t =>
-      (t.dataset.sku || '').toLowerCase() === lower ||
       (t.dataset.barras || '').toLowerCase().split(/\s+/).includes(lower)
     );
     if (!tr) {
       tr = rows().find(t =>
-        (t.dataset.sku || '').toLowerCase().includes(lower) ||
         (t.dataset.barras || '').toLowerCase().includes(lower)
       );
     }

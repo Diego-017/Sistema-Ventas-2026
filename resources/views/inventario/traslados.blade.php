@@ -54,8 +54,16 @@ html.dark-mode .trl-filter-lbl, body.dark-mode .trl-filter-lbl { color: #cbd5e1;
   border-bottom: 1px solid #e2e8f0;
 }
 html.dark-mode .trl-toolbar, body.dark-mode .trl-toolbar { border-color: #2c3244; }
-.trl-search-lbl { font-size: 0.9rem; color: #334155; font-weight: 700; }
+.trl-search-form { display:flex; align-items:center; gap:9px; max-width:100%; }
+.trl-search-form input[type="search"] { width:280px; max-width:100%; min-width:0; }
+.trl-search-lbl { font-size: 0.9rem; color: #334155; font-weight: 700; white-space:nowrap; }
 html.dark-mode .trl-search-lbl, body.dark-mode .trl-search-lbl { color: #cbd5e1; }
+@media (max-width: 640px) {
+  .trl-toolbar { justify-content: stretch; }
+  .trl-search-form { width:100%; flex-wrap:wrap; }
+  .trl-search-form input[type="search"] { width:auto; flex:1 1 140px; }
+  .trl-search-lbl { display:none; }
+}
 
 .trl-table { margin: 0; width: 100%; border-collapse: collapse; }
 .trl-table thead th {
@@ -215,7 +223,7 @@ html.dark-mode .trl-menu-item:hover, body.dark-mode .trl-menu-item:hover { backg
   <div class="card-body p-0">
     {{-- BUSCADOR --}}
     <div class="trl-toolbar">
-      <form method="GET" action="{{ route('inventario.traslados') }}" style="display:flex; align-items:center; gap:9px">
+      <form method="GET" action="{{ route('inventario.traslados') }}" class="trl-search-form">
         <input type="hidden" name="desde" value="{{ request('desde') }}">
         <input type="hidden" name="hasta" value="{{ request('hasta') }}">
         <input type="hidden" name="sucursal" value="{{ request('sucursal') }}">
@@ -224,7 +232,7 @@ html.dark-mode .trl-menu-item:hover, body.dark-mode .trl-menu-item:hover { backg
         <input type="hidden" name="dir" value="{{ $dir }}">
         <span class="trl-search-lbl">Buscar:</span>
         <input type="search" name="q" value="{{ request('q') }}" class="form-control"
-               style="width:280px" placeholder="ID, concepto, usuario, producto...">
+               placeholder="ID, concepto, usuario, producto...">
         <button type="submit" class="btn btn-secondary" title="Buscar">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
@@ -585,7 +593,7 @@ document.getElementById('searchProdTraslado').addEventListener('input', function
       <div class="search-item" onclick='addTrasladoItem(${JSON.stringify(p)})'>
         <strong>${p.nombre}</strong>
         <span style="float:right;color:#4f46e5">Stock: <strong>${p.stock}</strong></span><br>
-        <small class="text-muted">SKU: ${p.sku||'—'}</small>
+        <small class="text-muted">Código: ${p.codigo_barras||'—'}</small>
       </div>`).join('') || '<div class="search-item text-muted">Sin resultados</div>';
   }, 300);
 });

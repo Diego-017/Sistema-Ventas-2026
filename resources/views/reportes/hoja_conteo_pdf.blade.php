@@ -62,7 +62,7 @@
     <thead>
       <tr>
         <th class="text-center" style="width:30px">Nº</th>
-        <th style="width:90px">Código / SKU</th>
+        <th style="width:100px">Código de barras</th>
         <th>Descripción del Producto</th>
         <th style="width:110px">Categoría</th>
         <th class="text-center" style="width:75px">Presentación</th>
@@ -76,7 +76,7 @@
       @forelse($productos as $idx => $p)
       <tr>
         <td class="text-center">{{ $idx + 1 }}</td>
-        <td style="font-family:monospace">{{ $p->sku ?? '—' }}</td>
+        <td style="font-family:monospace">{{ $p->codigo_barras ?? '—' }}</td>
         <td><strong>{{ $p->nombre }}</strong></td>
         <td>{{ $p->categoria->nombre ?? 'General' }}</td>
         <td class="text-center">{{ $p->presentacion ?? 'UNIDAD' }}</td>

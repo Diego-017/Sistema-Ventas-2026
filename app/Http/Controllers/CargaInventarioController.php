@@ -282,7 +282,6 @@ class CargaInventarioController extends Controller
 
             $normalizados[] = [
                 'producto_id'    => $producto->id,
-                'sku'            => $producto->sku,
                 'nombre_producto'=> $producto->nombre,
                 'cantidad'       => $cantidad,
                 'factor'         => $factor,
@@ -582,7 +581,7 @@ class CargaInventarioController extends Controller
             return [
                 'producto_id'     => $p->id,
                 'nombre'          => $p->nombre,
-                'sku'             => $p->sku,
+                'codigo_barras'   => $p->codigo_barras,
                 'stock_actual'    => (int) $p->stock,
                 'unidad'          => $p->unidad ?: 'Unidad',
                 'presentaciones'  => $p->presentaciones->map(fn ($pr) => [
@@ -623,7 +622,6 @@ class CargaInventarioController extends Controller
         return [
             'id'             => $p->id,
             'nombre'         => $p->nombre,
-            'sku'            => $p->sku,
             'codigo_barras'  => $p->codigo_barras,
             'precio_compra'  => (float) $p->precio_compra,
             'precio_venta'   => (float) $p->precio_venta,
@@ -641,10 +639,10 @@ class CargaInventarioController extends Controller
     private function comprobanteData(CargaInventario $c): array
     {
         $items = $c->items->map(function (CargaInventarioItem $it) {
-            $sku = $it->sku ?: ($it->producto->sku ?? '');
+            $codigo = trim((string) ($it->producto->codigo_barras ?? ''));
             return [
                 'id'              => $it->id,
-                'sku'             => $sku !== '' ? $sku : '—',
+                'codigo_barras'   => $codigo !== '' ? $codigo : '—',
                 'nombre_producto' => $it->nombre_producto,
                 'presentacion'    => $it->presentacion ?: 'Unidad',
                 'cantidad'        => (int) $it->cantidad,

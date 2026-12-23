@@ -473,12 +473,6 @@ html.dark-mode .pos-ss.is-open .pos-ss-search input{
     line-height:1.15;
 }
 
-.product-sku{
-    font-size:9px;
-    color:#64748b;
-    margin-top:3px;
-}
-
 .product-category{
     font-size:10px;
     color:#334155;
@@ -1528,11 +1522,6 @@ body.monochrome-mode .product-name {
   color: #ffffff !important;
 }
 
-body.dark-mode .product-sku,
-body.monochrome-mode .product-sku {
-  color: #94a3b8 !important;
-}
-
 body.dark-mode .product-category,
 body.monochrome-mode .product-category {
   color: #cbd5e1 !important;
@@ -2168,7 +2157,7 @@ body.pos-sale-fullscreen.dark-mode .pos-action-f4 {
                                     type="search"
                                     id="searchProducto"
                                     class="form-control"
-                                    placeholder="Buscar y agregar producto (Nombre, SKU...)"
+                                    placeholder="Buscar y agregar producto (Nombre o código de barras...)"
                                     autocomplete="off"
                                     autofocus>
 
@@ -2293,7 +2282,7 @@ body.pos-sale-fullscreen.dark-mode .pos-action-f4 {
                                 </th>
 
                                 <th>
-                                    Producto (SKU)
+                                    Producto
                                 </th>
 
                                 <th>
@@ -2380,7 +2369,7 @@ body.pos-sale-fullscreen.dark-mode .pos-action-f4 {
             <section class="pos-client-tabs-card">
                 {{-- 3 Campos Rápidos Arriba de los Iconos: Codigo | Preventa | Cotizacion --}}
                 <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding:10px 10px 8px; border-bottom:1px solid #e2e8f0">
-                    <input type="text" id="quickCodigoInput" class="form-control pos-input" placeholder="Codigo" title="Escribe código o SKU de producto y presiona Enter">
+                    <input type="text" id="quickCodigoInput" class="form-control pos-input" placeholder="Codigo" title="Escribe código de barras del producto y presiona Enter">
                     <input type="text" id="quickPreventaInput" class="form-control pos-input" placeholder="Preventa" title="Escribe código de Preventa (PREV-...) y presiona Enter">
                     <input type="text" id="quickCotizacionInput" class="form-control pos-input" placeholder="Cotizacion" title="Escribe código de Cotización (COT-...) y presiona Enter">
                 </div>
@@ -3421,8 +3410,8 @@ async function doSearch(term){
 
                 <small class="text-muted">
 
-                    SKU:
-                    ${escapeHtml(p.sku || '—')}
+                    Código:
+                    ${escapeHtml(p.codigo_barras || '—')}
 
                     |
 
@@ -3683,10 +3672,6 @@ function renderCart(){
                         ${escapeHtml(i.nombre)}
                     </div>
 
-                    <div class="product-sku">
-                        ${escapeHtml(i.sku || 'SKU-N/A')}
-                    </div>
-
                 </td>
 
 
@@ -3833,7 +3818,7 @@ function renderCart(){
 
                     <small class="text-muted">
 
-                        ${escapeHtml(i.sku || '')}
+                        ${escapeHtml(i.codigo_barras || '')}
 
                     </small>
 
@@ -4674,7 +4659,7 @@ function cargarItemsEnCarrito(items, clienteId, descuento, notas, preventaId, co
             ...prod,
             id: pid,
             nombre: it.nombre_producto || prod.nombre || 'Producto',
-            sku: prod.sku || 'N/A',
+            codigo_barras: prod.codigo_barras || '',
             stock: (prod.stock !== undefined && prod.stock !== null) ? parseInt(prod.stock, 10) : 999,
             precio_venta: parseFloat(it.precio_unitario || prod.precio_venta || 0),
             cantidad: parseInt(it.cantidad || 1, 10) || 1,
@@ -4821,7 +4806,7 @@ document.getElementById('quickCodigoInput')?.addEventListener('keydown', async f
         const res = await fetch(`{{ route('productos.buscar') }}?q=${encodeURIComponent(term)}`);
         const list = await res.json();
         if (list && list.length) {
-            const exact = list.find(p => (p.sku || '').toLowerCase() === term.toLowerCase() || (p.codigo_barras || '').toLowerCase() === term.toLowerCase()) || list[0];
+            const exact = list.find(p => (p.codigo_barras || '').toLowerCase() === term.toLowerCase() || (p.codigo_barras2 || '').toLowerCase() === term.toLowerCase()) || list[0];
             addToCart(exact);
             this.value = '';
         } else {

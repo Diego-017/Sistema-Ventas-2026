@@ -102,7 +102,7 @@
   <table class="table-pdf">
     <thead>
       <tr>
-        <th>SKU / Producto</th>
+        <th>Código / Producto</th>
         <th style="width:95px">Categoría</th>
         <th class="text-center" style="width:48px">Stock</th>
         <th class="text-right" style="width:58px">Compra</th>
@@ -124,7 +124,7 @@
           <td>
             <strong>{{ $p->nombre }}</strong><br>
             <span class="muted">
-              {{ $p->sku ?: 'Sin SKU' }} · {{ (int) $p->exento === 1 ? 'Exento' : 'Gravado' }}
+              {{ $p->codigo_barras ?: 'Sin código' }} · {{ (int) $p->exento === 1 ? 'Exento' : 'Gravado' }}
             </span>
           </td>
           <td>{{ $p->categoria->nombre ?? '—' }}</td>

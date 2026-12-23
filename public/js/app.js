@@ -25,18 +25,52 @@ function toggleDarkMode() {
 const toggleMonochromeMode = toggleDarkMode;
 
 // ── Toggle de barra lateral (3 barras / Hamburguesa) ─────────────
+const MOBILE_SIDEBAR_MAX = 900;
+
+function _sidebarIsMobile() {
+  return window.innerWidth <= MOBILE_SIDEBAR_MAX;
+}
+
+// Sincroniza overlay, bloqueo de scroll y accesibilidad del sidebar móvil
+function _syncSidebarBackdrop() {
+  const sidebar  = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  const toggle   = document.getElementById('sidebarToggle');
+  const open = !!(sidebar && sidebar.classList.contains('open') && _sidebarIsMobile());
+
+  if (backdrop) {
+    backdrop.classList.toggle('show', open);
+    backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  document.body.classList.toggle('sidebar-open', open);
+  if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (sidebar) {
+    if (_sidebarIsMobile()) sidebar.setAttribute('aria-hidden', open ? 'false' : 'true');
+    else sidebar.removeAttribute('aria-hidden');
+  }
+}
+
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar) sidebar.classList.remove('open');
+  _syncSidebarBackdrop();
+}
+
 function toggleSidebar() {
   const wrapper = document.querySelector('.app-wrapper');
   const sidebar = document.getElementById('sidebar');
   closeSidebarFlyout();
 
-  if (window.innerWidth <= 768) {
+  if (_sidebarIsMobile()) {
     if (sidebar) sidebar.classList.toggle('open');
+    _syncSidebarBackdrop();
   } else {
+    if (sidebar) sidebar.classList.remove('open');
     if (wrapper) {
       const isCollapsed = wrapper.classList.toggle('sidebar-collapsed');
       localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isCollapsed ? '1' : '0');
     }
+    _syncSidebarBackdrop();
   }
 }
 
@@ -430,7 +464,7 @@ function toggleNavGroup(headerEl) {
 
   // En modo colapsado (solo iconos) desplegamos un flyout lateral con las opciones
   const wrapper = document.querySelector('.app-wrapper');
-  if (wrapper && wrapper.classList.contains('sidebar-collapsed') && window.innerWidth > 768) {
+  if (wrapper && wrapper.classList.contains('sidebar-collapsed') && window.innerWidth > MOBILE_SIDEBAR_MAX) {
     openSidebarFlyout(group, headerEl);
     return;
   }
@@ -543,13 +577,41 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('resize', closeSidebarFlyout);
 
+// Mantener sincronizado el sidebar móvil al cambiar de tamaño la ventana
+let _sidebarResizeRaf = null;
+window.addEventListener('resize', () => {
+  if (_sidebarResizeRaf) cancelAnimationFrame(_sidebarResizeRaf);
+  _sidebarResizeRaf = requestAnimationFrame(() => {
+    _sidebarResizeRaf = null;
+    const sidebar = document.getElementById('sidebar');
+    if (!_sidebarIsMobile() && sidebar && sidebar.classList.contains('open')) {
+      sidebar.classList.remove('open');
+    }
+    _syncSidebarBackdrop();
+  });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   const wrapper = document.querySelector('.app-wrapper');
 
   // Restaurar estado colapsado en desktop si el usuario lo guardó
-  if (window.innerWidth > 768 && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1') {
+  if (window.innerWidth > MOBILE_SIDEBAR_MAX && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1') {
     if (wrapper) wrapper.classList.add('sidebar-collapsed');
   }
+  _syncSidebarBackdrop();
+
+  // Sidebar móvil: cerrar con backdrop, con Escape o al elegir un enlace
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+  const sidebarEl = document.getElementById('sidebar');
+  if (sidebarEl) {
+    sidebarEl.addEventListener('click', (e) => {
+      if (_sidebarIsMobile() && e.target.closest('a')) closeMobileSidebar();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) closeMobileSidebar();
+  });
 
   // Restaurar Modo Oscuro si estaba activo
   const isDarkActive = localStorage.getItem(DARK_MODE_KEY) === '1' || localStorage.getItem('digitalspos_monochrome_mode') === '1';
@@ -601,8 +663,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Cerrar sidebar en mobile al hacer click afuera
     if (sidebar && sidebar.classList.contains('open') &&
-        !sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)) {
-      sidebar.classList.remove('open');
+        !sidebar.contains(e.target) && e.target !== toggle && (!toggle || !toggle.contains(e.target))) {
+      closeMobileSidebar();
     }
 
     // Cerrar dropdown de notificaciones si hace clic afuera
@@ -707,4 +769,49 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('pagehide', function () {
     clearTimeout(autoHideTimer);
   });
+})();
+
+// ── Tablas responsivas: envuelve tablas sin contenedor con scroll ──
+// Las tablas anchas se desplazan horizontalmente dentro de su tarjeta sin
+// romper el ancho de la página en móviles y tablets.
+(function initResponsiveTables() {
+  function wrapTable(table) {
+    if (!table || table.tagName !== 'TABLE') return;
+    if (table.closest('.table-responsive')) return;
+    if (table.hasAttribute('data-no-responsive')) return;
+    if (table.closest('[data-no-responsive-wrap]')) return;
+    var parent = table.parentElement;
+    if (!parent) return;
+    if (parent.closest('table')) return; // tablas anidadas: no envolver
+    var wrap = document.createElement('div');
+    wrap.className = 'table-responsive';
+    parent.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  }
+
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('table').forEach(wrapTable);
+  }
+
+  function start() {
+    scan(document);
+    if (typeof MutationObserver === 'undefined' || !document.body) return;
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        m.addedNodes.forEach(function (node) {
+          if (node.nodeType !== 1) return;
+          if (node.tagName === 'TABLE') wrapTable(node);
+          else scan(node);
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 })();

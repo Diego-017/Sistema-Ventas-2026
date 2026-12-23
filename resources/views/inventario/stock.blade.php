@@ -228,7 +228,7 @@ html.dark-mode .csk-id-btn:hover, body.dark-mode .csk-id-btn:hover { color: #7dd
   font-weight: 700;
   line-height: 1.5;
 }
-.csk-chip.is-sku { font-family: monospace; background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.csk-chip.is-code { font-family: monospace; background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
 .csk-chip.is-ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
 .csk-chip.is-warn { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 
@@ -372,7 +372,7 @@ html.dark-mode .csk-modal-sub, body.dark-mode .csk-modal-sub { color: #94a3b8; }
 html.dark-mode .csk-modal-close, body.dark-mode .csk-modal-close { background: #242938; color: #cbd5e1; }
 html.dark-mode .csk-modal-close:hover, body.dark-mode .csk-modal-close:hover { background: #2f3648; color: #ffffff; }
 html.dark-mode .csk-chip, body.dark-mode .csk-chip { background: #242938; border-color: #384156; color: #cbd5e1; }
-html.dark-mode .csk-chip.is-sku, body.dark-mode .csk-chip.is-sku { background: #0c2536; border-color: #1e4a68; color: #7dd3fc; }
+html.dark-mode .csk-chip.is-code, body.dark-mode .csk-chip.is-code { background: #0c2536; border-color: #1e4a68; color: #7dd3fc; }
 html.dark-mode .csk-chip.is-ok, body.dark-mode .csk-chip.is-ok { background: #06281f; border-color: #14532d; color: #6ee7b7; }
 html.dark-mode .csk-chip.is-warn, body.dark-mode .csk-chip.is-warn { background: #2a1114; border-color: #7f1d1d; color: #fca5a5; }
 html.dark-mode .csk-stat, body.dark-mode .csk-stat { background: #141822; border-color: #2c3244; }
@@ -522,7 +522,7 @@ html.dark-mode .csk-name, body.dark-mode .csk-name { color: #e2e8f0; }
                     data-detalle-url="{{ route('inventario.stock.detalle', $p->id) }}"
                     data-nombre="{{ $p->nombre }}"
                     onclick="abrirDetalleStock(this)"
-                    title="Ver detalle de stock">{{ $p->sku ?: ($p->codigo_barras ?: $p->id) }}</button>
+                    title="Ver detalle de stock">{{ $p->codigo_barras ?: ($p->codigo_barras2 ?: $p->id) }}</button>
           </td>
           <td><span class="csk-name">{{ mb_strtoupper($p->nombre, 'UTF-8') }}</span></td>
           <td class="csk-muted">{{ $p->categoria ? mb_strtoupper($p->categoria->nombre, 'UTF-8') : '—' }}</td>
@@ -660,8 +660,7 @@ html.dark-mode .csk-name, body.dark-mode .csk-name { color: #e2e8f0; }
 
     // Chips de identificación
     const chips = el('div', 'csk-chips');
-    if (d.sku) chips.appendChild(chip('SKU: ' + d.sku, 'is-sku'));
-    if (d.codigo_barras && d.codigo_barras !== d.sku) chips.appendChild(chip('Código: ' + d.codigo_barras));
+    if (d.codigo_barras) chips.appendChild(chip('Código: ' + d.codigo_barras, 'is-code'));
     if (d.categoria) chips.appendChild(chip('Categoría: ' + d.categoria));
     if (d.subcategoria) chips.appendChild(chip('Subcategoría: ' + d.subcategoria));
     if (d.proveedor) chips.appendChild(chip('Proveedor: ' + d.proveedor));
@@ -751,8 +750,8 @@ html.dark-mode .csk-name, body.dark-mode .csk-name { color: #e2e8f0; }
       body.appendChild(secLotes);
     }
 
-    if (verLotes && d.sku) {
-      verLotes.href = @json(route('inventario.stock_lote')) + '?q=' + encodeURIComponent(d.sku);
+    if (verLotes && d.codigo_barras) {
+      verLotes.href = @json(route('inventario.stock_lote')) + '?q=' + encodeURIComponent(d.codigo_barras);
       verLotes.style.display = '';
     }
   }

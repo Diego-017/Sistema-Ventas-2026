@@ -123,7 +123,7 @@
         @endphp
         <tr>
           <td style="font-family:monospace; font-weight:700">{{ $l->numero_lote }}</td>
-          <td><strong>{{ $l->producto->nombre ?? 'N/A' }}</strong><br><span class="muted">{{ $l->producto->sku ?: '—' }}</span></td>
+          <td><strong>{{ $l->producto->nombre ?? 'N/A' }}</strong><br><span class="muted">{{ $l->producto->codigo_barras ?: '—' }}</span></td>
           <td>{{ $l->producto->categoria->nombre ?? '—' }}</td>
           <td>{{ $l->bodega ?: '—' }}</td>
           <td class="text-center"><strong>{{ $l->cantidad_actual }}</strong></td>
