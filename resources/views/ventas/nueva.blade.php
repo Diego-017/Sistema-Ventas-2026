@@ -441,6 +441,7 @@ html.dark-mode .pos-ss.is-open .pos-ss-search input{
     font-size:10px;
     font-weight:800;
     white-space:nowrap;
+    text-align:center;
 }
 
 .table-pos tbody td{
@@ -450,6 +451,7 @@ html.dark-mode .pos-ss.is-open .pos-ss-search input{
     font-size:11px;
     color:#263244;
     background:#fff;
+    text-align:center;
 }
 
 .table-pos tbody tr:hover td{
@@ -526,6 +528,7 @@ html.dark-mode .pos-ss.is-open .pos-ss-search input{
 .discount-control{
     display:flex;
     align-items:center;
+    justify-content:center;
     gap:4px;
 }
 
