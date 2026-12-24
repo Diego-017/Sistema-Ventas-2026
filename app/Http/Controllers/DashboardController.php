@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Venta, Producto, Caja, Compra, Credito, Cotizacion, CorteCaja, Gasto, Usuario, Categoria, Proveedor};
+use App\Models\{Venta, Producto, Caja, Compra, Credito, Cotizacion, CorteCaja, Gasto, Usuario, Categoria, Proveedor, Cliente};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -84,11 +84,17 @@ class DashboardController extends Controller
 
         // 4. KPI Atención Requerida (Stock bajo, Descuadres recientes, Cotizaciones)
         $stockBajo = Producto::activo()->lowStock()->with('categoria')->get();
-        $descuadresRecientes = CorteCaja::where('diferencia', '<', -0.01)
+        $descuadresRecientes = CorteCaja::with('caja')
+            ->where('diferencia', '<', -0.01)
             ->where('created_at', '>=', now()->subDays(7))
+            ->latest('created_at')
             ->get();
         $cotizacionesVigentes = Cotizacion::where('estado', 'vigente')->count();
         $atencionTotal = $stockBajo->count() + $descuadresRecientes->count();
+
+        // Resumen de inventario para el panel de Stock
+        $totalSkus = Producto::count();
+        $costoInventario = (float) (Producto::selectRaw('COALESCE(SUM(stock * precio_compra), 0) as costo')->value('costo') ?? 0);
 
         // 5. Gráfica Rendimiento Financiero (Ventas vs Compras y Margen)
         $chartLabels = [];
@@ -199,18 +205,43 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // 9b. Top Clientes del período (incluye ventas de mostrador / Público General)
+        $topClientes = DB::table('ventas as v')
+            ->leftJoin('clientes as c', 'v.cliente_id', '=', 'c.id')
+            ->where('v.estado', 'completada')
+            ->whereBetween('v.created_at', [$start, $end])
+            ->selectRaw("COALESCE(v.cliente_id, 0) as cliente_key, COALESCE(c.nombre, 'Público General') as nombre, COUNT(*) as compras, COALESCE(SUM(v.total), 0) as total")
+            ->groupByRaw("COALESCE(v.cliente_id, 0), COALESCE(c.nombre, 'Público General')")
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
+
+        $totalClientes = Cliente::count();
+        $ventasMostrador = Venta::where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN cliente_id IS NULL THEN 1 ELSE 0 END) as mostrador')
+            ->first();
+        $clientesAtendidos = (int) DB::table('ventas')
+            ->where('estado', 'completada')
+            ->whereBetween('created_at', [$start, $end])
+            ->selectRaw('COUNT(DISTINCT COALESCE(cliente_id, 0)) as n')
+            ->value('n');
+        $pctMostrador = ($ventasMostrador->total ?? 0) > 0
+            ? (int) round((($ventasMostrador->mostrador ?? 0) / $ventasMostrador->total) * 100)
+            : 0;
+
         // 10. Supervisión de Actividad Reciente (Cortes, Movimientos de Caja, Ventas)
         $actividades = collect();
 
         foreach (CorteCaja::with(['usuario', 'caja'])->latest('created_at')->limit(5)->get() as $corte) {
             $dif = (float) $corte->diferencia;
-            $estadoTxt = abs($dif) < 0.01 ? 'Cuadrada · Diferencia $0.00' : ('Con descuadre · Requiere revisión');
+            $estadoTxt = abs($dif) < 0.01 ? 'Estado: Cuadrada · Diferencia $0.00' : 'Estado: Con descuadre · Requiere revisión';
             $actividades->push([
                 'fecha'   => $corte->created_at,
                 'usuario' => $corte->usuario->nombre ?? 'Sistema',
-                'modulo'  => 'Corte de Caja',
+                'modulo'  => 'Corte de Caja' . (isset($corte->caja->nombre) ? ' · ' . $corte->caja->nombre : ''),
                 'filtro'  => 'cortes',
-                'accion'  => 'Arqueo y conciliación (' . ($corte->caja->nombre ?? 'Caja') . ')',
+                'accion'  => 'Arqueo y conciliación',
                 'detalle' => $estadoTxt,
                 'monto'   => $dif,
                 'tipo'    => abs($dif) < 0.01 ? 'neutral' : ($dif < 0 ? 'negativo' : 'positivo'),
@@ -263,6 +294,7 @@ class DashboardController extends Controller
             'cantComprasPeriodo',
             'saldoPorCobrar',
             'creditosActivos',
+            'creditosVencidos',
             'stockBajo',
             'descuadresRecientes',
             'cotizacionesVigentes',
@@ -276,7 +308,14 @@ class DashboardController extends Controller
             'cajasVivo',
             'ultimasVentas',
             'topProductos',
-            'actividadesSupervision'
+            'actividadesSupervision',
+            'totalSkus',
+            'costoInventario',
+            'ventasPrev',
+            'topClientes',
+            'totalClientes',
+            'clientesAtendidos',
+            'pctMostrador'
         ));
     }
 

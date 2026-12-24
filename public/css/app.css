@@ -1993,7 +1993,7 @@ button.auth-field-icon:hover { color: #fff; background: rgba(255,255,255,.07); }
 .enterprise-tiles-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
+  gap: 12px;
   margin-bottom: 24px;
 }
 @media (max-width: 1200px) {
@@ -2005,7 +2005,7 @@ button.auth-field-icon:hover { color: #fff; background: rgba(255,255,255,.07); }
 .ent-tile {
   display: flex;
   flex-direction: column;
-  padding: 18px 16px;
+  padding: 12px 14px;
   border-radius: 10px;
   text-decoration: none;
   color: #ffffff;
@@ -2013,7 +2013,7 @@ button.auth-field-icon:hover { color: #fff; background: rgba(255,255,255,.07); }
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0,0,0,.15);
   transition: transform .18s ease, box-shadow .18s ease;
-  min-height: 88px;
+  min-height: 68px;
 }
 .ent-tile:hover {
   transform: translateY(-3px);
@@ -2021,26 +2021,26 @@ button.auth-field-icon:hover { color: #fff; background: rgba(255,255,255,.07); }
   color: #ffffff;
 }
 .ent-tile-title {
-  font-size: 1.25rem;
+  font-size: 1.02rem;
   font-weight: 900;
   letter-spacing: .2px;
   line-height: 1.1;
   z-index: 1;
 }
 .ent-tile-sub {
-  font-size: .75rem;
+  font-size: .64rem;
   opacity: .88;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .5px;
-  margin-top: 4px;
+  margin-top: 3px;
   z-index: 1;
 }
 .ent-tile-icon {
   position: absolute;
-  right: 14px;
+  right: 12px;
   bottom: 8px;
-  font-size: 3.2rem;
+  font-size: 2.2rem;
   opacity: .28;
   line-height: 1;
   pointer-events: none;
