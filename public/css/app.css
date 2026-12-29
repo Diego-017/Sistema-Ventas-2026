@@ -3345,3 +3345,358 @@ img { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar-backdrop { transition-duration: .01ms !important; }
 }
+
+/* ============================================================
+   CONTRASTE MODO OSCURO · AUDITORÍA GLOBAL (2026-12)
+   Correcciones de legibilidad para todo el sistema.
+   Solo aplica en modo oscuro (html.dark-mode / body.dark-mode).
+   ============================================================ */
+
+/* ---------- Sidebar / topbar / usuario ---------- */
+html.dark-mode body .brand-sub { color:#93c5fd !important; }
+html.dark-mode body .badge-nav { color:#0b1220 !important; text-shadow:none !important; }
+html.dark-mode body .badge-nav.danger  { background:#e74a3b !important; color:#0b1220 !important; }
+html.dark-mode body .badge-nav.success { background:#1cc88a !important; color:#0b1220 !important; }
+html.dark-mode body .badge-nav.warning { background:#f6c23e !important; color:#0b1220 !important; }
+html.dark-mode body .badge-nav.info    { background:#36b9cc !important; color:#0b1220 !important; }
+html.dark-mode body .nav-item.active,
+html.dark-mode body .nav-subitem.active { background:#3451b2 !important; color:#fff !important; }
+html.dark-mode body .nav-item.active .nav-label,
+html.dark-mode body .nav-item.active .nav-icon,
+html.dark-mode body .nav-item.active i,
+html.dark-mode body .nav-subitem.active,
+html.dark-mode body .nav-subitem.active i { color:#fff !important; }
+html.dark-mode body .user-avatar { background:#3451b2 !important; color:#fff !important; }
+html.dark-mode body .user-avatar, html.dark-mode body .user-avatar * { color:#fff !important; }
+html.dark-mode body .user-avatar-mini { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .user-avatar-mini, html.dark-mode body .user-avatar-mini * { color:#fff !important; }
+
+/* ---------- Badges globales ---------- */
+html.dark-mode body .badge { color:#e2e8f0 !important; }
+html.dark-mode body .badge-primary { background:rgba(59,130,246,.22) !important; }
+html.dark-mode body .badge-primary, html.dark-mode body .badge-primary span, html.dark-mode body .badge-primary i { color:#93c5fd !important; }
+html.dark-mode body .badge-success { background:rgba(16,185,129,.18) !important; }
+html.dark-mode body .badge-success, html.dark-mode body .badge-success span, html.dark-mode body .badge-success i { color:#6ee7b7 !important; }
+html.dark-mode body .badge-danger { background:rgba(239,68,68,.18) !important; }
+html.dark-mode body .badge-danger, html.dark-mode body .badge-danger span, html.dark-mode body .badge-danger i { color:#fca5a5 !important; }
+html.dark-mode body .badge-warning { background:rgba(245,158,11,.20) !important; }
+html.dark-mode body .badge-warning, html.dark-mode body .badge-warning span, html.dark-mode body .badge-warning i { color:#fde68a !important; }
+html.dark-mode body .badge-info { background:rgba(6,182,212,.20) !important; }
+html.dark-mode body .badge-info, html.dark-mode body .badge-info span, html.dark-mode body .badge-info i { color:#67e8f9 !important; }
+html.dark-mode body .badge-dark { background:#334155 !important; }
+html.dark-mode body .badge-dark, html.dark-mode body .badge-dark span { color:#e2e8f0 !important; }
+html.dark-mode body .badge[style*="#0284c7"] { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .badge[style*="#0284c7"] * { color:#fff !important; }
+html.dark-mode body .prod-status-active { background:rgba(16,185,129,.18) !important; color:#6ee7b7 !important; }
+
+/* ---------- Botones globales (familias de clases) ---------- */
+html.dark-mode body [class*="btn-primary"]:not(.btn-outline-primary),
+html.dark-mode body [class*="btn-primary"]:not(.btn-outline-primary):hover {
+  background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important;
+}
+html.dark-mode body [class*="btn-primary"]:not(.btn-outline-primary) * { color:#fff !important; }
+html.dark-mode body [class*="btn-primary"]:not(.btn-outline-primary):hover { background:#075985 !important; border-color:#075985 !important; }
+html.dark-mode body [class*="btn-success"],
+html.dark-mode body [class*="btn-green"] {
+  background:#047857 !important; border-color:#047857 !important; color:#fff !important;
+}
+html.dark-mode body [class*="btn-success"] *, html.dark-mode body [class*="btn-green"] * { color:#fff !important; }
+html.dark-mode body [class*="btn-success"]:hover, html.dark-mode body [class*="btn-green"]:hover { background:#065f46 !important; border-color:#065f46 !important; }
+html.dark-mode body [class*="btn-danger"] { background:#b91c1c !important; border-color:#b91c1c !important; color:#fff !important; }
+html.dark-mode body [class*="btn-danger"] * { color:#fff !important; }
+html.dark-mode body [class*="btn-danger"]:hover { background:#991b1b !important; border-color:#991b1b !important; }
+html.dark-mode body [class*="btn-warning"] { background:#92400e !important; border-color:#92400e !important; color:#fef3c7 !important; }
+html.dark-mode body [class*="btn-warning"] * { color:#fef3c7 !important; }
+html.dark-mode body [class*="btn-warning"]:hover { background:#78350f !important; border-color:#78350f !important; }
+html.dark-mode body [class*="btn-info"] { background:#0e7490 !important; border-color:#0e7490 !important; color:#fff !important; }
+html.dark-mode body [class*="btn-info"] * { color:#fff !important; }
+html.dark-mode body [class*="btn-info"]:hover { background:#155e75 !important; border-color:#155e75 !important; }
+html.dark-mode body .btn-secondary { background:#475569 !important; border-color:#475569 !important; color:#fff !important; }
+html.dark-mode body .btn-secondary:hover { background:#334155 !important; border-color:#334155 !important; }
+html.dark-mode body .btn-outline-primary { background:transparent !important; border-color:#3b82f6 !important; color:#93c5fd !important; }
+html.dark-mode body .btn-outline-primary:hover { background:#0369a1 !important; color:#fff !important; }
+
+/* Botones "Menú" de los módulos */
+html.dark-mode body [class*="menu-btn"]:not(.vc-menu-btn) { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body [class*="menu-btn"]:not(.vc-menu-btn) * { color:#fff !important; }
+html.dark-mode body [class*="menu-btn"]:not(.vc-menu-btn):hover { background:#075985 !important; border-color:#075985 !important; }
+
+/* ---------- Paginación DataTables ---------- */
+html.dark-mode body .dt-page-link { background:#242938 !important; color:#93c5fd !important; border-color:#3a4258 !important; }
+html.dark-mode body .dt-page-item:not(.disabled):not(.active) .dt-page-link:hover { background:#2f3648 !important; color:#bfdbfe !important; }
+html.dark-mode body .dt-page-item.active .dt-page-link { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .dt-page-item.disabled .dt-page-link { background:#242938 !important; color:#94a3b8 !important; border-color:#3a4258 !important; }
+
+/* ---------- Comprobantes / recibos ---------- */
+html.dark-mode body .receipt-footer { background:#151822 !important; border-color:#282d3c !important; }
+html.dark-mode body .receipt-meta { border-color:#282d3c !important; }
+html.dark-mode body .meta-row { color:#cbd5e1 !important; }
+html.dark-mode body .meta-row span { color:#cbd5e1 !important; }
+html.dark-mode body .meta-row span:first-child { color:#f8fafc !important; }
+html.dark-mode body .total-row { color:#e2e8f0 !important; }
+html.dark-mode body .total-row span { color:inherit !important; }
+html.dark-mode body .total-row.total-final,
+html.dark-mode body .total-row.total-final span { color:#7dd3fc !important; }
+html.dark-mode body .total-final { border-color:#334155 !important; color:#7dd3fc !important; }
+
+/* ---------- Modales genéricos ---------- */
+html.dark-mode body .modal { background:#1a1e29 !important; border:1px solid #2c3244 !important; color:#f1f5f9 !important; }
+html.dark-mode body .modal .modal-header { border-bottom-color:#2c3244 !important; }
+html.dark-mode body .modal .modal-header h3 { color:#f8fafc !important; }
+html.dark-mode body .modal .modal-header > button { color:#cbd5e1 !important; }
+html.dark-mode body .modal .modal-footer { border-top-color:#2c3244 !important; }
+html.dark-mode body .modal .modal-body { color:#e2e8f0 !important; }
+html.dark-mode body .modal .form-group label,
+html.dark-mode body .modal label { color:#e2e8f0 !important; }
+html.dark-mode body .modal .modal-body span { color:inherit !important; }
+html.dark-mode body .modal .req,
+html.dark-mode body .modal label span { color:#fca5a5 !important; }
+
+/* ---------- Colores inline en atributos style ---------- */
+html.dark-mode body [style*="color:#64748b"], html.dark-mode body [style*="color: #64748b"] { color:#94a3b8 !important; }
+html.dark-mode body [style*="color:#475569"], html.dark-mode body [style*="color: #475569"] { color:#cbd5e1 !important; }
+html.dark-mode body [style*="color:#2563eb"], html.dark-mode body [style*="color: #2563eb"] { color:#60a5fa !important; }
+html.dark-mode body [style*="color:#2f6fed"], html.dark-mode body [style*="color: #2f6fed"] { color:#93c5fd !important; }
+html.dark-mode body [style*="color:#0284c7"], html.dark-mode body [style*="color: #0284c7"] { color:#7dd3fc !important; }
+html.dark-mode body [style*="color:#0369a1"], html.dark-mode body [style*="color: #0369a1"] { color:#7dd3fc !important; }
+html.dark-mode body [style*="color:#0f172a"], html.dark-mode body [style*="color: #0f172a"] { color:#f1f5f9 !important; }
+html.dark-mode body [style*="color:#334155"], html.dark-mode body [style*="color: #334155"] { color:#cbd5e1 !important; }
+html.dark-mode body [style*="color:#1e293b"], html.dark-mode body [style*="color: #1e293b"] { color:#e2e8f0 !important; }
+html.dark-mode body [style*="color:#3a3b45"], html.dark-mode body [style*="color: #3a3b45"] { color:#cbd5e1 !important; }
+html.dark-mode body [style*="color:#6b7280"], html.dark-mode body [style*="color: #6b7280"] { color:#94a3b8 !important; }
+html.dark-mode body [style*="color:#dc2626"], html.dark-mode body [style*="color: #dc2626"] { color:#f87171 !important; }
+html.dark-mode body [style*="color:#ef4444"], html.dark-mode body [style*="color: #ef4444"] { color:#f87171 !important; }
+html.dark-mode body [style*="color:#b91c1c"], html.dark-mode body [style*="color: #b91c1c"] { color:#f87171 !important; }
+html.dark-mode body [style*="color:#d97706"], html.dark-mode body [style*="color: #d97706"] { color:#fbbf24 !important; }
+html.dark-mode body [style*="color:#b45309"], html.dark-mode body [style*="color: #b45309"] { color:#fbbf24 !important; }
+html.dark-mode body [style*="color:#ca8a04"], html.dark-mode body [style*="color: #ca8a04"] { color:#fbbf24 !important; }
+html.dark-mode body [style*="color:#15803d"], html.dark-mode body [style*="color: #15803d"] { color:#4ade80 !important; }
+html.dark-mode body [style*="color:#16a34a"], html.dark-mode body [style*="color: #16a34a"] { color:#4ade80 !important; }
+html.dark-mode body [style*="color:#059669"], html.dark-mode body [style*="color: #059669"] { color:#34d399 !important; }
+html.dark-mode body [style*="color:#10b981"], html.dark-mode body [style*="color: #10b981"] { color:#34d399 !important; }
+html.dark-mode body [style*="color:#0d9488"], html.dark-mode body [style*="color: #0d9488"] { color:#2dd4bf !important; }
+html.dark-mode body [style*="color:#ea580c"], html.dark-mode body [style*="color: #ea580c"] { color:#fb923c !important; }
+html.dark-mode body [style*="color:#c2410c"], html.dark-mode body [style*="color: #c2410c"] { color:#fb923c !important; }
+
+/* Asteriscos obligatorios */
+html.dark-mode body .req { color:#fca5a5 !important; }
+
+/* ---------- Dashboard ---------- */
+html.dark-mode body .dash-pill-primary { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .dash-pill-primary:hover { background:#075985 !important; }
+html.dark-mode body .dash-pill-primary, html.dark-mode body .dash-pill-primary *,
+html.dark-mode body .dash-pill-dark, html.dark-mode body .dash-pill-dark * { color:#fff !important; }
+html.dark-mode body .dash-pill-dark { background:#334155 !important; }
+
+/* Contenido del sistema (tarjetas sys-*) */
+html.dark-mode body .sys-yellow { background:linear-gradient(135deg,#b45309,#92400e) !important; }
+html.dark-mode body .sys-cyan   { background:linear-gradient(135deg,#0e7490,#155e75) !important; }
+html.dark-mode body .sys-green  { background:linear-gradient(135deg,#047857,#065f46) !important; }
+html.dark-mode body .sys-blue   { background:linear-gradient(135deg,#1d4ed8,#1e40af) !important; }
+html.dark-mode body .sys-dark   { background:linear-gradient(135deg,#475569,#334155) !important; }
+html.dark-mode body .sys-red    { background:linear-gradient(135deg,#b91c1c,#991b1b) !important; }
+html.dark-mode body .sys-card, html.dark-mode body .sys-card * { color:#fff !important; }
+html.dark-mode body .sys-card-footer { background:rgba(0,0,0,.22) !important; color:#fff !important; }
+
+/* ---------- Usuarios ---------- */
+html.dark-mode body .um-page { --um-faint:#94a3b8 !important; --um-muted:#94a3b8 !important; }
+html.dark-mode body .um-avatar, html.dark-mode body .um-avatar * { color:#fff !important; }
+html.dark-mode body .um-avatar[style*="#e8890c"] { background:#9a4e00 !important; }
+html.dark-mode body .um-avatar[style*="#16a34a"] { background:#166534 !important; }
+html.dark-mode body .um-avatar[style*="#0891b2"] { background:#155e75 !important; }
+html.dark-mode body .um-avatar[style*="#7c3aed"] { background:#5b21b6 !important; }
+html.dark-mode body .um-avatar[style*="#0284c7"] { background:#0369a1 !important; }
+html.dark-mode body .um-avatar[style*="#dc2626"] { background:#991b1b !important; }
+html.dark-mode body .um-cell-main.link { color:#93c5fd !important; }
+html.dark-mode body .um-mini.warn { color:#fbbf24 !important; border-color:rgba(245,158,11,.4) !important; background:rgba(245,158,11,.12) !important; }
+html.dark-mode body .um-mini.warn i { color:#fbbf24 !important; }
+html.dark-mode body .um-mini.ok { color:#4ade80 !important; border-color:rgba(16,185,129,.4) !important; background:rgba(16,185,129,.12) !important; }
+html.dark-mode body .um-mini.ok i { color:#4ade80 !important; }
+html.dark-mode body .um-kpi-sub, html.dark-mode body .um-cell-faint,
+html.dark-mode body .um-user-sub, html.dark-mode body .um-kpi-value small { color:#94a3b8 !important; }
+html.dark-mode body .um-code-chip { color:#93c5fd !important; }
+
+/* ---------- Clientes ---------- */
+html.dark-mode body .cli-seg-btn { color:#cbd5e1 !important; }
+html.dark-mode body .cli-seg-btn.active { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .cli-ficha-row span, html.dark-mode body .cli-ficha-row small { color:#94a3b8 !important; }
+html.dark-mode body .cli-check-tile small { color:#94a3b8 !important; }
+html.dark-mode body .cli-card-head span { color:#94a3b8 !important; }
+html.dark-mode body #contadoNotice { color:#94a3b8 !important; }
+html.dark-mode body #contadoNotice strong { color:#f1f5f9 !important; }
+html.dark-mode body #prevDocSugerido { color:#7dd3fc !important; }
+html.dark-mode body #prevTipoPersona { color:#94a3b8 !important; }
+html.dark-mode body .cl-folio { color:#7dd3fc !important; }
+html.dark-mode body .cl-card-h .cl-btn.cl-btn-sm:not(.cl-btn-primary):not(.cl-btn-green):not(.cl-btn-abonar) { color:#7dd3fc !important; border-color:#1e4e6e !important; background:#0c4a6e !important; }
+html.dark-mode body .cl-wa-btn { color:#6ee7b7 !important; }
+html.dark-mode body .cl-btn-abonar { background:#0f2f26 !important; border-color:#166534 !important; color:#6ee7b7 !important; }
+html.dark-mode body .cl-btn-abonar:hover { background:#047857 !important; color:#fff !important; }
+
+/* ---------- Cotizaciones ---------- */
+html.dark-mode body .cot-pill-btn.active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .days-pill { background:#1a1e29 !important; border-color:#384156 !important; color:#cbd5e1 !important; }
+html.dark-mode body .days-pill.active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .cot-seg-btn { color:#cbd5e1 !important; }
+html.dark-mode body .cot-seg-btn.active { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .cot-btn-main { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .cot-btn-main:hover:not(:disabled) { background:#075985 !important; }
+html.dark-mode body .cot-sum-row { color:#cbd5e1 !important; }
+html.dark-mode body .cot-sum-row span { color:#cbd5e1 !important; }
+html.dark-mode body .cot-sum-row strong, html.dark-mode body .cot-sum-row b { color:#f8fafc !important; }
+html.dark-mode body .freq-chip strong { color:#f1f5f9 !important; }
+html.dark-mode body .freq-chip span { color:#94a3b8 !important; }
+html.dark-mode body .cot-servicio-toggle.active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body #badgeLineas, html.dark-mode body #lblClienteInfo,
+html.dark-mode body #statItemsUds { color:#94a3b8 !important; }
+
+/* ---------- Ventas por vendedor ---------- */
+html.dark-mode body .vp-kpi-sub b { color:#cbd5e1 !important; }
+html.dark-mode body .vp-chart-count { color:#94a3b8 !important; }
+html.dark-mode body .vp-receipt-top strong { color:#7dd3fc !important; }
+html.dark-mode body .vp-receipt-foot a { color:#7dd3fc !important; }
+html.dark-mode body .vp-kpi-value span { color:#94a3b8 !important; }
+html.dark-mode body .vp-btn-primary { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .vp-mode.active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .vp-liquidar { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .vp-modal-actions button.confirm { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .vp-modal-actions button:not(.confirm) { background:#242938 !important; border-color:#384156 !important; color:#cbd5e1 !important; }
+
+/* ---------- Cartera / créditos ---------- */
+html.dark-mode body .cred-banner { background:#0c4a6e !important; color:#fff !important; }
+html.dark-mode body .cred-banner-label { color:#e0f2fe !important; }
+html.dark-mode body .cred-banner-amount { color:#fff !important; }
+
+/* ---------- Inventario: márgenes ---------- */
+html.dark-mode body .mg-kpi-sub b { color:#cbd5e1 !important; }
+html.dark-mode body .mg-kpi-value[style*="#b91c1c"] { color:#f87171 !important; }
+html.dark-mode body .mg-kpi-value[style*="#15803d"],
+html.dark-mode body .mg-kpi-value[style*="#16a34a"] { color:#4ade80 !important; }
+html.dark-mode body .mg-search { background:#0f1420 !important; border-color:#334155 !important; }
+html.dark-mode body .mg-search input { color:#f1f5f9 !important; }
+html.dark-mode body .mg-search button { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .mg-search button:hover { background:#075985 !important; }
+html.dark-mode body .mg-seg { background:#0f1420 !important; border-color:#334155 !important; }
+html.dark-mode body .mg-seg a { color:#cbd5e1 !important; }
+html.dark-mode body .mg-seg a + a { border-left-color:#334155 !important; }
+html.dark-mode body .mg-seg a:hover { background:#1e293b !important; color:#f1f5f9 !important; }
+html.dark-mode body .mg-seg a.active { background:#0369a1 !important; color:#fff !important; }
+
+/* ---------- Inventario: hoja de conteo ---------- */
+html.dark-mode body .hc-kpi-sub { color:#94a3b8 !important; }
+html.dark-mode body .hc-linkbtn { color:#93c5fd !important; }
+html.dark-mode body .hc-scan { background:#0f1420 !important; border-color:#334155 !important; }
+html.dark-mode body .hc-scan input { color:#f1f5f9 !important; }
+html.dark-mode body .hc-scan button { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .hc-scan button:hover { background:#075985 !important; }
+
+/* ---------- Inventario: cargas ---------- */
+html.dark-mode body .ci-kpi-lbl, html.dark-mode body .ci-page-info { color:#94a3b8 !important; }
+html.dark-mode body .ci-search-pill { color:#cbd5e1 !important; background:#242938 !important; border-color:#384156 !important; }
+
+/* ---------- Inventario: stock / stock_lote ---------- */
+html.dark-mode body .csk-muted, html.dark-mode body .slt-muted { color:#94a3b8 !important; }
+html.dark-mode body .csk-title-bar, html.dark-mode body .slt-title-bar { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .csk-title-bar *, html.dark-mode body .slt-title-bar * { color:#fff !important; }
+html.dark-mode body .csk-title-bar a, html.dark-mode body .slt-title-bar a { color:#fff !important; background:rgba(0,0,0,.25) !important; border-color:rgba(255,255,255,.45) !important; }
+html.dark-mode body .slt-modal-head { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .slt-modal-head * { color:#fff !important; }
+html.dark-mode body .ci-modal-doc .ci-doc-paper [style*="color:#94a3b8"] { color:#475569 !important; }
+html.dark-mode body .csk-breadcrumb a, html.dark-mode body .slt-breadcrumb a { color:#7dd3fc !important; }
+html.dark-mode body .csk-table thead th, html.dark-mode body .slt-table thead th { background:#202534 !important; color:#cbd5e1 !important; border-color:#2c3244 !important; }
+html.dark-mode body .csk-table thead th a, html.dark-mode body .slt-table thead th a { color:#cbd5e1 !important; }
+html.dark-mode body .slt-mod-btn, html.dark-mode body .slt-btn-save { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .slt-mod-btn:hover, html.dark-mode body .slt-btn-save:hover { background:#075985 !important; }
+
+/* ---------- Inventario: traslados ---------- */
+html.dark-mode body .trl-badge { color:#fff !important; }
+html.dark-mode body .trl-badge-activo, html.dark-mode body .trl-badge-recb { background:rgba(2,132,199,.22) !important; color:#7dd3fc !important; border:1px solid rgba(56,189,248,.35) !important; }
+html.dark-mode body .trl-badge-entrada { background:rgba(22,163,74,.20) !important; color:#6ee7b7 !important; border:1px solid rgba(52,211,153,.35) !important; }
+html.dark-mode body .trl-badge-salida { background:rgba(220,38,38,.20) !important; color:#fca5a5 !important; border:1px solid rgba(248,113,113,.35) !important; }
+html.dark-mode body .trl-badge-ajuste { background:rgba(217,119,6,.22) !important; color:#fde68a !important; border:1px solid rgba(251,191,36,.35) !important; }
+html.dark-mode body .trl-breadcrumb a { color:#7dd3fc !important; }
+
+/* ---------- Inventario: vencimientos ---------- */
+html.dark-mode body .vc-search button { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .vc-search button:hover { background:#075985 !important; }
+
+/* ---------- Kardex ---------- */
+html.dark-mode body .kx-kpi-sub b { color:#cbd5e1 !important; }
+html.dark-mode body .kx-kpi-sub { color:#94a3b8 !important; }
+html.dark-mode body .kx-kpi-value small { color:#94a3b8 !important; }
+
+/* ---------- Proveedores ---------- */
+html.dark-mode body .pvf-title-bar, html.dark-mode body .pvf-section-bar { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .pvf-title-bar *, html.dark-mode body .pvf-section-bar * { color:#fff !important; }
+html.dark-mode body .pvf-plus { background:transparent !important; color:#fff !important; }
+html.dark-mode body .pvf-btn-save { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .pvf-btn-save:hover { background:#075985 !important; border-color:#075985 !important; }
+html.dark-mode body .pvf-breadcrumb a { color:#7dd3fc !important; }
+html.dark-mode body .pvf-label .req { color:#fca5a5 !important; }
+html.dark-mode body .pvf-contacts thead th { background:#202534 !important; color:#cbd5e1 !important; border-color:#2c3244 !important; }
+
+/* ---------- Compras (detalle) ---------- */
+html.dark-mode body .cmpd-info-line a { color:#7dd3fc !important; }
+html.dark-mode body .cmpd-info-line span { color:#94a3b8 !important; }
+
+/* ---------- Configuración / Perfil ---------- */
+html.dark-mode body .cfg-btn-primary,
+html.dark-mode body .cfg-tab.is-active,
+html.dark-mode body .cfg-seg button.is-active,
+html.dark-mode body .pf-btn-primary,
+html.dark-mode body .pf-tab.is-active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body #cfgLogoFilename { color:#7dd3fc !important; }
+html.dark-mode body #pvSigImgWrap, html.dark-mode body #pvSigImgWrap span { color:#94a3b8 !important; }
+html.dark-mode body .cfg-doc-table-head, html.dark-mode body #pvTableHead { background:#0369a1 !important; }
+html.dark-mode body .cfg-doc-preview[class] { background:#fff !important; color:#0f172a !important; border-color:#cbd5e1 !important; }
+html.dark-mode body .cfg-doc-preview[class] * { color:#0f172a !important; }
+html.dark-mode body .cfg-doc-preview[class] #pvTableHead,
+html.dark-mode body .cfg-doc-preview[class] #pvTableHead * { background:#0369a1 !important; color:#fff !important; }
+
+/* ---------- Reportes ---------- */
+html.dark-mode body .rs-link { color:#7dd3fc !important; }
+html.dark-mode body .rs-pill.active { background:#0369a1 !important; color:#fff !important; }
+
+/* ---------- Rutas ---------- */
+html.dark-mode body .rt-wrap { --rt-muted-2:#94a3b8 !important; }
+html.dark-mode body .rt-btn-primary,
+html.dark-mode body .rt-chip.active,
+html.dark-mode body .rt-day.on,
+html.dark-mode body .rt-action-btn.primary { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .rt-day.on { color:#fff !important; }
+
+/* ---------- Caja ---------- */
+html.dark-mode body .ca-wrap .ca-chip.active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .ca-pill-green { background:#047857 !important; color:#fff !important; }
+html.dark-mode body .ca-btn-blue, html.dark-mode body .ca-btn-primary { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .ca-form-card-head { background:#075985 !important; color:#fff !important; }
+html.dark-mode body .ca-form-card-head * { color:#fff !important; }
+html.dark-mode body .ca-form-card-meta { color:#e0f2fe !important; }
+
+/* ---------- Impresoras ---------- */
+html.dark-mode body .imp-pill-ok { background:rgba(16,185,129,.18) !important; color:#6ee7b7 !important; }
+html.dark-mode body .imp-pill-off { background:rgba(245,158,11,.20) !important; color:#fde68a !important; }
+html.dark-mode body .imp-pill-err { background:rgba(239,68,68,.18) !important; color:#fca5a5 !important; }
+html.dark-mode body .imp-card-h span, html.dark-mode body .imp-queue-title span { color:#94a3b8 !important; }
+html.dark-mode body .imp-seg button { color:#cbd5e1 !important; }
+html.dark-mode body .imp-seg button.active { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .imp-kpi-link { color:#7dd3fc !important; }
+html.dark-mode body .imp-btn-primary,
+html.dark-mode body .imp-btn-dark,
+html.dark-mode body .imp-btn-star-active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .imp-btn-primary:hover,
+html.dark-mode body .imp-btn-dark:hover,
+html.dark-mode body .imp-btn-star-active:hover { background:#075985 !important; border-color:#075985 !important; }
+html.dark-mode body .imp-receipt[class], html.dark-mode body .imp-receipt[class] * { background:#fff !important; color:#111827 !important; }
+
+/* ---------- Vistas de detalle (ventas / cotizaciones) ---------- */
+html.dark-mode body .vta-det-card .vta-det-btn-blue { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .vta-det-card .vta-det-btn-blue:hover { background:#075985 !important; border-color:#075985 !important; }
+
+/* ---------- Ajustes puntuales de contraste ---------- */
+html.dark-mode body .tax-pill.active { background:#0369a1 !important; border-color:#0369a1 !important; color:#fff !important; }
+html.dark-mode body .cp-seg-btn.is-active { background:#0369a1 !important; color:#fff !important; }
+html.dark-mode body input[type="color"] { color:#f1f5f9 !important; color-scheme:dark; }
+html.dark-mode body .kx-card b, html.dark-mode body .kx-card-hint b,
+html.dark-mode body .kx-table-foot b, html.dark-mode body .kx-chart-foot b { color:#cbd5e1 !important; }
+html.dark-mode body .pos-search-icon { color:#94a3b8 !important; }
+

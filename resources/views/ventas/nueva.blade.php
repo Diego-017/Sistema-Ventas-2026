@@ -1711,6 +1711,106 @@ body.monochrome-mode .f2-payment-row {
   border-color: #384156 !important;
   color: #ffffff !important;
 }
+
+/* Contraste modo oscuro: modal F2 */
+body.dark-mode .modal-f2-body,
+body.monochrome-mode .modal-f2-body {
+  background: #0f1420 !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode .modal-f2-title,
+body.monochrome-mode .modal-f2-title { color: #fb923c !important; }
+body.dark-mode .val-box.green,
+body.monochrome-mode .val-box.green {
+  background: #0f2f26 !important;
+  border-color: #14532d !important;
+}
+body.dark-mode .val-box.green span,
+body.monochrome-mode .val-box.green span { color: #4ade80 !important; }
+body.dark-mode .val-box.red,
+body.monochrome-mode .val-box.red {
+  background: #2a1717 !important;
+  border-color: #7f1d1d !important;
+}
+body.dark-mode .val-box.red span,
+body.monochrome-mode .val-box.red span { color: #fb923c !important; }
+body.dark-mode .val-box small,
+body.monochrome-mode .val-box small { color: #94a3b8 !important; }
+body.dark-mode .f2-close,
+body.monochrome-mode .f2-close {
+  background: #242938 !important;
+  border-color: #384156 !important;
+  color: #cbd5e1 !important;
+}
+body.dark-mode .f2-close:hover,
+body.monochrome-mode .f2-close:hover { background: #2f3648 !important; color: #ffffff !important; }
+body.dark-mode .card-pay-cyan,
+body.monochrome-mode .card-pay-cyan {
+  background: rgba(6,182,212,.14) !important;
+  border-color: #0e7490 !important;
+  color: #67e8f9 !important;
+}
+body.dark-mode .card-pay-cyan .f2-card-label,
+body.monochrome-mode .card-pay-cyan .f2-card-label { color: #a5f3fc !important; opacity: 1 !important; }
+body.dark-mode .card-pay-cyan .f2-money,
+body.monochrome-mode .card-pay-cyan .f2-money { color: #67e8f9 !important; }
+body.dark-mode .card-pay-orange,
+body.monochrome-mode .card-pay-orange {
+  background: rgba(245,158,11,.14) !important;
+  border-color: #b45309 !important;
+  color: #fbbf24 !important;
+}
+body.dark-mode .card-pay-orange .f2-card-label,
+body.monochrome-mode .card-pay-orange .f2-card-label { color: #fde68a !important; opacity: 1 !important; }
+body.dark-mode .card-pay-orange .f2-money,
+body.monochrome-mode .card-pay-orange .f2-money { color: #fbbf24 !important; }
+body.dark-mode .toggle-contado-credito,
+body.monochrome-mode .toggle-contado-credito {
+  background: #1a1e29 !important;
+  border-color: #384156 !important;
+}
+body.dark-mode .btn-toggle-img2,
+body.monochrome-mode .btn-toggle-img2 { background: #1a1e29 !important; color: #cbd5e1 !important; }
+body.dark-mode .btn-toggle-img2:first-child,
+body.monochrome-mode .btn-toggle-img2:first-child { border-right-color: #384156 !important; }
+body.dark-mode .btn-toggle-img2.active,
+body.monochrome-mode .btn-toggle-img2.active {
+  background: rgba(37,99,235,.22) !important;
+  color: #93c5fd !important;
+  box-shadow: inset 0 -3px 0 #60a5fa !important;
+}
+body.dark-mode .f2-payment-label,
+body.monochrome-mode .f2-payment-label { color: #cbd5e1 !important; }
+body.dark-mode .f2-payment-input,
+body.monochrome-mode .f2-payment-input {
+  background: #242938 !important;
+  border-color: #384156 !important;
+  color: #ffffff !important;
+}
+body.dark-mode .f2-sale-title,
+body.monochrome-mode .f2-sale-title { color: #cbd5e1 !important; }
+body.dark-mode .f2-sale-table thead,
+body.monochrome-mode .f2-sale-table thead { background: #202534 !important; }
+body.dark-mode .f2-sale-table th,
+body.monochrome-mode .f2-sale-table th {
+  background: #202534 !important;
+  color: #94a3b8 !important;
+  border-bottom-color: #2c3244 !important;
+}
+body.dark-mode .f2-sale-table td,
+body.monochrome-mode .f2-sale-table td {
+  color: #f1f5f9 !important;
+  border-bottom-color: #282d3c !important;
+}
+body.dark-mode .f2-sale-product,
+body.monochrome-mode .f2-sale-product { color: #f8fafc !important; }
+body.dark-mode .f2-sale-price,
+body.monochrome-mode .f2-sale-price { color: #cbd5e1 !important; }
+body.dark-mode .f2-delete,
+body.monochrome-mode .f2-delete { background: rgba(220,38,38,.18) !important; color: #fca5a5 !important; }
+body.dark-mode .btn-finalizar-img2,
+body.monochrome-mode .btn-finalizar-img2 { background: #0369a1 !important; color: #ffffff !important; }
+
 /* ============================================================
    HEADER STATS & TABBED CLIENTE/NOTAS (GUIDED BY IMAGEN 1 & 2)
    ============================================================ */
@@ -1994,6 +2094,22 @@ body.pos-sale-fullscreen .pos-action-f8 { background: #0f9d76 !important; border
 body.pos-sale-fullscreen .pos-action-f6 { background: #ef4444 !important; border-color: #ef4444 !important; color: #fff !important; }
 body.pos-sale-fullscreen .pos-action-f2 { background: #fff !important; border-color: #cbd5e1 !important; color: #334155 !important; }
 body.pos-sale-fullscreen .pos-action-f4 { background: #fff !important; border-color: #cbd5e1 !important; color: #475569 !important; }
+
+/* Contraste modo oscuro: botones POS (incluye pantalla completa) */
+html.dark-mode body.pos-sale-fullscreen .pos-action-f8,
+html.dark-mode body .pos-action-f8 { background: #065f46 !important; border-color: #059669 !important; color: #ecfdf5 !important; }
+html.dark-mode body.pos-sale-fullscreen .pos-action-f6,
+html.dark-mode body .pos-action-f6 { background: #9f1239 !important; border-color: #e11d48 !important; color: #ffe4e6 !important; }
+html.dark-mode body.pos-sale-fullscreen .pos-action-f2,
+html.dark-mode body .pos-action-f2 { background: #1e293b !important; border-color: #3b82f6 !important; color: #93c5fd !important; }
+html.dark-mode body.pos-sale-fullscreen .pos-action-f4,
+html.dark-mode body .pos-action-f4 { background: #1e2434 !important; border-color: #475569 !important; color: #cbd5e1 !important; }
+html.dark-mode body .btn-pos-cyan { background: #0c4a6e !important; border-color: #0e7490 !important; color: #ffffff !important; }
+html.dark-mode body .btn-pos-cyan:hover { background: #0e7490 !important; }
+html.dark-mode body .btn-pos-red { background: #b91c1c !important; border-color: #b91c1c !important; color: #ffffff !important; }
+html.dark-mode body .btn-pos-red:hover { background: #991b1b !important; }
+html.dark-mode body #badgeCotizacionesVigentes { background: #0c4a6e !important; color: #ffffff !important; box-shadow: 0 0 0 1px #0e7490 !important; }
+html.dark-mode body .pos-tab-trigger span[style*="background:#ea580c"] { background: #9a3412 !important; color: #ffffff !important; }
 
 /* Modo oscuro */
 html.dark-mode body.pos-sale-fullscreen .pos-header,

@@ -6,19 +6,23 @@ const ACTIVE_GROUP_KEY      = 'digitalspos_active_nav_group';
 
 // ── Toggle de Modo Oscuro (Convierte paneles blancos a oscuro con letras blancas) ────
 function toggleDarkMode() {
-  const isDark = document.body.classList.toggle('dark-mode');
-  document.body.classList.toggle('monochrome-mode', isDark);
-  document.documentElement.classList.toggle('dark-mode', isDark);
-  document.documentElement.classList.toggle('monochrome-mode', isDark);
+  // Evita dobles clics mientras se muestra la animación de carga
+  if (window.__toggleModeBusy) return;
+  window.__toggleModeBusy = true;
+
+  // Guarda la preferencia y refresca la página para aplicar el tema desde el inicio
+  // en todas las vistas (incluidos modales, tablas y estilos cargados por cada pantalla).
+  const isDark = !document.body.classList.contains('dark-mode');
   localStorage.setItem(DARK_MODE_KEY, isDark ? '1' : '0');
   localStorage.setItem('digitalspos_monochrome_mode', isDark ? '1' : '0');
 
-  const btn = document.getElementById('monochromeToggleBtn');
-  if (btn) {
-    btn.classList.toggle('active-dark', isDark);
-    btn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
-    btn.title = isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro';
-  }
+  // Muestra la misma animación global de carga que usan los enlaces y formularios.
+  // Se recarga de inmediato (como cualquier navegación) para que la animación se vea
+  // durante la transición, igual que en las demás acciones del sistema.
+  if (typeof window.posShowPageLoader === 'function') window.posShowPageLoader();
+  window.setTimeout(function () {
+    window.location.reload();
+  }, 60);
 }
 
 // Alias para compatibilidad con código existente
