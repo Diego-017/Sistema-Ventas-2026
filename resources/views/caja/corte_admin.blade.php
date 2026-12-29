@@ -68,10 +68,6 @@
           <div class="ca-os-label">- Retiros / Gastos</div>
           <div class="ca-os-val ca-red">-${{ $fmt(0) }}</div>
         </div>
-        <div>
-          <div class="ca-os-label">Otros Pagos (Tarj/Transf)</div>
-          <div class="ca-os-val">${{ $fmt(0) }}</div>
-        </div>
       </div>
 
       <div class="ca-open-actions">
@@ -134,10 +130,6 @@
         <div>
           <div class="ca-os-label">- Retiros / Gastos</div>
           <div class="ca-os-val ca-red">-${{ $fmt($res['retiros'] ?? 0) }}</div>
-        </div>
-        <div>
-          <div class="ca-os-label">Otros Pagos (Tarj/Transf)</div>
-          <div class="ca-os-val">${{ $fmt($res['otros'] ?? 0) }}</div>
         </div>
       </div>
 

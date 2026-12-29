@@ -26,7 +26,7 @@
 <div class="page-header" style="margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--ca-border);">
   <div>
     <h1 style="color:#38bdf8; font-size:1.75rem; font-weight:800; margin:0; display:flex; align-items:center; gap:10px;">
-      <i class="{{ $__icon }}"></i> {{ $title ?? 'Corte de Caja y Control de Turno' }}
+      <i class="{{ $__icon }}"></i> {{ $title ?? 'Corte de Caja' }}
     </h1>
   </div>
   <div class="ca-head-actions">

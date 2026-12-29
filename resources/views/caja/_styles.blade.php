@@ -147,7 +147,7 @@ select.ca-input { appearance: none; -webkit-appearance: none; padding-right: 34p
 .ca-oi > span { color: var(--ca-muted); font-weight: 600; white-space: nowrap; }
 .ca-oi > strong { color: var(--ca-text); font-weight: 800; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ca-muted-inline { color: var(--ca-muted); font-weight: 600; }
-.ca-open-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 13px 18px; border-bottom: 1px solid var(--ca-border-soft); }
+.ca-open-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 13px 18px; border-bottom: 1px solid var(--ca-border-soft); }
 .ca-open-summary > div { padding-left: 12px; border-left: 1px solid var(--ca-border-soft); min-width: 0; }
 .ca-open-summary > div:first-child { padding-left: 0; border-left: none; }
 .ca-os-label { font-size: 10.5px; font-weight: 700; color: var(--ca-text-2); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

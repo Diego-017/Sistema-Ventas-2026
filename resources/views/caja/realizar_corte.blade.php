@@ -94,17 +94,17 @@
                   <tr>
                     <td>Factura Consumidor Final (FCF)</td>
                     <td>{{ (int) ($res['fcf_docs'] ?? 0) }}</td>
-                    <td>${{ $fmt(0) }}</td>
+                    <td>${{ $fmt($res['fcf_total'] ?? 0) }}</td>
                   </tr>
                   <tr>
                     <td>Comprobante de Crédito Fiscal (CCF)</td>
                     <td>{{ (int) ($res['ccf_docs'] ?? 0) }}</td>
-                    <td>${{ $fmt(0) }}</td>
+                    <td>${{ $fmt($res['ccf_total'] ?? 0) }}</td>
                   </tr>
                   <tr>
                     <td>Doc. de Venta / TICKET</td>
                     <td>{{ (int) ($res['tkt_docs'] ?? 0) }}</td>
-                    <td>${{ $fmt($res['total'] ?? 0) }}</td>
+                    <td>${{ $fmt($res['tkt_total'] ?? 0) }}</td>
                   </tr>
                   <tr class="ca-total-row">
                     <td>Total Documentos</td>
@@ -138,8 +138,6 @@
                   </thead>
                   <tbody>
                     <tr><td>Efectivo</td><td>${{ $fmt($res['efectivo'] ?? 0) }}</td></tr>
-                    <tr><td>Tarjeta POS</td><td>${{ $fmt($res['tarjeta'] ?? 0) }}</td></tr>
-                    <tr><td>Transferencia Bancaria</td><td>${{ $fmt($res['transferencia'] ?? 0) }}</td></tr>
                     <tr><td>Crédito / CxC</td><td>${{ $fmt($res['credito'] ?? 0) }}</td></tr>
                   </tbody>
                 </table>
@@ -148,10 +146,7 @@
           </div>
 
           <div class="ca-panel" style="margin-top:16px">
-            <div class="ca-panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <span>Total documentos y Efectivo en Caja</span>
-              <button type="button" class="ca-btn ca-btn-head ca-btn-xs" onclick="caAbrirDenoms()"><i class="fa-solid fa-calculator"></i> Contar billetes / monedas</button>
-            </div>
+            <div class="ca-panel-head">Total documentos</div>
             <table class="ca-total-table">
               <tbody>
                 <tr>
@@ -166,64 +161,23 @@
                   <td class="ca-strong">MONTO TOTAL DE DOCUMENTOS ({{ (int) ($res['docs'] ?? 0) }} docs)</td>
                   <td class="ca-right ca-strong">${{ $fmt($res['total'] ?? 0) }}</td>
                 </tr>
-                <tr class="ca-eff-row">
-                  <td class="ca-eff-cell-left">
-                    <div class="ca-strong">EFECTIVO EN CAJA</div>
-                    <div class="ca-sub" id="caEsperadoLabel">Esperado en gaveta: ${{ $fmt($esperado) }}</div>
-                  </td>
-                  <td class="ca-right">
-                    <div class="ca-cash-wrap">
-                      <span>$</span>
-                      <input type="number" name="efectivo_contado" id="caCashInput" class="ca-cash-input" step="0.01" min="0" value="{{ old('efectivo_contado', number_format($contadoInicial, 2, '.', '')) }}" inputmode="decimal" autocomplete="off" @if(!$esCaja) readonly @endif>
-                    </div>
-                  </td>
-                </tr>
               </tbody>
             </table>
           </div>
 
           <div class="ca-sub" id="caTipoHint" style="margin-top:10px;@if($esCaja) display:none; @endif">
-            <i class="fa-solid fa-circle-info"></i> En Corte X / Corte Z el efectivo en caja se reinicia a <strong>$0.00</strong> y la diferencia queda en <strong>$0.00</strong>. El Corte Z además cierra la caja y el turno.
+            <i class="fa-solid fa-circle-info"></i> El Corte Z además cierra la caja y el turno.
           </div>
         </div>
 
         <div class="ca-form-footer">
           <input type="text" name="notas" id="caNotas" class="ca-input ca-obs" maxlength="1000" value="{{ old('notas') }}" placeholder="Observación del corte (opcional)..." autocomplete="off">
-          <span class="ca-dif">Dif: <strong id="caDif">${{ $fmt(0) }}</strong></span>
           <div class="ca-footer-btns">
             <a href="{{ route('caja.administrar_corte', $baseParams) }}" class="ca-btn ca-btn-ghost">Cancelar</a>
             <button type="submit" class="ca-btn ca-btn-primary" @if(!$esPropietarioCaja) disabled @endif><i class="fa-solid fa-floppy-disk"></i> Guardar y Ver Ticket</button>
           </div>
         </div>
       </form>
-    </div>
-
-    {{-- Modal conteo de billetes y monedas --}}
-    <div id="caDenomModal" class="ca-modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-label="Contar billetes y monedas">
-      <div class="ca-dialog ca-dialog-sm">
-        <div class="ca-dialog-head">
-          <h3>Contar billetes / monedas</h3>
-          <button type="button" class="ca-dialog-close" onclick="caCerrarDenoms()">&times;</button>
-        </div>
-        <div class="ca-dialog-body">
-          <div class="ca-denoms-grid" id="caDenomsGrid">
-            @foreach([1000, 500, 200, 100, 50, 20, 10, 5, 1, 0.5, 0.25, 0.1, 0.05, 0.01] as $d)
-              <div class="ca-denom">
-                <label for="den_{{ str_replace('.', '_', (string) $d) }}">${{ rtrim(rtrim(number_format($d, 2, '.', ''), '0'), '.') }}</label>
-                <input type="number" id="den_{{ str_replace('.', '_', (string) $d) }}" class="ca-input ca-denom-in" data-val="{{ $d }}" min="0" step="1" value="" placeholder="0" inputmode="numeric">
-              </div>
-            @endforeach
-          </div>
-          <div class="ca-denom-total">
-            <span>Total contado</span>
-            <strong id="caDenomTotal">$0.00</strong>
-          </div>
-        </div>
-        <div class="ca-dialog-foot">
-          <button type="button" class="ca-btn ca-btn-ghost" onclick="caLimpiarDenoms()">Limpiar</button>
-          <button type="button" class="ca-btn ca-btn-primary" onclick="caAplicarDenoms()"><i class="fa-solid fa-check"></i> Usar este monto</button>
-        </div>
-      </div>
     </div>
   @endif
 </div>
@@ -242,46 +196,17 @@
     var form = document.getElementById('formCorte');
     if (!form) return;
     var tipoSel = document.getElementById('tipoCorte');
-    var cash = document.getElementById('caCashInput');
-    var difEl = document.getElementById('caDif');
     var hint = document.getElementById('caTipoHint');
-    var esperado = {{ json_encode($esperado) }};
-    var fmt = function (n) { return '$' + (isFinite(n) ? n : 0).toFixed(2); };
 
     function actualizar() {
-      if (!cash || !difEl) return;
       var esCaja = tipoSel && tipoSel.value === 'caja';
       if (hint) hint.style.display = esCaja ? 'none' : '';
-      if (!esCaja) {
-        cash.value = '0.00';
-        cash.readOnly = true;
-        difEl.textContent = fmt(0);
-        difEl.className = '';
-        return;
-      }
-      cash.readOnly = false;
-      var v = parseFloat(cash.value);
-      if (isNaN(v)) v = 0;
-      var dif = v - esperado;
-      difEl.textContent = fmt(dif);
-      difEl.className = dif < -0.004 ? 'ca-red' : (dif > 0.004 ? 'ca-green' : '');
     }
 
     if (tipoSel) tipoSel.addEventListener('change', actualizar);
-    if (cash) cash.addEventListener('input', actualizar);
     actualizar();
 
-    form.addEventListener('submit', function (e) {
-      if (tipoSel && tipoSel.value === 'caja') {
-        var v = parseFloat(cash.value);
-        if (isNaN(v) || v < 0) {
-          e.preventDefault();
-          if (window.caToast) window.caToast('Ingresa el efectivo contado en caja.', 'error');
-          else alert('Ingresa el efectivo contado en caja.');
-          cash.focus();
-          return;
-        }
-      }
+    form.addEventListener('submit', function () {
       // Pre-abrir la ventana de detalle dentro del gesto del usuario;
       // al redirigir a Administrar Corte se navegará al ticket del corte recién guardado.
       try { window.open('about:blank', 'caCorteDetalle'); } catch (err) {}

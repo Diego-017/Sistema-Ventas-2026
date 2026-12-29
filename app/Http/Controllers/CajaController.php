@@ -61,10 +61,17 @@ class CajaController extends Controller
 
         $cortesRecientes = CorteCaja::with(['usuario', 'caja'])->orderByDesc('id')->limit(7)->get();
         $cortesCount     = CorteCaja::count();
-        $movimientos     = $cajaActual
-            ? Gasto::with('usuario')->where('caja_id', $cajaActual->id)->orderByDesc('id')->get()
-            : collect();
-        $movimientosCount = $cajaActual ? Gasto::where('caja_id', $cajaActual->id)->count() : 0;
+        $movimientosQuery = $cajaActual
+            ? Gasto::with('usuario')->where('caja_id', $cajaActual->id)
+            : null;
+        if ($movimientosQuery && $cajaActual->abierta_at) {
+            $movimientosQuery->where('created_at', '>=', $cajaActual->abierta_at);
+            if ($cajaActual->estado === 'cerrada' && $cajaActual->cerrada_at) {
+                $movimientosQuery->where('created_at', '<=', $cajaActual->cerrada_at);
+            }
+        }
+        $movimientos      = $movimientosQuery ? $movimientosQuery->orderByDesc('id')->get() : collect();
+        $movimientosCount = $movimientos->count();
         $cajeros = Usuario::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'rol']);
 
         $ticket = null;
@@ -119,7 +126,17 @@ class CajaController extends Controller
         }
 
         $cortesCount      = CorteCaja::count();
-        $movimientosCount = $cajaActual ? Gasto::where('caja_id', $cajaActual->id)->count() : 0;
+        $movimientosCount = 0;
+        if ($cajaActual) {
+            $mq = Gasto::where('caja_id', $cajaActual->id);
+            if ($cajaActual->abierta_at) {
+                $mq->where('created_at', '>=', $cajaActual->abierta_at);
+                if ($cajaActual->estado === 'cerrada' && $cajaActual->cerrada_at) {
+                    $mq->where('created_at', '<=', $cajaActual->cerrada_at);
+                }
+            }
+            $movimientosCount = $mq->count();
+        }
         $cajeros          = Usuario::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'rol']);
         $turnos           = self::TURNOS;
         $tab              = 'realizar';
@@ -163,7 +180,9 @@ class CajaController extends Controller
         $resumen = $this->resumenCaja($caja);
 
         if ($tipo === 'caja') {
-            $contado    = round((float) ($request->efectivo_contado ?? 0), 2);
+            $contado    = $request->filled('efectivo_contado')
+                ? round((float) $request->efectivo_contado, 2)
+                : $resumen['esperado'];
             $diferencia = round($contado - $resumen['esperado'], 2);
         } else {
             // Corte X / Corte Z: el efectivo en caja se reinicia a $0.00
@@ -373,8 +392,12 @@ class CajaController extends Controller
      */
     public function corteX(int $id)
     {
-        $caja = Caja::with(['usuario', 'ventas' => function ($q) {
+        $caja = Caja::with(['usuario', 'ventas' => function ($q) use ($id) {
             $q->where('estado', 'completada');
+            $c = Caja::find($id);
+            if ($c && $c->abierta_at) {
+                $q->where('created_at', '>=', $c->abierta_at);
+            }
         }])->findOrFail($id);
 
         if ($caja->estado !== 'abierta') {
@@ -754,29 +777,60 @@ class CajaController extends Controller
 
     private function resumenCaja(Caja $caja): array
     {
-        $agg = Venta::where('caja_id', $caja->id)
-            ->where('estado', 'completada')
-            ->selectRaw("COUNT(*) as docs,
-                COALESCE(SUM(subtotal),0) as subtotal,
-                COALESCE(SUM(impuesto),0) as iva,
-                COALESCE(SUM(total),0) as total,
-                COALESCE(SUM(CASE WHEN metodo_pago = 'efectivo' AND tipo_venta <> 'credito' THEN total ELSE 0 END),0) as efectivo,
-                COALESCE(SUM(CASE WHEN metodo_pago = 'tarjeta' AND tipo_venta <> 'credito' THEN total ELSE 0 END),0) as tarjeta,
-                COALESCE(SUM(CASE WHEN metodo_pago = 'transferencia' AND tipo_venta <> 'credito' THEN total ELSE 0 END),0) as transferencia,
-                COALESCE(SUM(CASE WHEN tipo_venta = 'credito' THEN total ELSE 0 END),0) as credito")
-            ->first();
+        $ventasQuery = Venta::with('cliente:id,nombre,facturar_con,nrc')
+            ->where('caja_id', $caja->id)
+            ->where('estado', 'completada');
 
-        $docs          = (int) ($agg->docs ?? 0);
-        $subtotal      = round((float) ($agg->subtotal ?? 0), 2);
-        $iva           = round((float) ($agg->iva ?? 0), 2);
-        $total         = round((float) ($agg->total ?? 0), 2);
-        $efectivo      = round((float) ($agg->efectivo ?? 0), 2);
-        $tarjeta       = round((float) ($agg->tarjeta ?? 0), 2);
-        $transferencia = round((float) ($agg->transferencia ?? 0), 2);
-        $credito       = round((float) ($agg->credito ?? 0), 2);
+        if ($caja->abierta_at) {
+            $ventasQuery->where('created_at', '>=', $caja->abierta_at);
+        }
+        if ($caja->estado === 'cerrada' && $caja->cerrada_at) {
+            $ventasQuery->where('created_at', '<=', $caja->cerrada_at);
+        }
 
-        $entradas = round((float) Gasto::where('caja_id', $caja->id)->where('tipo', 'ingreso')->sum('monto'), 2);
-        $retiros  = round((float) Gasto::where('caja_id', $caja->id)->whereIn('tipo', ['egreso', 'retiro'])->sum('monto'), 2);
+        $ventas = $ventasQuery->get();
+
+        $docs          = $ventas->count();
+        $subtotal      = round((float) $ventas->sum('subtotal'), 2);
+        $iva           = round((float) $ventas->sum('impuesto'), 2);
+        $total         = round((float) $ventas->sum('total'), 2);
+        $efectivo      = round((float) $ventas->filter(fn ($v) => $v->metodo_pago === 'efectivo' && $v->tipo_venta !== 'credito')->sum('total'), 2);
+        $tarjeta       = round((float) $ventas->filter(fn ($v) => $v->metodo_pago === 'tarjeta' && $v->tipo_venta !== 'credito')->sum('total'), 2);
+        $transferencia = round((float) $ventas->filter(fn ($v) => $v->metodo_pago === 'transferencia' && $v->tipo_venta !== 'credito')->sum('total'), 2);
+        $credito       = round((float) $ventas->where('tipo_venta', 'credito')->sum('total'), 2);
+
+        $fcfDocs = 0; $fcfTotal = 0.0;
+        $ccfDocs = 0; $ccfTotal = 0.0;
+        $tktDocs = 0; $tktTotal = 0.0;
+
+        foreach ($ventas as $v) {
+            $ctrl = strtoupper((string) ($v->numero_control ?? ''));
+            $fac  = strtolower((string) ($v->cliente->facturar_con ?? ''));
+            $nrc  = trim((string) ($v->cliente->nrc ?? ''));
+            $monto = (float) $v->total;
+
+            if (str_starts_with($ctrl, 'DTE-03') || str_contains($fac, 'ccf') || str_contains($fac, 'crédito fiscal') || str_contains($fac, 'credito fiscal') || $nrc !== '') {
+                $ccfDocs++;
+                $ccfTotal += $monto;
+            } elseif (str_starts_with($ctrl, 'DTE-01') || str_contains($fac, 'consumidor') || str_contains($fac, 'fcf')) {
+                $fcfDocs++;
+                $fcfTotal += $monto;
+            } else {
+                $tktDocs++;
+                $tktTotal += $monto;
+            }
+        }
+
+        $gastosQuery = Gasto::where('caja_id', $caja->id);
+        if ($caja->abierta_at) {
+            $gastosQuery->where('created_at', '>=', $caja->abierta_at);
+        }
+        if ($caja->estado === 'cerrada' && $caja->cerrada_at) {
+            $gastosQuery->where('created_at', '<=', $caja->cerrada_at);
+        }
+
+        $entradas = round((float) (clone $gastosQuery)->where('tipo', 'ingreso')->sum('monto'), 2);
+        $retiros  = round((float) (clone $gastosQuery)->whereIn('tipo', ['egreso', 'retiro'])->sum('monto'), 2);
         $fondo    = round((float) $caja->monto_apertura, 2);
 
         $esperado = round($fondo + $efectivo + $entradas - $retiros, 2);
@@ -784,9 +838,12 @@ class CajaController extends Controller
 
         return [
             'docs'          => $docs,
-            'tkt_docs'      => $docs,
-            'fcf_docs'      => 0,
-            'ccf_docs'      => 0,
+            'tkt_docs'      => $tktDocs,
+            'tkt_total'     => round($tktTotal, 2),
+            'fcf_docs'      => $fcfDocs,
+            'fcf_total'     => round($fcfTotal, 2),
+            'ccf_docs'      => $ccfDocs,
+            'ccf_total'     => round($ccfTotal, 2),
             'subtotal'      => $subtotal,
             'iva'           => $iva,
             'total'         => $total,
